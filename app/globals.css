@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import './design-tokens.css';
+@plugin "tailwindcss-motion";
 
 @theme inline {
   --color-background: var(--background);
@@ -40,6 +41,51 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+
+  /* User defined  */
+  --color-sleep: var(--badge-sleep);
+  --color-morning: var(--badge-morning);
+  --color-focus: var(--badge-focus);
+  --color-wellness: var(--badge-wellness);
+  --color-evening: var(--badge-evening);
+  --color-premium: var(--badge-premium);
+  --color-published: var(--badge-published);
+  --color-toast-draft: var(--badge-draft);
+  --color-session: var(--badge-session);
+  --color-time: var(--badge-time);
+
+  /* Always try to follow the approach of single responsibility first. Only when the design digresses then name separate tokens */
+  --color-toast-success: var(--toast-success);
+  --color-toast-success-border: var(--toast-success-border);
+  --color-toast-failed: var(--toast-failed);
+  --color-toast-failed-border: var(--toast-failed-border);
+  --color-toast-draft: var(--toast-draft);
+  --color-toast-draft-border: var(--toast-draft-border);
+
+  /* Refer to the docs https://tailwindcss.com/docs/theme#theme-variable-namespaces */
+
+  /* Start like this here */
+  --color-success: var(--state-success);
+  --color-failed: var(--state-failed);
+  --color-draft: var(--state-draft);
+
+  --color-grayscale-300: var(--grayscale-300);
+  --color-grayscale-500: var(--grayscale-500);
+
+  --color-amber: var(--color-amber);
+
+  --color-table-header: var(--table-header);
+
+  --drop-shadow-dropdown: var(--dropdown-menu-shadow);
+
+  --border-card: var(--card-border);
+  --shadow-card: var(--card-shadow);
+
+  /* Table */
+  --color-table-head-row: var(--table-head-row);
+
+  /* Popover Fix */
+  --spacing-radix-popover-trigger-width: var(--radix-popover-trigger-width);
 }
 
 @layer base {
@@ -48,5 +94,14 @@
   }
   body {
     @apply bg-background text-foreground;
+
+    .hide-scrollbar {
+      scrollbar-width: none; /* Firefox */
+      -ms-overflow-style: none; /* IE 10+ */
+    }
+
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none; /* Safari and Chrome */
+    }
   }
 }

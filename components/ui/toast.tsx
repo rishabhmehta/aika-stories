@@ -61,7 +61,7 @@ function Toast({ id, title, description, type }: ToastProps) {
 
   return (
     <div
-      className={`flex w-[364px] gap-2 rounded-lg border p-4 ${className[type].container}`}
+      className={`flex max-h-20 w-[364px] gap-2 overflow-scroll rounded-lg border p-4 ${className[type].container}`}
     >
       {type === 'success' && (
         <RiVerifiedBadgeFill className={`size-5 ${className[type].icon}`} />

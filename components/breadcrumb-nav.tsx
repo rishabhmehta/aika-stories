@@ -10,6 +10,7 @@ import {
   BreadcrumbSeparator,
 } from './ui/breadcrumb';
 import { Fragment } from 'react';
+import Link from 'next/link';
 
 export function BreadcrumbNav() {
   const pathname = usePathname();
@@ -17,8 +18,10 @@ export function BreadcrumbNav() {
 
   const breadcrumbItems = paths.map((path, index) => {
     const href = '/' + paths.slice(0, index + 1).join('/');
-    const label =
-      path.charAt(0).toUpperCase() + path.slice(1).replace(/-/g, ' ');
+    const label = path
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
     return {
       label,
       href: index === paths.length - 1 ? null : href,
@@ -37,7 +40,9 @@ export function BreadcrumbNav() {
             {index > 0 && <BreadcrumbSeparator className="hidden md:block" />}
             <BreadcrumbItem key={item.label} className="hidden md:block">
               {item.href ? (
-                <BreadcrumbLink href={item.href}>{item.label}</BreadcrumbLink>
+                <BreadcrumbLink asChild>
+                  <Link href={item.href}>{item.label}</Link>
+                </BreadcrumbLink>
               ) : (
                 <BreadcrumbPage>{item.label}</BreadcrumbPage>
               )}

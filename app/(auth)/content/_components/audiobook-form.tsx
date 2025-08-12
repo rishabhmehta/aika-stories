@@ -327,6 +327,29 @@ const AudiobookForm = ({
                 />
               </FormField>
             </GridTwoCols>
+            <FormField label="Language" error={language.error}>
+              <Combobox
+                options={languageOptions}
+                valueKey="_id"
+                labelKey="name"
+                value={language.value}
+                onSelect={(value) => {
+                  if (!value) return;
+                  language.onChange(value as string);
+                }}
+                placeholder="Select Language"
+                addNewCta={
+                  <DrawerDialog
+                    text="Add New Language"
+                    title="Add New Language"
+                  >
+                    {({ onClose }) => <AddNewLanguage onClose={onClose} />}
+                  </DrawerDialog>
+                }
+                className="w-full rounded-md text-sm"
+              />
+            </FormField>
+
             <FormField label="Audiobook Description" error={description.error}>
               <Textarea
                 placeholder="Description..."
@@ -375,28 +398,6 @@ const AudiobookForm = ({
                       title="Add New Category"
                     >
                       {({ onClose }) => <AddNewCategory onClose={onClose} />}
-                    </DrawerDialog>
-                  }
-                  className="w-full rounded-md text-sm"
-                />
-              </FormField>
-              <FormField label="Language" error={language.error}>
-                <Combobox
-                  options={languageOptions}
-                  valueKey="_id"
-                  labelKey="name"
-                  value={language.value}
-                  onSelect={(value) => {
-                    if (!value) return;
-                    language.onChange(value as string);
-                  }}
-                  placeholder="Select Language"
-                  addNewCta={
-                    <DrawerDialog
-                      text="Add New Language"
-                      title="Add New Language"
-                    >
-                      {({ onClose }) => <AddNewLanguage onClose={onClose} />}
                     </DrawerDialog>
                   }
                   className="w-full rounded-md text-sm"

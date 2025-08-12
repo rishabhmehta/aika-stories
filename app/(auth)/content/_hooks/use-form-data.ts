@@ -1,6 +1,11 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { getArtists, getCategories, getPlaylists } from '@/api/content';
+import {
+  getArtists,
+  getCategories,
+  getPlaylists,
+  getLanguages,
+} from '@/api/content';
 
 export const useFormData = () => {
   const { data: playlistsData } = useQuery({
@@ -18,6 +23,11 @@ export const useFormData = () => {
     queryFn: getCategories,
   });
 
+  const { data: languagesData } = useQuery({
+    queryKey: ['languages'],
+    queryFn: getLanguages,
+  });
+
   const playlistOptions = useMemo(
     () => playlistsData?.data.playlists ?? [],
     [playlistsData],
@@ -33,9 +43,15 @@ export const useFormData = () => {
     [categoriesData],
   );
 
+  const languageOptions = useMemo(
+    () => languagesData?.data.languages ?? [],
+    [languagesData],
+  );
+
   return {
     playlistOptions,
     artistOptions,
     categoryOptions,
+    languageOptions,
   };
 };

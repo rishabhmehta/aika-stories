@@ -21,6 +21,11 @@ import {
   AddCategoryResponse,
   CategoriesResponse,
 } from '@/interfaces/categories';
+import {
+  AddLanguageRequest,
+  AddLanguageResponse,
+  LanguagesResponse,
+} from '@/interfaces/languages';
 
 function buildContentsQuery(params: ContentsParams): string {
   const { category, search, status, subscription } = params;
@@ -136,6 +141,23 @@ export const addNewCategory = async (
 ): Promise<ApiResponse<AddCategoryResponse>> => {
   const { data } = await axiosInstance.post(
     contentQueries.category.endpoint,
+    params,
+  );
+  return data;
+};
+
+export const getLanguages = async (): Promise<
+  ApiResponse<LanguagesResponse>
+> => {
+  const { data } = await axiosInstance.get(contentQueries.language.endpoint);
+  return data;
+};
+
+export const addNewLanguage = async (
+  params: AddLanguageRequest,
+): Promise<ApiResponse<AddLanguageResponse>> => {
+  const { data } = await axiosInstance.post(
+    contentQueries.language.endpoint,
     params,
   );
   return data;

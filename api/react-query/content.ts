@@ -18,4 +18,9 @@ export const contentQueries = {
     Key: 'category',
     endpoint: `/categories`,
   },
+
+  language: {
+    Key: 'language',
+    endpoint: `/languages`,
+  },
 };

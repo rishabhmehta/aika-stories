@@ -74,6 +74,7 @@ export interface AddNewAudiobookRequest {
   name: string;
   description: string;
   category_id: string;
+  language_id?: string;
   type: 'published' | 'draft';
   content_type: string;
   premium: 1 | 0;

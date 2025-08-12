@@ -14,6 +14,7 @@ import { DrawerDialog } from '@/components/ui/drawer-dialog';
 import { AddNewCategory } from './add-new-category';
 import { AddNewPlaylist } from './add-new-playlist';
 import { AddNewArtist } from './add-new-artist';
+import { AddNewLanguage } from './add-new-language';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
@@ -42,7 +43,8 @@ const AudiobookForm = ({
   mode,
 }: AddNewAudiobookProps) => {
   const { register } = useCreateForm();
-  const { playlistOptions, artistOptions, categoryOptions } = useFormData();
+  const { playlistOptions, artistOptions, categoryOptions, languageOptions } =
+    useFormData();
 
   const title = register({
     name: 'title',
@@ -104,6 +106,18 @@ const AudiobookForm = ({
     },
   });
 
+  const language = register({
+    name: 'language',
+    initialValue: '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Language is required';
+      }
+      return undefined;
+    },
+  });
+
   const audioFilesField = register({
     name: 'audioFiles',
     initialValue: defaultValues?.file ? [defaultValues.file] : ([] as File[]),
@@ -151,6 +165,7 @@ const AudiobookForm = ({
       description.error ||
       !artistName.value ||
       !category.value ||
+      !language.value ||
       audioFilesField.error ||
       coverImagesField.error
     ) {
@@ -228,6 +243,7 @@ const AudiobookForm = ({
         description: description.value,
         artist_id: artistName.value,
         category_id: category.value,
+        language_id: language.value,
         cover_image: uploadImageResponse.url,
         file_url: uploadAudioResponse.url,
         premium: premium.value ? 1 : 0,
@@ -359,6 +375,28 @@ const AudiobookForm = ({
                       title="Add New Category"
                     >
                       {({ onClose }) => <AddNewCategory onClose={onClose} />}
+                    </DrawerDialog>
+                  }
+                  className="w-full rounded-md text-sm"
+                />
+              </FormField>
+              <FormField label="Language" error={language.error}>
+                <Combobox
+                  options={languageOptions}
+                  valueKey="_id"
+                  labelKey="name"
+                  value={language.value}
+                  onSelect={(value) => {
+                    if (!value) return;
+                    language.onChange(value as string);
+                  }}
+                  placeholder="Select Language"
+                  addNewCta={
+                    <DrawerDialog
+                      text="Add New Language"
+                      title="Add New Language"
+                    >
+                      {({ onClose }) => <AddNewLanguage onClose={onClose} />}
                     </DrawerDialog>
                   }
                   className="w-full rounded-md text-sm"

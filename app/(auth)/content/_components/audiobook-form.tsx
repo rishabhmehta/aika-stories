@@ -1,0 +1,409 @@
+'use client';
+
+import { BreadcrumbNav } from '@/components/breadcrumb-nav';
+import TopBar from '@/components/common/top-bar';
+import MainLayout from '@/components/layout/main-layout';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Trash2 } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Combobox } from '@/components/ui/combobox';
+import { DrawerDialog } from '@/components/ui/drawer-dialog';
+import { AddNewCategory } from './add-new-category';
+import { AddNewPlaylist } from './add-new-playlist';
+import { AddNewArtist } from './add-new-artist';
+import { useCreateForm } from '@/contexts/form-context';
+import { useMutation } from '@tanstack/react-query';
+import { toast } from '@/components/ui/toast';
+import { uploadFile } from '@/api/upload';
+import { AddNewAudiobookRequest, Content } from '@/interfaces/content';
+import FieldContainer from '@/components/common/field-container';
+import { GridTwoCols } from './grid-two-cols';
+import { getAudioDuration } from '@/utils/audio-utils';
+import { useAudioDurations } from '../_hooks/use-audio-duration';
+import { useFormData } from '../_hooks/use-form-data';
+import { AudioFileUploader } from './audio-file-uploader';
+import { CoverImageUploader } from './cover-image-uploader';
+import { FormField } from './form-field';
+
+type AddNewAudiobookProps = {
+  onFormSubmit: (data: Partial<AddNewAudiobookRequest>) => void;
+  deleteContent?: () => void;
+  defaultValues?: Content;
+  mode: 'edit' | 'add';
+};
+
+const AudiobookForm = ({
+  onFormSubmit,
+  deleteContent,
+  defaultValues,
+  mode,
+}: AddNewAudiobookProps) => {
+  const { register } = useCreateForm();
+  const { playlistOptions, artistOptions, categoryOptions } = useFormData();
+
+  const title = register({
+    name: 'title',
+    initialValue: defaultValues?.name ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Title is required';
+      }
+      return undefined;
+    },
+  });
+
+  const playlist = register({
+    name: 'playlist',
+    initialValue: defaultValues?.playlist_id ?? '',
+    required: false,
+    validate: (value) => {
+      if (!value) {
+        return 'Playlist is required';
+      }
+      return undefined;
+    },
+  });
+
+  const description = register({
+    name: 'description',
+    initialValue: defaultValues?.description ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Description is required';
+      }
+      return undefined;
+    },
+  });
+
+  const artistName = register({
+    name: 'artistName',
+    initialValue: defaultValues?.artist_id._id ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Artist Name is required';
+      }
+      return undefined;
+    },
+  });
+
+  const category = register({
+    name: 'category',
+    initialValue: defaultValues?.category_id._id ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Category is required';
+      }
+      return undefined;
+    },
+  });
+
+  const audioFilesField = register({
+    name: 'audioFiles',
+    initialValue: defaultValues?.file ? [defaultValues.file] : ([] as File[]),
+    required: true,
+    validate: (value) => {
+      if (!value || value.length === 0) {
+        return 'Audio files are required';
+      }
+      return undefined;
+    },
+  });
+
+  const coverImagesField = register({
+    name: 'coverImages',
+    initialValue: defaultValues?.cover_image
+      ? [defaultValues.cover_image]
+      : ([] as File[]),
+    required: true,
+    validate: (value) => {
+      if (!value || value.length === 0) {
+        return 'Cover images are required';
+      }
+      return undefined;
+    },
+  });
+
+  const premium = register({
+    name: 'premium',
+    initialValue: defaultValues?.premium === 1 ? true : false,
+    required: true,
+  });
+
+  const { mutate: uploadAudiobookFile } = useMutation({
+    mutationKey: ['audiobook-files'],
+    mutationFn: uploadFile,
+  });
+
+  const audioDurations = useAudioDurations(audioFilesField.value);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (
+      title.error ||
+      description.error ||
+      !artistName.value ||
+      !category.value ||
+      audioFilesField.error ||
+      coverImagesField.error
+    ) {
+      toast.failed('Please fill all required fields');
+      return;
+    }
+
+    try {
+      let uploadAudioResponse = {
+        url: defaultValues?.file,
+        duration: Number(defaultValues?.file_duration) || 0, // Keep existing duration in seconds
+      };
+
+      // If a new audio file is uploaded
+      if (audioFilesField.value[0] instanceof File) {
+        const audioFile = audioFilesField.value[0] as File;
+
+        // Get the actual audio duration in seconds
+        const audioDuration = await getAudioDuration(audioFile);
+
+        // Upload the file
+        const uploadResponse = await new Promise<{
+          url: string;
+          size: number; // This is file size in bytes, not duration
+        }>((resolve, reject) => {
+          uploadAudiobookFile(
+            {
+              type: 'audio',
+              files: [audioFile],
+              bucket_type: 'private',
+            },
+            {
+              onSuccess: (data) =>
+                resolve({
+                  url: data.data.url,
+                  size: data.data.size,
+                }),
+              onError: (error) => reject(error),
+            },
+          );
+        });
+
+        uploadAudioResponse = {
+          url: uploadResponse.url,
+          duration: audioDuration, // Use calculated duration in seconds
+        };
+      }
+
+      let uploadImageResponse = {
+        url: defaultValues?.cover_image,
+      };
+
+      if (coverImagesField.value[0] instanceof File) {
+        uploadImageResponse = await new Promise<{
+          url: string;
+          size: number;
+        }>((resolve, reject) => {
+          uploadAudiobookFile(
+            {
+              type: 'audio-image',
+              files: coverImagesField.value as File[],
+              bucket_type: 'public',
+            },
+            {
+              onSuccess: (data) =>
+                resolve({ url: data.data.url, size: data.data.size }),
+              onError: (error) => reject(error),
+            },
+          );
+        });
+      }
+
+      onFormSubmit({
+        name: title.value,
+        description: description.value,
+        artist_id: artistName.value,
+        category_id: category.value,
+        cover_image: uploadImageResponse.url,
+        file_url: uploadAudioResponse.url,
+        premium: premium.value ? 1 : 0,
+        type: 'published',
+        content_type: 'session',
+        featured: 0,
+        recommended: 0,
+        file_extension:
+          audioFilesField.value[0] instanceof File
+            ? audioFilesField.value[0].name.split('.').pop() || ''
+            : (defaultValues?.file_extension ?? ''),
+        file_duration: uploadAudioResponse.duration, // Now correctly in seconds
+        playlist_id: playlist.value,
+      });
+    } catch (error: unknown) {
+      toast.failed((error as Error).message || 'Failed during upload process');
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="sticky top-0 right-0 left-0 z-50 border-b bg-white">
+        <TopBar>
+          <div className="flex grow items-center justify-between">
+            <BreadcrumbNav />
+            <div className="flex items-center gap-2">
+              {mode === 'edit' && (
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={deleteContent ? () => deleteContent() : undefined}
+                >
+                  <Trash2 />
+                </Button>
+              )}
+              <Button className="rounded-full" type="submit">
+                Publish
+              </Button>
+            </div>
+          </div>
+        </TopBar>
+      </div>
+      <MainLayout>
+        <div className="space-y-6">
+          <FieldContainer title="Audiobook Information">
+            <GridTwoCols>
+              <FormField label="Audiobook Title" error={title.error}>
+                <Input
+                  type="text"
+                  placeholder="Audiobook Name"
+                  name="audiobook-title"
+                  value={title.value}
+                  onChange={(e) => title.onChange(e.target.value)}
+                  onBlur={title.onBlur}
+                  className="text-xs"
+                />
+              </FormField>
+              <FormField
+                label="Select Playlist (Optional)"
+                error={playlist.error}
+              >
+                <Combobox
+                  options={playlistOptions}
+                  valueKey="_id"
+                  labelKey="name"
+                  value={playlist.value}
+                  onSelect={(value) => {
+                    if (!value) return;
+                    playlist.onChange(value as string);
+                  }}
+                  placeholder="Select Playlist"
+                  addNewCta={
+                    <DrawerDialog
+                      text="Add New Playlist"
+                      title="Add New Playlist"
+                    >
+                      {({ onClose }) => <AddNewPlaylist onClose={onClose} />}
+                    </DrawerDialog>
+                  }
+                  className="w-full rounded-md text-sm"
+                />
+              </FormField>
+            </GridTwoCols>
+            <FormField label="Audiobook Description" error={description.error}>
+              <Textarea
+                placeholder="Description..."
+                className="text-xs"
+                value={description.value}
+                onChange={(e) => description.onChange(e.target.value)}
+                onBlur={description.onBlur}
+              />
+            </FormField>
+          </FieldContainer>
+          <FieldContainer title="Artist & Category">
+            <GridTwoCols>
+              <FormField label="Artist Name" error={artistName.error}>
+                <Combobox
+                  options={artistOptions}
+                  valueKey="_id"
+                  labelKey="name"
+                  value={artistName.value}
+                  onSelect={(value) => {
+                    if (!value) return;
+                    artistName.onChange(value as string);
+                  }}
+                  placeholder="Select Artist"
+                  addNewCta={
+                    <DrawerDialog text="Add new artist" title="Add new artist">
+                      {({ onClose }) => <AddNewArtist onClose={onClose} />}
+                    </DrawerDialog>
+                  }
+                  className="w-full rounded-md text-sm"
+                />
+              </FormField>
+              <FormField label="Category" error={category.error}>
+                <Combobox
+                  options={categoryOptions}
+                  valueKey="_id"
+                  labelKey="name"
+                  value={category.value}
+                  onSelect={(value) => {
+                    if (!value) return;
+                    category.onChange(value as string);
+                  }}
+                  placeholder="Select Category"
+                  addNewCta={
+                    <DrawerDialog
+                      text="Add New Category"
+                      title="Add New Category"
+                    >
+                      {({ onClose }) => <AddNewCategory onClose={onClose} />}
+                    </DrawerDialog>
+                  }
+                  className="w-full rounded-md text-sm"
+                />
+              </FormField>
+            </GridTwoCols>
+          </FieldContainer>
+          <FieldContainer title="Media Files">
+            <FormField label="Attach Files">
+              <AudioFileUploader
+                audioFiles={audioFilesField.value}
+                audioDurations={audioDurations}
+                onValueChange={(files) => audioFilesField.onChange(files)}
+                onBlur={audioFilesField.onBlur}
+                defaultFileDuration={
+                  defaultValues?.file_duration
+                    ? Number(defaultValues.file_duration)
+                    : undefined
+                }
+              />
+            </FormField>
+            <FormField label="Attach Audiobook Cover">
+              <CoverImageUploader
+                coverImages={coverImagesField.value}
+                onValueChange={(files) => coverImagesField.onChange(files)}
+                onBlur={coverImagesField.onBlur}
+              />
+            </FormField>
+          </FieldContainer>
+          <FieldContainer title="Premium Settings">
+            <div className="flex items-center justify-between gap-4 rounded-md border p-4">
+              <Label className="text-foreground text-base font-semibold">
+                Mark this content as paid
+              </Label>
+              <Switch
+                checked={premium.value}
+                onCheckedChange={(checked) => premium.onChange(checked)}
+                onBlur={premium.onBlur}
+              />
+            </div>
+          </FieldContainer>
+        </div>
+      </MainLayout>
+    </form>
+  );
+};
+
+export default AudiobookForm;

@@ -1,0 +1,141 @@
+import { BsFileMusic } from 'react-icons/bs';
+import {
+  FileInput,
+  FileUploader,
+  FileUploaderContent,
+  FileUploaderItem,
+} from '@/components/ui/file-input/file-upload';
+import {
+  Dialog,
+  DialogTrigger,
+  DialogContent,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import { formatDuration } from '@/utils/audio-utils';
+
+type AudioFileUploaderProps = {
+  audioFiles: (File | string)[];
+  audioDurations: Record<string, number>;
+  onValueChange: (files: File[]) => void;
+  onBlur: () => void;
+  defaultFileDuration?: number;
+};
+
+export const AudioFileUploader = ({
+  audioFiles,
+  audioDurations,
+  onValueChange,
+  onBlur,
+  defaultFileDuration,
+}: AudioFileUploaderProps) => {
+  return (
+    <FileUploader
+      value={audioFiles as File[]}
+      onBlur={onBlur}
+      onValueChange={onValueChange}
+      dropzoneOptions={{
+        maxFiles: 5,
+        accept: {
+          'audio/*': ['.mp3', '.wav'],
+        },
+        maxSize: 100 * 1024 * 1024,
+      }}
+      reSelect={true}
+    >
+      <FileInput className="flex items-center justify-between gap-4 rounded-md border border-dashed p-4">
+        <div className="flex items-center gap-6">
+          <BsFileMusic />
+          <div className="flex flex-col gap-1">
+            <h2 className="text-base font-bold text-black">
+              Upload Audio File
+            </h2>
+            <p className="text-grayscale-500 text-xs font-medium">
+              It can be an audio file in MP3 or WAV format, size no more than
+              100MB
+            </p>
+          </div>
+        </div>
+      </FileInput>
+      <FileUploaderContent>
+        {audioFiles[0] instanceof File &&
+          ((audioFiles as File[]) ?? []).map((file, idx) => (
+            <FileUploaderItem
+              key={file.name}
+              index={idx}
+              uploadProgress={100}
+              className="flex items-center justify-between rounded-md border p-4"
+            >
+              <BsFileMusic className="size-3" />
+              <div className="mr-6 flex grow items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium">{file.name}</span>
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <button
+                        className="cursor-pointer text-xs font-bold"
+                        type="button"
+                        tabIndex={0}
+                      >
+                        Play
+                      </button>
+                    </DialogTrigger>
+                    <DialogContent className="max-w-full">
+                      <DialogTitle>Audio Preview</DialogTitle>
+                      {file && (
+                        <audio
+                          controls
+                          className="mt-4 w-full"
+                          autoPlay
+                          src={
+                            file instanceof File
+                              ? URL.createObjectURL(file)
+                              : file
+                          }
+                        >
+                          <track kind="captions" />
+                          Your browser does not support the audio element.
+                        </audio>
+                      )}
+                    </DialogContent>
+                  </Dialog>
+                </div>
+                <div className="text-muted-foreground flex flex-col items-end text-xs">
+                  <div>{(file.size / 1024 / 1024).toFixed(1)} MB</div>
+                  {audioDurations[file.name] && (
+                    <div className="text-primary">
+                      Duration: {formatDuration(audioDurations[file.name])}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </FileUploaderItem>
+          ))}
+        {typeof audioFiles[0] === 'string' &&
+          ((audioFiles as string[]) ?? []).map((file, idx) => (
+            <FileUploaderItem
+              key={file}
+              index={idx}
+              uploadProgress={100}
+              className="flex items-center justify-between rounded-md border p-4"
+            >
+              <BsFileMusic className="size-3" />
+              <div className="mr-6 flex grow items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-medium">
+                    {file.split('/').pop()}
+                  </span>
+                </div>
+                <div className="text-muted-foreground flex flex-col items-end text-xs">
+                  {defaultFileDuration && (
+                    <div className="text-primary">
+                      Duration: {formatDuration(Number(defaultFileDuration))}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </FileUploaderItem>
+          ))}
+      </FileUploaderContent>
+    </FileUploader>
+  );
+};

@@ -9,6 +9,7 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
+  RowSelectionState,
 } from '@tanstack/react-table';
 import { FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 
@@ -22,6 +23,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { TableSkeleton } from '@/components/ui/skeletons/table-skeleton';
+import type { OnChangeFn } from '@tanstack/react-table';
 
 interface DataTableProps<TData> {
   data: TData[];
@@ -32,6 +34,10 @@ interface DataTableProps<TData> {
   hasPreviousPage?: boolean;
   isLoading?: boolean;
   totalCount?: number;
+  rowSelection?: RowSelectionState;
+  onRowSelectionChange?: OnChangeFn<RowSelectionState>;
+  pageSize?: number;
+  currentPage?: number;
 }
 
 function PaginatedDataTable<TData>({
@@ -43,6 +49,10 @@ function PaginatedDataTable<TData>({
   hasPreviousPage,
   isLoading = false,
   totalCount,
+  rowSelection = {},
+  onRowSelectionChange,
+  pageSize = 10,
+  currentPage = 1,
 }: DataTableProps<TData>) {
   const table = useReactTable({
     data,
@@ -50,11 +60,22 @@ function PaginatedDataTable<TData>({
     getCoreRowModel: getCoreRowModel(),
     ...(onPageChange ? {} : { getPaginationRowModel: getPaginationRowModel() }),
     getSortedRowModel: getSortedRowModel(),
+    onRowSelectionChange,
+    state: {
+      rowSelection,
+    },
+    enableRowSelection: true,
+    initialState: {
+      pagination: {
+        pageSize: pageSize,
+        pageIndex: currentPage - 1,
+      },
+    },
   });
 
   const handlePreviousPage = () => {
     if (onPageChange) {
-      onPageChange(-1);
+      onPageChange(currentPage - 1);
     } else {
       table.previousPage();
     }
@@ -62,7 +83,7 @@ function PaginatedDataTable<TData>({
 
   const handleNextPage = () => {
     if (onPageChange) {
-      onPageChange(+1);
+      onPageChange(currentPage + 1);
     } else {
       table.nextPage();
     }
@@ -75,6 +96,11 @@ function PaginatedDataTable<TData>({
   const canGoPrevious = onPageChange
     ? hasPreviousPage !== false
     : table.getCanPreviousPage();
+
+  // Calculate the range of rows being shown
+  const startRow = (currentPage - 1) * pageSize + 1;
+  const endRow = Math.min(currentPage * pageSize, totalCount || data.length);
+  const totalRows = totalCount || data.length;
 
   return (
     <div className="w-full">
@@ -109,6 +135,7 @@ function PaginatedDataTable<TData>({
                       className={
                         onRowClick ? 'hover:bg-muted/50 cursor-pointer' : ''
                       }
+                      data-state={row.getIsSelected() && 'selected'}
                     >
                       {row.getVisibleCells().map((cell) => (
                         <TableCell key={cell.id}>
@@ -133,26 +160,28 @@ function PaginatedDataTable<TData>({
               </TableBody>
             </Table>
           </div>
-          <div className="flex items-center justify-between py-4">
-            <p className="text-gray-500">
-              Showing {table.getRowModel().rows.length} of {totalCount} rows
-            </p>
+          <div className="flex items-center justify-between border-t bg-gray-50 px-4 py-3">
+            <div className="text-sm text-gray-700">
+              Showing {startRow} to {endRow} of {totalRows} rows
+            </div>
             <div className="flex items-center space-x-2">
               <Button
-                variant="transparent"
-                size="icon"
+                variant="outline"
+                size="sm"
                 onClick={handlePreviousPage}
                 disabled={!canGoPrevious || isLoading}
+                className="h-8 w-8 p-0"
               >
-                <FaChevronLeft />
+                <FaChevronLeft className="h-4 w-4" />
               </Button>
               <Button
-                variant="transparent"
-                size="icon"
+                variant="outline"
+                size="sm"
                 onClick={handleNextPage}
                 disabled={!canGoNext || isLoading}
+                className="h-8 w-8 p-0"
               >
-                <FaChevronRight />
+                <FaChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </div>

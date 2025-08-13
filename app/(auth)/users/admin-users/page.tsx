@@ -19,6 +19,8 @@ import {
 import { Input } from '@/components/ui/input';
 import TopBar from '@/components/common/top-bar';
 import { Select } from '@/components/ui/select';
+import ViewAdminUserDialog from './_components/view-admin-user-dialog';
+import type { AdminUser } from '@/interfaces/users';
 
 // Define the user data type
 interface User {
@@ -333,6 +335,10 @@ const sampleUsers: User[] = [
 export default function UsersTablePage() {
   // const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [selectedRole, setSelectedRole] = useState<string>('all');
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
+  const [selectedAdminUser, setSelectedAdminUser] = useState<AdminUser | null>(
+    null,
+  );
 
   // Handle row selection change
   // const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (
@@ -403,7 +409,7 @@ export default function UsersTablePage() {
     {
       id: 'actions',
       header: 'Actions',
-      cell: () => {
+      cell: ({ row }) => {
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -413,7 +419,21 @@ export default function UsersTablePage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuItem className="cursor-pointer">
+              <DropdownMenuItem
+                onClick={() => {
+                  const u = row.original;
+                  // map sample User -> AdminUser shape expected by AdminUserForm
+                  const mapped: AdminUser = {
+                    _id: u.id,
+                    name: u.username,
+                    email: u.email,
+                    phone: u.phone,
+                    joinedOn: new Date(u.joinedOn),
+                  };
+                  setSelectedAdminUser(mapped);
+                  setViewDialogOpen(true);
+                }}
+              >
                 <Eye className="mr-2 h-4 w-4" />
                 View Details
               </DropdownMenuItem>
@@ -475,6 +495,16 @@ export default function UsersTablePage() {
             // onRowSelectionChange={handleRowSelectionChange}
           />
         </div>
+        {selectedAdminUser && (
+          <ViewAdminUserDialog
+            open={viewDialogOpen}
+            onOpenChange={(open) => {
+              setViewDialogOpen(open);
+              if (!open) setSelectedAdminUser(null);
+            }}
+            userData={{ data: selectedAdminUser }}
+          />
+        )}
       </div>
     </div>
   );

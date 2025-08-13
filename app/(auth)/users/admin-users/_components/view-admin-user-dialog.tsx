@@ -29,7 +29,11 @@ const ViewAdminUserDialog = ({
           </DialogTitle>
         </DialogHeader>
 
-        <AdminUserForm mode={'view'} user={userData?.data} />
+        <AdminUserForm
+          mode={'view'}
+          user={userData?.data}
+          onCancel={() => onOpenChange(false)}
+        />
       </DialogContent>
     </Dialog>
   );

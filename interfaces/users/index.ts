@@ -78,3 +78,17 @@ export interface UpdateAdminUserRequest {
   password?: string;
   avatar?: string;
 }
+
+export interface CreateAppUserRequest {
+  name: string;
+  email: string;
+  status: string;
+  planType: string;
+}
+
+export interface UpdateAppUserRequest {
+  name?: string;
+  email?: string;
+  status?: string;
+  planType?: string;
+}

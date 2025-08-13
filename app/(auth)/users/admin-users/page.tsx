@@ -11,7 +11,14 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { Search } from '@/components/ui/search';
-import { MoreVertical, Eye, Edit, Trash2, PlusIcon } from 'lucide-react';
+import {
+  MoreVertical,
+  Eye,
+  Edit,
+  Trash2,
+  PlusIcon,
+  Shield,
+} from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,6 +28,7 @@ import {
 import TopBar from '@/components/common/top-bar';
 import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
+import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import type { AdminUser } from '@/interfaces/users';
 
 // Define the user data type
@@ -339,6 +347,7 @@ export default function UsersTablePage() {
   // const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedAdminUser, setSelectedAdminUser] = useState<AdminUser | null>(
     null,
   );
@@ -440,7 +449,22 @@ export default function UsersTablePage() {
                 <Eye className="mr-2 h-4 w-4" />
                 View Details
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer">
+              <DropdownMenuItem
+                onClick={() => {
+                  const u = row.original;
+                  // map sample User -> AdminUser shape expected by AdminUserForm
+                  const mapped: AdminUser = {
+                    _id: u.id,
+                    name: u.username,
+                    email: u.email,
+                    phone: u.phone,
+                    joinedOn: new Date(u.joinedOn),
+                  };
+                  setSelectedAdminUser(mapped);
+                  setEditDialogOpen(true);
+                }}
+                className="cursor-pointer"
+              >
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
@@ -461,7 +485,7 @@ export default function UsersTablePage() {
     <div className="min-h-screen bg-gray-50">
       <TopBar>
         <div className="flex grow items-center justify-between">
-          <h1 className="hidden sm:block">Content Management</h1>
+          <h1 className="hidden sm:block">Admin Users</h1>
           <div className="flex items-center gap-2">
             <Search placeholder="Search..." value={''} onChange={() => {}} />
             <Button
@@ -483,6 +507,7 @@ export default function UsersTablePage() {
               ...uniqueRoles.map((role) => ({ label: role, value: role })),
             ]}
             placeholder="All Roles"
+            icon={Shield}
             value={selectedRole}
             onChange={setSelectedRole}
             className="w-48"
@@ -506,6 +531,22 @@ export default function UsersTablePage() {
               if (!open) setSelectedAdminUser(null);
             }}
             userData={{ data: selectedAdminUser }}
+          />
+        )}
+        {selectedAdminUser && (
+          <EditAdminUserDialog
+            open={editDialogOpen}
+            onOpenChange={(open) => {
+              setEditDialogOpen(open);
+              if (!open) setSelectedAdminUser(null);
+            }}
+            userData={{ data: selectedAdminUser }}
+            onFormSubmit={(data) => {
+              // Handle the edit form submission here
+              console.log('Edit form submitted:', data);
+              // TODO: Implement API call to update user
+              // You can add your API call logic here
+            }}
           />
         )}
       </div>

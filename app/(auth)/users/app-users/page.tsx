@@ -11,7 +11,15 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRouter } from 'next/navigation';
 import { Search } from '@/components/ui/search';
-import { MoreVertical, Eye, Edit, Trash2, PlusIcon } from 'lucide-react';
+import {
+  MoreVertical,
+  Eye,
+  Edit,
+  Trash2,
+  PlusIcon,
+  CreditCard,
+  Activity,
+} from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -21,9 +29,12 @@ import {
 import TopBar from '@/components/common/top-bar';
 import { Select } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
+import ViewAppUserDialog from './_components/view-app-user-dialog';
+import EditAppUserDialog from './_components/edit-app-user-dialog';
+import type { AppUser } from '@/interfaces/users';
 
-// Define the admin user data type
-interface AdminUser {
+// Define the app user data type
+interface AppUserData {
   id: string;
   userName: string;
   email: string;
@@ -32,8 +43,8 @@ interface AdminUser {
   status: 'active' | 'inactive' | 'suspended';
 }
 
-// Sample data for admin users
-const sampleAdminUsers: AdminUser[] = [
+// Sample data for app users
+const sampleAppUsers: AppUserData[] = [
   {
     id: '1',
     userName: 'john_admin',
@@ -339,6 +350,9 @@ export default function AdminUsersTablePage() {
   const [selectedSubscription, setSelectedSubscription] =
     useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
+  const [viewDialogOpen, setViewDialogOpen] = useState(false);
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [selectedAppUser, setSelectedAppUser] = useState<AppUser | null>(null);
 
   // Handle row selection change
   // const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (
@@ -353,14 +367,14 @@ export default function AdminUsersTablePage() {
 
   // Get unique values for filters
   const uniqueSubscriptions = Array.from(
-    new Set(sampleAdminUsers.map((user) => user.subscription)),
+    new Set(sampleAppUsers.map((user) => user.subscription)),
   );
   const uniqueStatuses = Array.from(
-    new Set(sampleAdminUsers.map((user) => user.status)),
+    new Set(sampleAppUsers.map((user) => user.status)),
   );
 
   // Filter data based on selected filters
-  const filteredUsers = sampleAdminUsers.filter((user) => {
+  const filteredUsers = sampleAppUsers.filter((user) => {
     const subscriptionMatch =
       selectedSubscription === 'all' ||
       user.subscription === selectedSubscription;
@@ -370,7 +384,7 @@ export default function AdminUsersTablePage() {
   });
 
   // Define the columns
-  const columns: ColumnDef<AdminUser>[] = [
+  const columns: ColumnDef<AppUserData>[] = [
     {
       id: 'select',
       header: ({ table }) => (
@@ -439,7 +453,7 @@ export default function AdminUsersTablePage() {
     {
       id: 'actions',
       header: 'Actions',
-      cell: () => {
+      cell: ({ row }) => {
         return (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -449,11 +463,43 @@ export default function AdminUsersTablePage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-40">
-              <DropdownMenuItem className="cursor-pointer">
+              <DropdownMenuItem
+                onClick={() => {
+                  const u = row.original;
+                  // map sample AppUserData -> AppUser shape expected by AppUserForm
+                  const mapped: AppUser = {
+                    _id: u.id,
+                    name: u.userName,
+                    email: u.email,
+                    status: u.status,
+                    planType: u.subscription,
+                    joinedOn: u.registrationDate,
+                  };
+                  setSelectedAppUser(mapped);
+                  setViewDialogOpen(true);
+                }}
+                className="cursor-pointer"
+              >
                 <Eye className="mr-2 h-4 w-4" />
                 View Details
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer">
+              <DropdownMenuItem
+                onClick={() => {
+                  const u = row.original;
+                  // map sample AppUserData -> AppUser shape expected by AppUserForm
+                  const mapped: AppUser = {
+                    _id: u.id,
+                    name: u.userName,
+                    email: u.email,
+                    status: u.status,
+                    planType: u.subscription,
+                    joinedOn: u.registrationDate,
+                  };
+                  setSelectedAppUser(mapped);
+                  setEditDialogOpen(true);
+                }}
+                className="cursor-pointer"
+              >
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
@@ -474,7 +520,7 @@ export default function AdminUsersTablePage() {
     <div className="min-h-screen bg-gray-50">
       <TopBar>
         <div className="flex grow items-center justify-between">
-          <h1 className="hidden sm:block">Content Management</h1>
+          <h1 className="hidden sm:block">App Users</h1>
           <div className="flex items-center gap-2">
             <Search placeholder="Search..." value={''} onChange={() => {}} />
             <Button
@@ -501,6 +547,7 @@ export default function AdminUsersTablePage() {
                 })),
               ]}
               placeholder="All Subscriptions"
+              icon={CreditCard}
               value={selectedSubscription}
               onChange={setSelectedSubscription}
               className="w-48"
@@ -515,6 +562,7 @@ export default function AdminUsersTablePage() {
                 })),
               ]}
               placeholder="All Statuses"
+              icon={Activity}
               value={selectedStatus}
               onChange={setSelectedStatus}
               className="w-48"
@@ -531,6 +579,32 @@ export default function AdminUsersTablePage() {
             // onRowSelectionChange={handleRowSelectionChange}
           />
         </div>
+        {selectedAppUser && (
+          <ViewAppUserDialog
+            open={viewDialogOpen}
+            onOpenChange={(open) => {
+              setViewDialogOpen(open);
+              if (!open) setSelectedAppUser(null);
+            }}
+            userData={{ data: selectedAppUser }}
+          />
+        )}
+        {selectedAppUser && (
+          <EditAppUserDialog
+            open={editDialogOpen}
+            onOpenChange={(open) => {
+              setEditDialogOpen(open);
+              if (!open) setSelectedAppUser(null);
+            }}
+            userData={{ data: selectedAppUser }}
+            onFormSubmit={(data) => {
+              // Handle the edit form submission here
+              console.log('Edit form submitted:', data);
+              // TODO: Implement API call to update user
+              // You can add your API call logic here
+            }}
+          />
+        )}
       </div>
     </div>
   );

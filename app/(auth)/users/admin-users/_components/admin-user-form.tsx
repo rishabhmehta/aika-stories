@@ -15,12 +15,14 @@ type AdminUserFormProps = {
   onFormSubmit?: (
     data: CreateAdminUserRequest | UpdateAdminUserRequest,
   ) => void;
+  onCancel?: () => void;
 };
 
 export function AdminUserForm({
   mode,
   user,
   onFormSubmit,
+  onCancel,
 }: AdminUserFormProps) {
   const [formData, setFormData] = useState({
     name: '',
@@ -111,7 +113,11 @@ export function AdminUserForm({
 
       {mode !== 'view' && (
         <div className="flex justify-end gap-4">
-          <Button variant="outline" type="button">
+          <Button
+            variant="outline"
+            type="button"
+            onClick={onCancel || (() => {})}
+          >
             Cancel
           </Button>
           <Button type="submit">{mode === 'add' ? 'Add User' : 'Save'}</Button>

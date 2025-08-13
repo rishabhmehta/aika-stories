@@ -9,7 +9,9 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { MoreVertical, Eye, Edit, Trash2, Search } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Search } from '@/components/ui/search';
+import { MoreVertical, Eye, Edit, Trash2, PlusIcon } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,7 +21,6 @@ import {
 import TopBar from '@/components/common/top-bar';
 import { Select } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
-import { Input } from '@/components/ui/input';
 
 // Define the admin user data type
 interface AdminUser {
@@ -332,6 +333,8 @@ const sampleAdminUsers: AdminUser[] = [
 ];
 
 export default function AdminUsersTablePage() {
+  const router = useRouter();
+
   // const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [selectedSubscription, setSelectedSubscription] =
     useState<string>('all');
@@ -470,16 +473,17 @@ export default function AdminUsersTablePage() {
   return (
     <div className="min-h-screen bg-gray-50">
       <TopBar>
-        <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-semibold text-gray-900">App Users</h1>
-
-          <div className="relative">
-            <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />
-            <Input
-              type="text"
-              placeholder="Search..."
-              className="w-64 border-gray-200 bg-gray-50 pl-10 focus:border-gray-300 focus:bg-white"
-            />
+        <div className="flex grow items-center justify-between">
+          <h1 className="hidden sm:block">Content Management</h1>
+          <div className="flex items-center gap-2">
+            <Search placeholder="Search..." value={''} onChange={() => {}} />
+            <Button
+              className="rounded-full font-bold"
+              onClick={() => router.push('/users/app-users/add-new-user')}
+            >
+              <PlusIcon />
+              <p className="hidden sm:block">Add New User</p>
+            </Button>
           </div>
         </div>
       </TopBar>

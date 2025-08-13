@@ -1,6 +1,8 @@
 export interface LoginUser {
   email: string;
   password: string;
+  device: string;
+  deviceType: string;
 }
 
 export interface Permission {
@@ -28,10 +30,12 @@ export interface LoginResponse {
   code: number;
   message: string;
   data: {
-    admin: User & {
+    user: User & {
       globalPermissions: GlobalPermission[];
     };
-    token: string;
+    accessToken: string;
+    refreshToken: string;
+    timeStamp: string;
   };
 }
 

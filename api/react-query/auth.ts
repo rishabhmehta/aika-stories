@@ -1,16 +1,16 @@
 export const authQueries = {
   login: {
     Key: 'login',
-    endpoint: `/login`,
+    endpoint: `/auth/login/admin`,
   },
 
   refreshToken: {
     Key: 'refresh-token',
-    endpoint: `/refresh-token`,
+    endpoint: `/auth/refresh-token`,
   },
 
   logout: {
     Key: 'logout',
-    endpoint: `/logout`,
+    endpoint: `/auth/logout`,
   },
 };

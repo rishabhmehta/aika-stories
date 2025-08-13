@@ -438,7 +438,7 @@ export default function UsersTablePage() {
     <div className="min-h-screen bg-gray-50">
       <TopBar>
         <div className="flex w-full items-center justify-between">
-          <h1 className="text-xl font-semibold text-gray-900">App Users</h1>
+          <h1 className="text-xl font-semibold text-gray-900">Admin Users</h1>
 
           <div className="relative">
             <Search className="absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 transform text-gray-400" />

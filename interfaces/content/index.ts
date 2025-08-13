@@ -24,6 +24,7 @@ export interface Content {
   createdAt: string;
   updatedAt: string;
   slug: string;
+  tags: string[];
   __v: number;
 }
 

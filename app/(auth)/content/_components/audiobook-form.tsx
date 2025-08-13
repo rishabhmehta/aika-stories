@@ -28,6 +28,17 @@ import { useFormData } from '../_hooks/use-form-data';
 import { AudioFileUploader } from './audio-file-uploader';
 import { CoverImageUploader } from './cover-image-uploader';
 import { FormField } from './form-field';
+import { MultiSelect } from '@/components/multi-select';
+// import { Badge } from '@/components/ui/badge';
+
+const predefinedTags = [
+  { label: 'Horror', value: 'horror' },
+  { label: 'Thriller', value: 'thriller' },
+  { label: 'Mystery', value: 'mystery' },
+  { label: 'Romance', value: 'romance' },
+  { label: 'Science Fiction', value: 'science-fiction' },
+  { label: 'Fantasy', value: 'fantasy' },
+];
 
 type AddNewAudiobookProps = {
   onFormSubmit: (data: Partial<AddNewAudiobookRequest>) => void;
@@ -148,6 +159,12 @@ const AudiobookForm = ({
     name: 'premium',
     initialValue: defaultValues?.premium === 1 ? true : false,
     required: true,
+  });
+
+  const tags = register({
+    name: 'tags',
+    initialValue: defaultValues?.tags ?? [],
+    required: false,
   });
 
   const { mutate: uploadAudiobookFile } = useMutation({
@@ -327,6 +344,7 @@ const AudiobookForm = ({
                 />
               </FormField>
             </GridTwoCols>
+
             <FormField label="Language" error={language.error}>
               <Combobox
                 options={languageOptions}
@@ -348,6 +366,37 @@ const AudiobookForm = ({
                 }
                 className="w-full rounded-md text-sm"
               />
+            </FormField>
+
+            <FormField label="Tags">
+              <MultiSelect
+                options={predefinedTags}
+                onValueChange={tags.onChange}
+                defaultValue={tags.value}
+                placeholder="Type to add tags or select from options..."
+                searchable={true}
+                autoSize={true}
+                maxCount={10}
+                singleLine={false}
+                className="w-full"
+              />
+
+              {/* <div className="mt-4">
+                  <h4 className="mb-2 font-medium">Selected Tags:</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {tags.value.length > 0 ? (
+                      tags.value.map((tag) => (
+                        <Badge key={tag} variant="time">
+                          {tag}
+                        </Badge>
+                      ))
+                    ) : (
+                      <span className="text-muted-foreground">
+                        No tags selected
+                      </span>
+                    )}
+                  </div>
+                </div> */}
             </FormField>
 
             <FormField label="Audiobook Description" error={description.error}>

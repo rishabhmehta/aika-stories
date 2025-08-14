@@ -344,7 +344,7 @@ const sampleUsers: User[] = [
 export default function UsersTablePage() {
   const router = useRouter();
 
-  // const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
+  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);

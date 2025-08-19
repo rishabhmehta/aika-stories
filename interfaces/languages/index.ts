@@ -14,7 +14,7 @@ export interface LanguageData {
 }
 
 export interface LanguageRecord {
-  id: string;
+  _id: string;
   title: string;
   slug: string;
   status: boolean;

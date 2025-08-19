@@ -118,7 +118,7 @@ const AudiobookForm = ({
 
   const language = register({
     name: 'language',
-    initialValue: '',
+    initialValue: defaultValues?.languageId._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -349,10 +349,12 @@ const AudiobookForm = ({
             <FormField label="Language" error={language.error}>
               <Combobox
                 options={languageOptions}
-                valueKey="id"
+                valueKey="_id"
                 labelKey="title"
                 value={language.value}
                 onSelect={(value) => {
+                  console.log('value:', value);
+
                   if (!value) return;
                   language.onChange(value as string);
                 }}

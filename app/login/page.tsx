@@ -46,14 +46,14 @@ export default function LoginPage() {
       const response = await loginAction(undefined, formData);
 
       if (response?.success && response.data) {
-        LocalStorageService.set(
-          PERMISSION_STORAGE_KEY,
-          response.data.user.globalPermissions,
-        );
+        // LocalStorageService.set(
+        //   PERMISSION_STORAGE_KEY,
+        //   response.data.user.globalPermissions,
+        // );
         LocalStorageService.set('device', device);
         LocalStorageService.set('token', response.data.accessToken);
         LocalStorageService.set('refreshToken', response.data.refreshToken);
-        LocalStorageService.set('userId', response.data.user._id);
+        LocalStorageService.set('userId', response.data.user.id);
         toast.success('Login successful', response.message);
         router.replace('/');
         return;

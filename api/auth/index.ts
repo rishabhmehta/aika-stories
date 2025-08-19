@@ -1,20 +1,33 @@
 import { axiosInstance } from '@/services/api/api-service';
+import { LoginResponse, ProfileResponse } from '@/interfaces/auth';
 import { authQueries } from '../react-query/auth';
-import type { LoginResponse, LoginUser } from '@/interfaces/auth';
-import { LocalStorageService } from '@/services/local-storage-service';
 
-export const login = async (body: LoginUser): Promise<LoginResponse> => {
-  const { data } = await axiosInstance.post(authQueries.login.endpoint, body);
-  return data;
+export const login = async (
+  email: string,
+  password: string,
+  device: string,
+  deviceType: string,
+): Promise<LoginResponse> => {
+  const response = await axiosInstance.post<LoginResponse>(
+    authQueries.login.endpoint,
+    {
+      email,
+      password,
+      device,
+      deviceType,
+      deviceModel: 'deviceModel',
+      osVersion: 'osVersion',
+      appVersion: 'appVersion',
+    },
+  );
+  return response.data;
 };
 
-export const logout = async (): Promise<void> => {
-  try {
-    await axiosInstance.post(authQueries.logout.endpoint);
-  } catch (error) {
-    console.error('Logout API error:', error);
-  } finally {
-    LocalStorageService.clear();
-    window.location.href = '/login';
-  }
+export const fetchProfile = async (
+  userId: string,
+): Promise<ProfileResponse> => {
+  const response = await axiosInstance.get<ProfileResponse>(
+    `/profile/${userId}`,
+  );
+  return response.data;
 };

@@ -12,14 +12,14 @@ import { Switch } from '@/components/ui/switch';
 import { Combobox } from '@/components/ui/combobox';
 import { DrawerDialog } from '@/components/ui/drawer-dialog';
 import { AddNewCategory } from './add-new-category';
-import { AddNewPlaylist } from './add-new-playlist';
+// import { AddNewPlaylist } from './add-new-playlist';
 import { AddNewArtist } from './add-new-artist';
 import { AddNewLanguage } from './add-new-language';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
 import { uploadFile } from '@/api/upload';
-import { AddNewAudiobookRequest, Content } from '@/interfaces/content';
+import { AudioData } from '@/interfaces/audios';
 import FieldContainer from '@/components/common/field-container';
 import { GridTwoCols } from './grid-two-cols';
 import { getAudioDuration } from '@/utils/audio-utils';
@@ -41,10 +41,10 @@ const predefinedTags = [
 ];
 
 type AddNewAudiobookProps = {
-  onFormSubmit: (data: Partial<AddNewAudiobookRequest>) => void;
+  onFormSubmit?: (data: Partial<AudioData>) => void;
   deleteContent?: () => void;
-  defaultValues?: Content;
-  mode: 'edit' | 'add';
+  defaultValues?: AudioData;
+  mode: 'edit' | 'add' | 'view';
 };
 
 const AudiobookForm = ({
@@ -54,12 +54,11 @@ const AudiobookForm = ({
   mode,
 }: AddNewAudiobookProps) => {
   const { register } = useCreateForm();
-  const { playlistOptions, artistOptions, categoryOptions, languageOptions } =
-    useFormData();
+  const { artistOptions, categoryOptions, languageOptions } = useFormData();
 
   const title = register({
     name: 'title',
-    initialValue: defaultValues?.name ?? '',
+    initialValue: defaultValues?.title ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -69,17 +68,17 @@ const AudiobookForm = ({
     },
   });
 
-  const playlist = register({
-    name: 'playlist',
-    initialValue: defaultValues?.playlist_id ?? '',
-    required: false,
-    validate: (value) => {
-      if (!value) {
-        return 'Playlist is required';
-      }
-      return undefined;
-    },
-  });
+  // const playlist = register({
+  //   name: 'playlist',
+  //   initialValue: defaultValues?.playlistId._id ?? '',
+  //   required: false,
+  //   validate: (value) => {
+  //     if (!value) {
+  //       return 'Playlist is required';
+  //     }
+  //     return undefined;
+  //   },
+  // });
 
   const description = register({
     name: 'description',
@@ -95,7 +94,7 @@ const AudiobookForm = ({
 
   const artistName = register({
     name: 'artistName',
-    initialValue: defaultValues?.artist_id._id ?? '',
+    initialValue: defaultValues?.artistId._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -107,7 +106,7 @@ const AudiobookForm = ({
 
   const category = register({
     name: 'category',
-    initialValue: defaultValues?.category_id._id ?? '',
+    initialValue: defaultValues?.categoryId._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -131,7 +130,9 @@ const AudiobookForm = ({
 
   const audioFilesField = register({
     name: 'audioFiles',
-    initialValue: defaultValues?.file ? [defaultValues.file] : ([] as File[]),
+    initialValue: defaultValues?.audioFile
+      ? [defaultValues.audioFile]
+      : ([] as File[]),
     required: true,
     validate: (value) => {
       if (!value || value.length === 0) {
@@ -143,8 +144,8 @@ const AudiobookForm = ({
 
   const coverImagesField = register({
     name: 'coverImages',
-    initialValue: defaultValues?.cover_image
-      ? [defaultValues.cover_image]
+    initialValue: defaultValues?.audioCoverImage
+      ? [defaultValues.audioCoverImage]
       : ([] as File[]),
     required: true,
     validate: (value) => {
@@ -157,7 +158,7 @@ const AudiobookForm = ({
 
   const premium = register({
     name: 'premium',
-    initialValue: defaultValues?.premium === 1 ? true : false,
+    initialValue: defaultValues?.premium,
     required: true,
   });
 
@@ -192,8 +193,8 @@ const AudiobookForm = ({
 
     try {
       let uploadAudioResponse = {
-        url: defaultValues?.file,
-        duration: Number(defaultValues?.file_duration) || 0, // Keep existing duration in seconds
+        url: defaultValues?.audioFile.url || '',
+        duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
       };
 
       // If a new audio file is uploaded
@@ -232,7 +233,7 @@ const AudiobookForm = ({
       }
 
       let uploadImageResponse = {
-        url: defaultValues?.cover_image,
+        url: defaultValues?.audioCoverImage.url || '',
       };
 
       if (coverImagesField.value[0] instanceof File) {
@@ -263,15 +264,15 @@ const AudiobookForm = ({
         language_id: language.value,
         cover_image: uploadImageResponse.url,
         file_url: uploadAudioResponse.url,
-        premium: premium.value ? 1 : 0,
+        premium: premium.value,
         type: 'published',
         content_type: 'session',
         featured: 0,
         recommended: 0,
-        file_extension:
-          audioFilesField.value[0] instanceof File
-            ? audioFilesField.value[0].name.split('.').pop() || ''
-            : (defaultValues?.file_extension ?? ''),
+        // file_extension:
+        //   audioFilesField.value[0] instanceof File
+        //     ? audioFilesField.value[0].name.split('.').pop() || ''
+        //     : (defaultValues?.audioFile?.extension ?? ''),
         file_duration: uploadAudioResponse.duration, // Now correctly in seconds
         playlist_id: playlist.value,
       });
@@ -318,7 +319,7 @@ const AudiobookForm = ({
                   className="text-xs"
                 />
               </FormField>
-              <FormField
+              {/* <FormField
                 label="Select Playlist (Optional)"
                 error={playlist.error}
               >
@@ -342,7 +343,7 @@ const AudiobookForm = ({
                   }
                   className="w-full rounded-md text-sm"
                 />
-              </FormField>
+              </FormField> */}
             </GridTwoCols>
 
             <FormField label="Language" error={language.error}>
@@ -372,7 +373,7 @@ const AudiobookForm = ({
               <MultiSelect
                 options={predefinedTags}
                 onValueChange={tags.onChange}
-                defaultValue={tags.value}
+                // defaultValue={tags.value}
                 placeholder="Type to add tags or select from options..."
                 searchable={true}
                 autoSize={true}

@@ -11,7 +11,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { addNewPlaylist } from '@/api/content';
+import { postPlaylist } from '@/api/playlists';
 import { uploadFile } from '@/api/upload';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
@@ -92,7 +92,7 @@ export function AddNewPlaylist({
 
   const { mutate: addPlaylist } = useMutation({
     mutationKey: ['playlists'],
-    mutationFn: addNewPlaylist,
+    mutationFn: postPlaylist,
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: ['playlists'],

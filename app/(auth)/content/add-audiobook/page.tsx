@@ -2,9 +2,9 @@
 
 import AudiobookForm from '../_components/audiobook-form';
 import { useMutation } from '@tanstack/react-query';
-import { addNewAudiobook } from '@/api/content';
+import { addNewAudiobook } from '@/api/audios';
 import { toast } from '@/components/ui/toast';
-import { AddNewAudiobookRequest } from '@/interfaces/content';
+import { AddNewAudiobookRequest } from '@/interfaces/audios';
 import { useRouter } from 'next/navigation';
 
 export default function Page() {

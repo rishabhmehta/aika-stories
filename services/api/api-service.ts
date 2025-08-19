@@ -34,15 +34,18 @@ axiosInstance.interceptors.response.use(
     const status = error.response?.status;
 
     // Special handling for authentication
-    if (window.location.pathname === '/login') return Promise.reject(error);
+    if (typeof window !== 'undefined' && window.location.pathname === '/login')
+      return Promise.reject(error);
 
     if (status === 401) {
-      LocalStorageService.clear();
-      window.location.href = '/login';
-      toast.failed(
-        'Session Expired',
-        'Your session has expired. Please login again.',
-      );
+      if (typeof window !== 'undefined') {
+        LocalStorageService.clear();
+        window.location.href = '/login';
+        // toast.failed(
+        //   'Session Expired',
+        //   'Your session has expired. Please login again.',
+        // );
+      }
       return Promise.reject(error);
     }
 
@@ -50,7 +53,9 @@ axiosInstance.interceptors.response.use(
     const errorResponse = ApiErrorHandler.handle(error);
 
     // Display toast notification with the error message
-    toast.failed(errorResponse.message);
+    if (typeof window !== 'undefined') {
+      toast.failed(errorResponse.message);
+    }
 
     // Return a rejected promise with the structured error object
     // This allows consumers to handle errors gracefully while still

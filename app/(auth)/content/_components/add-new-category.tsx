@@ -13,9 +13,9 @@ import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { addNewCategory } from '@/api/content';
+import { createCategory } from '@/api/categories';
 import { toast } from '@/components/ui/toast';
-import { uploadFile } from '@/api/upload';
+// import { uploadFile } from '@/api/upload';
 
 export function AddNewCategory({
   className,
@@ -52,20 +52,20 @@ export function AddNewCategory({
 
   const queryClient = useQueryClient();
 
-  const { mutate: uploadImage } = useMutation({
-    mutationKey: ['category-image'],
-    mutationFn: uploadFile,
-    onSuccess: () => {
-      toast.success('Image uploaded successfully');
-    },
-    onError: (error) => {
-      toast.failed(error.message ?? 'Failed to upload image');
-    },
-  });
+  // const { mutate: uploadImage } = useMutation({
+  //   mutationKey: ['category-image'],
+  //   mutationFn: uploadFile,
+  //   onSuccess: () => {
+  //     toast.success('Image uploaded successfully');
+  //   },
+  //   onError: (error) => {
+  //     toast.failed(error.message ?? 'Failed to upload image');
+  //   },
+  // });
 
   const { mutate: addCategory } = useMutation({
     mutationKey: ['categories'],
-    mutationFn: addNewCategory,
+    mutationFn: createCategory,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['categories'] });
       toast.success('Category added successfully');
@@ -90,26 +90,30 @@ export function AddNewCategory({
 
     try {
       // 1. Upload Image First
-      const uploadResponse = await new Promise<{ url: string }>(
-        (resolve, reject) => {
-          uploadImage(
-            {
-              type: 'category',
-              files: coverImagesField.value,
-              bucket_type: 'public',
-            },
-            {
-              onSuccess: (data) => resolve({ url: data.data.url }),
-              onError: (error) => reject(error),
-            },
-          );
-        },
-      );
+      // const uploadResponse = await new Promise<{ url: string }>(
+      //   (resolve, reject) => {
+      //     uploadImage(
+      //       {
+      //         type: 'category',
+      //         files: coverImagesField.value,
+      //         bucket_type: 'public',
+      //       },
+      //       {
+      //         onSuccess: (data) => resolve({ url: data.data.url }),
+      //         onError: (error) => reject(error),
+      //       },
+      //     );
+      //   },
+      // );
 
       // 2. Then Submit Category
       addCategory({
-        name: categoryNameField.value,
-        image: uploadResponse.url,
+        title: categoryNameField.value,
+        addedBy: 'user-id', // Replace with actual user ID
+        description: 'Category description', // Replace with actual description
+        isDefault: true,
+        slug: categoryNameField.value.toLowerCase().replace(/\s+/g, '-'),
+        status: true,
       });
     } catch (error: unknown) {
       toast.failed((error as string) ?? 'Failed during image upload');

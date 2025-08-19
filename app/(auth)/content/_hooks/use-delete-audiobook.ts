@@ -1,4 +1,4 @@
-import { deleteContent } from '@/api/content';
+import { softDeleteAudio } from '@/api/audios';
 import { useMutation } from '@tanstack/react-query';
 
 type UseDeleteContentProps = {
@@ -9,7 +9,7 @@ type UseDeleteContentProps = {
 
 const useDeleteContent = ({ contentId, ...rest }: UseDeleteContentProps) => {
   const { mutate } = useMutation({
-    mutationFn: () => deleteContent(contentId),
+    mutationFn: () => softDeleteAudio(contentId),
     ...rest,
   });
   return { deleteContent: mutate };

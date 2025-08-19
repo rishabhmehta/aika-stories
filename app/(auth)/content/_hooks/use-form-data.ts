@@ -1,55 +1,53 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import {
-  getArtists,
-  getCategories,
-  getPlaylists,
-  getLanguages,
-} from '@/api/content';
+// import { getPlaylists } from '@/api/playlists';
+import { fetchArtists } from '@/api/artists';
+import { fetchCategories } from '@/api/categories';
+import { fetchLanguages } from '@/api/language';
 
 export const useFormData = () => {
-  const { data: playlistsData } = useQuery({
-    queryKey: ['playlists'],
-    queryFn: getPlaylists,
-  });
+  // const { data: playlistsData } = useQuery({
+  //   queryKey: ['playlists'],
+  //   queryFn: getPlaylists,
+  // });
 
   const { data: artistsData } = useQuery({
     queryKey: ['artists'],
-    queryFn: getArtists,
+    queryFn: () => fetchArtists(),
   });
 
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
-    queryFn: getCategories,
+    queryFn: () => fetchCategories(),
   });
 
   const { data: languagesData } = useQuery({
     queryKey: ['languages'],
-    queryFn: getLanguages,
+    queryFn: () => fetchLanguages(),
   });
 
-  const playlistOptions = useMemo(
-    () => playlistsData?.data.playlists ?? [],
-    [playlistsData],
-  );
+  // const playlistOptions = useMemo(
+  //   () => playlistsData?.data.playlists ?? [],
+  //   [playlistsData],
+  // );
 
   const artistOptions = useMemo(
-    () => artistsData?.data.artists ?? [],
+    () => artistsData?.data.records ?? [],
     [artistsData],
   );
 
   const categoryOptions = useMemo(
-    () => categoriesData?.data.categories ?? [],
+    () => categoriesData?.data.records ?? [],
     [categoriesData],
   );
 
   const languageOptions = useMemo(
-    () => languagesData?.data.languages ?? [],
+    () => languagesData?.data.records ?? [],
     [languagesData],
   );
 
   return {
-    playlistOptions,
+    // playlistOptions,
     artistOptions,
     categoryOptions,
     languageOptions,

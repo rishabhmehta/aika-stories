@@ -1,11 +1,11 @@
 'use client';
 
-import { getCategories } from '@/api/content';
+import { fetchCategories } from '@/api/categories';
 import TopBar from '@/components/common/top-bar';
 import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
 import { Search } from '@/components/ui/search';
-import { ContentsData, type Content } from '@/interfaces/content';
+import { AudioData, AudioFetchResponse } from '@/interfaces/audios';
 import { useQuery } from '@tanstack/react-query';
 import { PlusIcon, Shapes } from 'lucide-react';
 
@@ -23,11 +23,11 @@ const Content = () => {
 
   const { data: categoriesData } = useQuery({
     queryKey: ['categories'],
-    queryFn: getCategories,
+    queryFn: () => fetchCategories(1, 100),
   });
 
   const categoryOptions = useMemo(
-    () => categoriesData?.data.categories ?? [],
+    () => categoriesData?.data.records ?? [],
     [categoriesData],
   );
 
@@ -39,8 +39,8 @@ const Content = () => {
       options: [
         { value: 'all', label: 'All' },
         ...categoryOptions.map((category) => ({
-          value: category._id,
-          label: category.name,
+          value: category.id,
+          label: category.title,
         })),
       ],
     },
@@ -75,9 +75,12 @@ const Content = () => {
   } = useContentData(selectedFilters);
 
   const contents = useMemo(() => {
-    return apiResponse?.pages.reduce((acc: Content[], page: ContentsData) => {
-      return [...acc, ...(page.audios ?? [])];
-    }, []);
+    return apiResponse?.pages.reduce(
+      (acc: AudioData[], page: AudioFetchResponse) => {
+        return [...acc, ...(page?.records ?? [])];
+      },
+      [],
+    );
   }, [apiResponse?.pages]);
 
   const loadMoreRef = useIntersectionObserver(() => {

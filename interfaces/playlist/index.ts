@@ -1,6 +1,6 @@
 import { Category } from '../categories';
 import { Cursor } from '../common';
-import { Artist } from '../content';
+import { Artist } from '../audios';
 import { LoginUser, User } from './../auth/index';
 
 export interface Playlist {

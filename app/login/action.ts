@@ -19,12 +19,7 @@ export async function loginAction(prevState: unknown, formData: FormData) {
         error: 'Email and password are required',
       };
     }
-    const { data } = await login({
-      email,
-      password,
-      device,
-      deviceType,
-    });
+    const { data } = await login(email, password, device, deviceType);
 
     // console.log('Login data:', data);
 
@@ -43,11 +38,11 @@ export async function loginAction(prevState: unknown, formData: FormData) {
       path: '/',
     });
 
-    cookieStore.set({
-      name: 'permissions',
-      value: JSON.stringify(data.user.globalPermissions),
-      httpOnly: true,
-    });
+    // cookieStore.set({
+    //   name: 'permissions',
+    //   value: JSON.stringify(data.user.globalPermissions),
+    //   httpOnly: true,
+    // });
 
     return {
       success: true,
@@ -55,6 +50,7 @@ export async function loginAction(prevState: unknown, formData: FormData) {
       data,
     };
   } catch (error: unknown) {
+    console.error('Login action error:', error);
     const message = error instanceof Error ? error.message : 'Login failed';
     return {
       success: false,

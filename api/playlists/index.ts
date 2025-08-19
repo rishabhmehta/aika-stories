@@ -12,7 +12,7 @@ export const getPlaylists = async (params?: Partial<Playlist>) => {
   return data;
 };
 
-export const postPlaylists = async (params?: Partial<Playlist>) => {
+export const postPlaylist = async (params?: Partial<Playlist>) => {
   const { data } = await axiosInstance.post(
     playlistQueries.addPlaylist.endpoint,
     params,

@@ -1,23 +1,23 @@
 'use client';
 
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import React from 'react';
-import AudiobookForm from '../_components/audiobook-form';
-import { getContentById } from '@/api/content';
+import AudiobookForm from '../../_components/audiobook-form';
+import { fetchAudioById } from '@/api/audios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AddNewAudiobookRequest } from '@/interfaces/content';
+import { AudioData } from '@/interfaces/audios';
 import { toast } from '@/components/ui/toast';
-import useUpdateContent from '../_hooks/use-update-audiobook';
-import useDeleteContent from '../_hooks/use-delete-audiobook';
+import useUpdateContent from '../../_hooks/use-update-audiobook';
+import useDeleteContent from '../../_hooks/use-delete-audiobook';
 
 const Page = () => {
-  const params = useSearchParams();
+  const params = useParams();
   const router = useRouter();
-  const contentId = params.get('id') as string;
+  const contentId = params.id as string;
 
   const { data: contentData, isLoading } = useQuery({
     queryKey: ['content', contentId],
-    queryFn: () => getContentById(contentId),
+    queryFn: () => fetchAudioById(contentId),
     enabled: !!contentId,
     refetchOnWindowFocus: false,
   });
@@ -37,7 +37,7 @@ const Page = () => {
     },
   });
 
-  const onFormSubmit = (data: Partial<AddNewAudiobookRequest>) => {
+  const onFormSubmit = (data: Partial<AudioData>) => {
     editContent(data);
   };
 

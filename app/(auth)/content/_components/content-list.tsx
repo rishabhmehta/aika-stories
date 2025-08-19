@@ -1,10 +1,10 @@
 import CardSkeleton from '@/components/ui/skeletons/card-skeleton';
 import AudiobookCard from './audiobook-card';
-import { type Content } from '@/interfaces/content';
+import { type AudioData } from '@/interfaces/audios';
 import { type RefObject } from 'react';
 
 interface ContentListProps {
-  contents: Content[];
+  contents: AudioData[];
   loadMoreRef: RefObject<HTMLDivElement | null>;
   isFetchingNextPage: boolean;
 }

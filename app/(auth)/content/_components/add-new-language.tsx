@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { addNewLanguage } from '@/api/content';
+import { createLanguage } from '@/api/language';
 import { toast } from '@/components/ui/toast';
 
 export function AddNewLanguage({
@@ -32,7 +32,7 @@ export function AddNewLanguage({
 
   const { mutate: addLanguage } = useMutation({
     mutationKey: ['languages'],
-    mutationFn: addNewLanguage,
+    mutationFn: createLanguage,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['languages'] });
       toast.success('Language added successfully');
@@ -49,7 +49,9 @@ export function AddNewLanguage({
       return;
     }
     addLanguage({
-      name: languageName.value,
+      title: languageName.value,
+      slug: languageName.value.toLowerCase().replace(/\s+/g, '-'),
+      status: true,
     });
   };
 

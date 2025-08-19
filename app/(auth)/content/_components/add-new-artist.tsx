@@ -13,7 +13,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { addNewArtist } from '@/api/content';
+import { createArtist } from '@/api/artists';
 import { toast } from '@/components/ui/toast';
 
 export function AddNewArtist({
@@ -53,7 +53,7 @@ export function AddNewArtist({
 
   const { mutate: addArtist } = useMutation({
     mutationKey: ['artists'],
-    mutationFn: addNewArtist,
+    mutationFn: createArtist,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['artists'] });
       toast.success('Artist added successfully');
@@ -70,7 +70,7 @@ export function AddNewArtist({
       return;
     }
     addArtist({
-      name: artistName.value,
+      title: artistName.name,
     });
   };
   return (

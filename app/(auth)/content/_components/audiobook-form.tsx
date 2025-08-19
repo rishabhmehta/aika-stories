@@ -164,7 +164,10 @@ const AudiobookForm = ({
 
   const tags = register({
     name: 'tags',
-    initialValue: defaultValues?.tags ?? [],
+    initialValue:
+      typeof defaultValues?.tags === 'object'
+        ? Object.values(defaultValues?.tags || {})
+        : defaultValues?.tags || [],
     required: false,
   });
 
@@ -375,13 +378,13 @@ const AudiobookForm = ({
               <MultiSelect
                 options={predefinedTags}
                 onValueChange={tags.onChange}
-                // defaultValue={tags.value}
+                defaultValue={tags.value}
                 placeholder="Type to add tags or select from options..."
                 searchable={true}
                 autoSize={true}
                 maxCount={10}
                 singleLine={false}
-                className="w-full"
+                className="w-full py-0"
               />
 
               {/* <div className="mt-4">

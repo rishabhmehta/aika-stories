@@ -16,14 +16,29 @@ export interface UrlResponse {
   timestamp: string;
 }
 
+export const FILE_TYPE = {
+  PUBLIC: 'PUBLIC',
+  PRIVATE: 'PRIVATE',
+} as const;
+
+export const ACTION_TYPE = {
+  USER_PROFILE: 'USER_PROFILE',
+  CATEGORY_COVER: 'CATEGORY_COVER',
+  PLAYLIST_COVER: 'PLAYLIST_COVER',
+  ARTIST_PROFILE: 'ARTIST_PROFILE',
+  AUDIO_COVER_IMAGE: 'AUDIO_COVER_IMAGE',
+  AUDIO_FILES: 'AUDIO_FILES',
+  AUDIO_OG_FILES: 'AUDIO_OG_FILES',
+} as const;
+
 export interface FileUploadData {
   id: string;
   userId: string | null;
   categoryId: string | null;
   playlistId: string | null;
   artistId: string | null;
-  fileType: string;
-  actionType: string;
+  fileType: keyof typeof FILE_TYPE;
+  actionType: keyof typeof ACTION_TYPE;
   originalName: string;
   fileName: string;
   url: string;
@@ -41,4 +56,10 @@ export interface FileUploadResponse {
   message: string;
   data: FileUploadData;
   timestamp: string;
+}
+
+export interface FileUploadRequest {
+  fileType: keyof typeof FILE_TYPE;
+  actionType: keyof typeof ACTION_TYPE;
+  file: File;
 }

@@ -4,10 +4,11 @@ import {
   AudioData,
   AudioFetchResponse,
   AudioSoftDeleteResponse,
+  CreateAudioRequest,
 } from '@/interfaces/audios';
 
 export const createAudio = async (
-  audioData: Omit<AudioData, '_id' | 'createdAt' | 'updatedAt'>,
+  audioData: CreateAudioRequest,
 ): Promise<ApiResponse<AudioData>> => {
   const response = await axiosInstance.post<ApiResponse<AudioData>>(
     '/audios',

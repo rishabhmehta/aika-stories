@@ -78,3 +78,21 @@ export interface AudioFetchResponse {
 export interface AudioSoftDeleteResponse {
   message: string;
 }
+
+export interface CreateAudioRequest {
+  title: string;
+  description: string;
+  tags: string[];
+  categoryId: string;
+  artistId: string;
+  languageId: string;
+  totalDuration: number;
+  premium: boolean;
+  metaTags: {
+    keywords: string[];
+    description: string;
+  };
+  audioFileId: string;
+  audioCoverImageId: string;
+  ogFileIds: string[];
+}

@@ -4,7 +4,7 @@ import AudiobookForm from '../_components/audiobook-form';
 import { useMutation } from '@tanstack/react-query';
 import { createAudio } from '@/api/audios';
 import { toast } from '@/components/ui/toast';
-import { AudioData } from '@/interfaces/audios';
+import { CreateAudioRequest } from '@/interfaces/audios';
 import { useRouter } from 'next/navigation';
 
 export default function Page() {
@@ -12,7 +12,7 @@ export default function Page() {
 
   const { mutate: addAudiobook } = useMutation({
     mutationKey: ['audiobook'],
-    mutationFn: (data: AudioData) => createAudio(data),
+    mutationFn: (data: CreateAudioRequest) => createAudio(data),
     onSuccess: () => {
       toast.success('Audiobook added successfully');
       router.push('/content');
@@ -22,8 +22,8 @@ export default function Page() {
     },
   });
 
-  const onFormSubmit = (data: Partial<AudioData>) => {
-    addAudiobook(data as AudioData);
+  const onFormSubmit = (data: Partial<CreateAudioRequest>) => {
+    addAudiobook(data as CreateAudioRequest);
   };
 
   return <AudiobookForm onFormSubmit={onFormSubmit} mode="add" />;

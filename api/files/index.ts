@@ -3,6 +3,7 @@ import {
   StatusResponse,
   UrlResponse,
   FileUploadResponse,
+  FileUploadRequest,
 } from '@/interfaces/files';
 
 export const deleteFile = async (
@@ -20,11 +21,16 @@ export const generateSignedUrl = async (): Promise<UrlResponse> => {
 };
 
 export const uploadFile = async (
-  formData: FormData,
+  params: FileUploadRequest,
 ): Promise<FileUploadResponse> => {
   const response = await axiosInstance.post<FileUploadResponse>(
     '/files/upload',
-    formData,
+    params,
+    {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    },
   );
   return response.data;
 };

@@ -18,8 +18,8 @@ import { AddNewLanguage } from './add-new-language';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
-import { uploadFile } from '@/api/upload';
-import { AudioData } from '@/interfaces/audios';
+import { uploadFile } from '@/api/files';
+import { AudioData, CreateAudioRequest } from '@/interfaces/audios';
 import FieldContainer from '@/components/common/field-container';
 import { GridTwoCols } from './grid-two-cols';
 // import { getAudioDuration } from '@/utils/audio-utils';
@@ -29,6 +29,7 @@ import { AudioFileUploader } from './audio-file-uploader';
 import { CoverImageUploader } from './cover-image-uploader';
 import { FormField } from './form-field';
 import { MultiSelect } from '@/components/multi-select';
+import { ACTION_TYPE, FILE_TYPE } from '@/interfaces/files';
 // import { Badge } from '@/components/ui/badge';
 
 const predefinedTags = [
@@ -41,7 +42,7 @@ const predefinedTags = [
 ];
 
 type AddNewAudiobookProps = {
-  onFormSubmit?: (data: Partial<AudioData>) => void;
+  onFormSubmit: (data: Partial<CreateAudioRequest>) => void;
   deleteContent?: () => void;
   defaultValues?: AudioData;
   mode: 'edit' | 'add' | 'view';
@@ -196,7 +197,7 @@ const AudiobookForm = ({
 
     try {
       let uploadAudioResponse = {
-        url: defaultValues?.audioFile.url || '',
+        id: defaultValues?.audioFile._id || '',
         // duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
       };
 
@@ -209,20 +210,20 @@ const AudiobookForm = ({
 
         // Upload the file
         const uploadResponse = await new Promise<{
-          url: string;
-          size: number; // This is file size in bytes, not duration
+          id: string;
+          // size: number; // This is file size in bytes, not duration
         }>((resolve, reject) => {
           uploadAudiobookFile(
             {
-              type: 'audio',
-              files: [audioFile],
-              bucket_type: 'private',
+              fileType: FILE_TYPE.PRIVATE,
+              file: audioFile,
+              actionType: ACTION_TYPE.AUDIO_FILES,
             },
             {
               onSuccess: (data) =>
                 resolve({
-                  url: data.data.url,
-                  size: data.data.size,
+                  id: data.data.id,
+                  // size: data.data.size, // Use size for file size in bytes
                 }),
               onError: (error) => reject(error),
             },
@@ -230,29 +231,32 @@ const AudiobookForm = ({
         });
 
         uploadAudioResponse = {
-          url: uploadResponse.url,
+          id: uploadResponse.id,
           // duration: audioDuration, // Use calculated duration in seconds
         };
       }
 
       let uploadImageResponse = {
-        url: defaultValues?.audioCoverImage.url || '',
+        id: defaultValues?.audioCoverImage._id || '',
       };
 
       if (coverImagesField.value[0] instanceof File) {
         uploadImageResponse = await new Promise<{
-          url: string;
-          size: number;
+          id: string;
+          // size: number;
         }>((resolve, reject) => {
           uploadAudiobookFile(
             {
-              type: 'audio-image',
-              files: coverImagesField.value as File[],
-              bucket_type: 'public',
+              fileType: FILE_TYPE.PUBLIC,
+              file: coverImagesField.value[0] as File,
+              actionType: ACTION_TYPE.AUDIO_COVER_IMAGE,
             },
             {
               onSuccess: (data) =>
-                resolve({ url: data.data.url, size: data.data.size }),
+                resolve({
+                  id: data.data.id,
+                  //  size: data.data.size
+                }),
               onError: (error) => reject(error),
             },
           );
@@ -262,16 +266,20 @@ const AudiobookForm = ({
       onFormSubmit({
         title: title.value,
         description: description.value,
+        tags: tags.value,
         artistId: artistName.value,
-        categoryId: category.value,
         languageId: language.value,
-        coverImage: uploadImageResponse.url,
-        fileUrl: uploadAudioResponse.url,
+        categoryId: category.value,
+        totalDuration: 0, // TODO: Calculate total duration
         premium: premium.value,
-        type: 'published',
-        contentType: 'session',
-        featured: 0,
-        recommended: 0,
+        metaTags: {
+          // TODO: Populate meta tags
+          keywords: [],
+          description: '',
+        },
+        audioFileId: uploadAudioResponse.id,
+        audioCoverImageId: uploadImageResponse.id,
+        ogFileIds: [], // TODO: Populate OG file IDs
         // file_extension:
         //   audioFilesField.value[0] instanceof File
         //     ? audioFilesField.value[0].name.split('.').pop() || ''

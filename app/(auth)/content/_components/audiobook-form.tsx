@@ -22,8 +22,8 @@ import { uploadFile } from '@/api/upload';
 import { AudioData } from '@/interfaces/audios';
 import FieldContainer from '@/components/common/field-container';
 import { GridTwoCols } from './grid-two-cols';
-import { getAudioDuration } from '@/utils/audio-utils';
-import { useAudioDurations } from '../_hooks/use-audio-duration';
+// import { getAudioDuration } from '@/utils/audio-utils';
+// import { useAudioDurations } from '../_hooks/use-audio-duration';
 import { useFormData } from '../_hooks/use-form-data';
 import { AudioFileUploader } from './audio-file-uploader';
 import { CoverImageUploader } from './cover-image-uploader';
@@ -173,7 +173,7 @@ const AudiobookForm = ({
     mutationFn: uploadFile,
   });
 
-  const audioDurations = useAudioDurations(audioFilesField.value);
+  // const audioDurations = useAudioDurations(audioFilesField.value);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -194,7 +194,7 @@ const AudiobookForm = ({
     try {
       let uploadAudioResponse = {
         url: defaultValues?.audioFile.url || '',
-        duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
+        // duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
       };
 
       // If a new audio file is uploaded
@@ -202,7 +202,7 @@ const AudiobookForm = ({
         const audioFile = audioFilesField.value[0] as File;
 
         // Get the actual audio duration in seconds
-        const audioDuration = await getAudioDuration(audioFile);
+        // const audioDuration = await getAudioDuration(audioFile);
 
         // Upload the file
         const uploadResponse = await new Promise<{
@@ -228,7 +228,7 @@ const AudiobookForm = ({
 
         uploadAudioResponse = {
           url: uploadResponse.url,
-          duration: audioDuration, // Use calculated duration in seconds
+          // duration: audioDuration, // Use calculated duration in seconds
         };
       }
 
@@ -257,24 +257,24 @@ const AudiobookForm = ({
       }
 
       onFormSubmit({
-        name: title.value,
+        title: title.value,
         description: description.value,
-        artist_id: artistName.value,
-        category_id: category.value,
-        language_id: language.value,
-        cover_image: uploadImageResponse.url,
-        file_url: uploadAudioResponse.url,
+        artistId: artistName.value,
+        categoryId: category.value,
+        languageId: language.value,
+        coverImage: uploadImageResponse.url,
+        fileUrl: uploadAudioResponse.url,
         premium: premium.value,
         type: 'published',
-        content_type: 'session',
+        contentType: 'session',
         featured: 0,
         recommended: 0,
         // file_extension:
         //   audioFilesField.value[0] instanceof File
         //     ? audioFilesField.value[0].name.split('.').pop() || ''
         //     : (defaultValues?.audioFile?.extension ?? ''),
-        file_duration: uploadAudioResponse.duration, // Now correctly in seconds
-        playlist_id: playlist.value,
+        // file_duration: uploadAudioResponse.duration, // Now correctly in seconds
+        // playlistId: playlist.value,
       });
     } catch (error: unknown) {
       toast.failed((error as Error).message || 'Failed during upload process');
@@ -349,8 +349,8 @@ const AudiobookForm = ({
             <FormField label="Language" error={language.error}>
               <Combobox
                 options={languageOptions}
-                valueKey="_id"
-                labelKey="name"
+                valueKey="id"
+                labelKey="title"
                 value={language.value}
                 onSelect={(value) => {
                   if (!value) return;
@@ -415,8 +415,8 @@ const AudiobookForm = ({
               <FormField label="Artist Name" error={artistName.error}>
                 <Combobox
                   options={artistOptions}
-                  valueKey="_id"
-                  labelKey="name"
+                  valueKey="id"
+                  labelKey="title"
                   value={artistName.value}
                   onSelect={(value) => {
                     if (!value) return;
@@ -434,8 +434,8 @@ const AudiobookForm = ({
               <FormField label="Category" error={category.error}>
                 <Combobox
                   options={categoryOptions}
-                  valueKey="_id"
-                  labelKey="name"
+                  valueKey="id"
+                  labelKey="title"
                   value={category.value}
                   onSelect={(value) => {
                     if (!value) return;
@@ -458,20 +458,20 @@ const AudiobookForm = ({
           <FieldContainer title="Media Files">
             <FormField label="Attach Files">
               <AudioFileUploader
-                audioFiles={audioFilesField.value}
-                audioDurations={audioDurations}
+                audioFiles={audioFilesField.value as (string | File)[]}
+                audioDurations={{}}
                 onValueChange={(files) => audioFilesField.onChange(files)}
                 onBlur={audioFilesField.onBlur}
-                defaultFileDuration={
-                  defaultValues?.file_duration
-                    ? Number(defaultValues.file_duration)
-                    : undefined
-                }
+                // defaultFileDuration={
+                //   defaultValues?.file_duration
+                //     ? Number(defaultValues.file_duration)
+                //     : undefined
+                // }
               />
             </FormField>
             <FormField label="Attach Audiobook Cover">
               <CoverImageUploader
-                coverImages={coverImagesField.value}
+                coverImages={coverImagesField.value as (string | File)[]}
                 onValueChange={(files) => coverImagesField.onChange(files)}
                 onBlur={coverImagesField.onBlur}
               />

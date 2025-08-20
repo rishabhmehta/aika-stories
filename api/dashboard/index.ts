@@ -1,7 +1,7 @@
 import { axiosInstance } from '@/services/api/api-service';
 import { dashboardQueries } from '../react-query/dashboard';
 import type { DashboardParams, DashboardData } from '@/interfaces/dashboard';
-import type { ApiResponse } from '@/interfaces/common';
+import type { ApiResponse } from '@/interfaces';
 
 function buildDashboardQuery(params: DashboardParams): string {
   let query = `?planType=${params.planType}`;

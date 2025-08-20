@@ -7,7 +7,7 @@ interface VideoPlayerProps {
 const VideoPlayer: React.FC<VideoPlayerProps> = ({ src }) => {
   return (
     <div className="mt-2 overflow-hidden rounded-lg">
-      <ReactPlayer url={src} controls width="100%" height="auto" />
+      <ReactPlayer src={src} controls width="100%" height="auto" />
     </div>
   );
 };

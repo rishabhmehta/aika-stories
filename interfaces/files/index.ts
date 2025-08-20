@@ -1,13 +1,10 @@
+import { ApiResponse } from '..';
+
 export interface FileIdResponse {
   fileId: string;
 }
 
-export interface StatusResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
-  timestamp: string;
-}
+export type StatusResponse<T> = ApiResponse<T>;
 
 export interface UrlResponse {
   statusCode: number;
@@ -51,12 +48,7 @@ export interface FileUploadData {
   version: number;
 }
 
-export interface FileUploadResponse {
-  statusCode: number;
-  message: string;
-  data: FileUploadData;
-  timestamp: string;
-}
+export type FileUploadResponse = ApiResponse<FileUploadData>;
 
 export interface FileUploadRequest {
   fileType: keyof typeof FILE_TYPE;

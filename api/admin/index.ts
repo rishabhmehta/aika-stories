@@ -1,12 +1,12 @@
 import { axiosInstance } from '@/services/api/api-service';
 import {
-  ApiResponse,
   Admin,
   AdminCreatedResponse,
   AdminDeletedResponse,
   AdminUpdatedResponse,
   AdminFetchedResponse,
 } from '@/interfaces/admin';
+import { ApiResponse } from '@/interfaces';
 
 export const createAdmin = async (
   adminData: Omit<Admin, '_id' | 'createdAt' | 'updatedAt' | '__v'>,

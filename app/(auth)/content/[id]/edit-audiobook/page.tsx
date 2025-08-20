@@ -5,7 +5,7 @@ import React from 'react';
 import AudiobookForm from '../../_components/audiobook-form';
 import { fetchAudioById } from '@/api/audios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { AudioData } from '@/interfaces/audios';
+import { CreateAudioRequest } from '@/interfaces/audios';
 import { toast } from '@/components/ui/toast';
 import useUpdateContent from '../../_hooks/use-update-audiobook';
 import useDeleteContent from '../../_hooks/use-delete-audiobook';
@@ -37,7 +37,7 @@ const Page = () => {
     },
   });
 
-  const onFormSubmit = (data: Partial<AudioData>) => {
+  const onFormSubmit = (data: Partial<CreateAudioRequest>) => {
     editContent(data);
   };
 

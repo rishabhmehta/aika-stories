@@ -2,8 +2,8 @@ import { Playlist } from '@/interfaces/playlist';
 import { axiosInstance } from '@/services/api/api-service';
 import { playlistQueries } from '../react-query/playlists';
 import { fileQueries } from '../react-query/file';
-import { UploadFileRequest, UploadFileResponse } from '@/interfaces/upload';
-import { ApiResponse } from '@/interfaces/common';
+import { FileUploadRequest, FileUploadResponse } from '@/interfaces/files';
+import { ApiResponse } from '@/interfaces';
 
 export const getPlaylists = async (params?: Partial<Playlist>) => {
   const { data } = await axiosInstance.get(playlistQueries.playlists.endpoint, {
@@ -28,7 +28,7 @@ export const getAudios = async (params?: Partial<Playlist>) => {
   return data;
 };
 
-export const updatePlaylistFeilds = async (
+export const updatePlaylistFields = async (
   playlistId: string | number,
   params?: Partial<Playlist>,
 ) => {
@@ -69,18 +69,11 @@ export const getPlaylistById = async (playlistId: string | number) => {
 };
 
 export const uploadFile = async (
-  payload: UploadFileRequest,
-): Promise<ApiResponse<UploadFileResponse>> => {
-  const formData = new FormData();
-  payload.files.forEach((file) => {
-    formData.append('files', file);
-  });
-  formData.append('type', payload.type);
-  formData.append('bucket_type', String(payload.bucket_type));
-
+  payload: FileUploadRequest,
+): Promise<ApiResponse<FileUploadResponse>> => {
   const { data } = await axiosInstance.post(
     fileQueries.upload.endpoint,
-    formData,
+    payload,
     {
       headers: {
         'Content-Type': 'multipart/form-data',

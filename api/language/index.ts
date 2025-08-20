@@ -10,7 +10,7 @@ export const fetchLanguages = async (): Promise<LanguageResponse> => {
 };
 
 export const createLanguage = async (
-  language: Omit<LanguageRecord, 'id'>,
+  language: Omit<LanguageRecord, '_id'>,
 ): Promise<LanguageResponse> => {
   const response = await axiosInstance.post<LanguageResponse>(
     languageQueries.language.endpoint,

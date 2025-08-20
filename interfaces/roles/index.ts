@@ -1,5 +1,4 @@
-import { Cursor } from '../common';
-import { Permission } from './../auth/index';
+import { Permission } from './../auth';
 
 export interface ModulePermission {
   title: string;
@@ -28,7 +27,6 @@ export interface RolesResponse {
   message: string;
   data: {
     roles: Role[];
-    nextCursor: Cursor | null;
   };
 }
 

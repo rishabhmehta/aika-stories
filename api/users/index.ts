@@ -11,15 +11,13 @@ import {
   UpdateAdminUserRequest,
   UserStatus,
 } from '@/interfaces/users';
-import { ApiResponse } from '@/interfaces/common';
-import type { Cursor } from '@/interfaces/common';
+import { ApiResponse } from '@/interfaces';
 
 type FilterValue = string | number | boolean;
 
 interface UserParams {
   status?: FilterValue;
   planType?: FilterValue;
-  cursor?: Cursor | null;
   sortedBy?: string;
   sortedOrder?: string;
   direction?: FilterValue;
@@ -58,10 +56,10 @@ function buildDashboardQuery(params: UserParams): string {
   }
 
   // Add cursor pagination if provided
-  if (params.cursor) {
-    queryParams.push(`lastCreatedAt=${params.cursor.lastCreatedAt}`);
-    queryParams.push(`lastId=${params.cursor.lastId}`);
-  }
+  // if (params.cursor) {
+  //   queryParams.push(`lastCreatedAt=${params.cursor.lastCreatedAt}`);
+  //   queryParams.push(`lastId=${params.cursor.lastId}`);
+  // }
 
   // Add page parameter if provided
   if (params.page) {

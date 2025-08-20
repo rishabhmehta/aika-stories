@@ -1,11 +1,11 @@
 import { axiosInstance } from '@/services/api/api-service';
 import {
-  ApiResponse,
   AudioData,
   AudioFetchResponse,
   AudioSoftDeleteResponse,
   CreateAudioRequest,
 } from '@/interfaces/audios';
+import { ApiResponse } from '@/interfaces';
 
 export const createAudio = async (
   audioData: CreateAudioRequest,
@@ -19,7 +19,7 @@ export const createAudio = async (
 
 export const updateAudio = async (
   audioId: string,
-  audioData: Partial<Omit<AudioData, '_id' | 'createdAt' | 'updatedAt'>>,
+  audioData: Partial<CreateAudioRequest>,
 ): Promise<ApiResponse<AudioData>> => {
   const response = await axiosInstance.put<ApiResponse<AudioData>>(
     `/audios/${audioId}`,

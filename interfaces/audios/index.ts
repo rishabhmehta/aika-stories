@@ -1,9 +1,4 @@
-export interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
-  timestamp: string;
-}
+import { PaginationResponse } from '..';
 
 export interface AudioData {
   _id: string;
@@ -67,13 +62,7 @@ export interface AudioFile {
   audioId: string;
 }
 
-export interface AudioFetchResponse {
-  records: AudioData[];
-  total: number;
-  page: number;
-  limit: number;
-  lastPage: number;
-}
+export type AudioFetchResponse = PaginationResponse<AudioData>;
 
 export interface AudioSoftDeleteResponse {
   message: string;

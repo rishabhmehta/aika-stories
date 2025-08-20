@@ -1,9 +1,6 @@
-export interface LoginResponse {
-  statusCode: number;
-  message: string;
-  data: LoginData;
-  timestamp: string;
-}
+import { ApiResponse } from '..';
+
+export type LoginResponse = ApiResponse<LoginData>;
 
 export interface LoginData {
   accessToken: string;
@@ -25,12 +22,7 @@ export interface User {
   v: number;
 }
 
-export interface ProfileResponse {
-  statusCode: number;
-  message: string;
-  data: ProfileData;
-  timestamp: string;
-}
+export type ProfileResponse = ApiResponse<ProfileData>;
 
 export interface ProfileData {
   id: string;

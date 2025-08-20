@@ -1,9 +1,4 @@
-export interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
-  timestamp: string;
-}
+import { ApiResponse, PaginationResponse } from '..';
 
 export interface Category {
   id: string;
@@ -31,16 +26,8 @@ export interface CategoryFile {
   addedBy?: string;
 }
 
-export interface CategoryListResponse {
-  records: Category[];
-  total: number;
-  page: number;
-  limit: number;
-  lastPage: number;
-}
-
 export type CreateCategoryResponse = ApiResponse<Category>;
 export type UpdateCategoryResponse = ApiResponse<Category>;
 export type DeleteCategoryResponse = ApiResponse<{ message: string }>;
 export type FetchCategoryResponse = ApiResponse<Category>;
-export type FetchCategoriesResponse = ApiResponse<CategoryListResponse>;
+export type FetchCategoriesResponse = ApiResponse<PaginationResponse<Category>>;

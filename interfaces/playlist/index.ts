@@ -1,13 +1,12 @@
 import { Category } from '../categories';
-import { Cursor } from '../common';
 import { Artist } from '../audios';
-import { LoginUser, User } from './../auth/index';
+import { User } from './../auth';
 
 export interface Playlist {
   audios: never[];
   _id?: string;
   addedBy?: string | null;
-  adminAddedBy?: LoginUser & {
+  adminAddedBy?: User & {
     _id: string;
   };
   name: string;
@@ -30,7 +29,6 @@ export interface Playlist {
 
 export interface PlaylistResponse {
   playlists: Playlist[];
-  nextCursor: Cursor | null;
 }
 
 export interface AddPlaylistRequest {

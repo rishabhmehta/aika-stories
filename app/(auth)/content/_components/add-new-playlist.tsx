@@ -12,27 +12,27 @@ import { Textarea } from '@/components/ui/textarea';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { postPlaylist } from '@/api/playlists';
-import { uploadFile } from '@/api/upload';
+// import { uploadFile } from '@/api/files';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
 
-type UploadFileArgs = {
-  type:
-    | 'audio'
-    | 'category'
-    | 'playlist'
-    | 'profile'
-    | 'routine'
-    | 'audio-image';
-  files: File[];
-  bucket_type: 'public' | 'private';
-};
+// type UploadFileArgs = {
+//   type:
+//     | 'audio'
+//     | 'category'
+//     | 'playlist'
+//     | 'profile'
+//     | 'routine'
+//     | 'audio-image';
+//   files: File[];
+//   bucket_type: 'public' | 'private';
+// };
 
-type UploadFileResponse = {
-  data: {
-    url: string;
-  };
-};
+// type UploadFileResponse = {
+//   data: {
+//     url: string;
+//   };
+// };
 
 export function AddNewPlaylist({
   className,
@@ -74,21 +74,21 @@ export function AddNewPlaylist({
     required: false,
   });
 
-  const { mutate: uploadImage } = useMutation<
-    UploadFileResponse,
-    Error,
-    UploadFileArgs
-  >({
-    mutationKey: ['playlist-image'],
-    mutationFn: uploadFile,
-    onSuccess: (_data) => {
-      toast.success('Image uploaded successfully');
-    },
-    onError: (error) => {
-      toast.failed(error.message ?? 'Failed to upload image');
-    },
-    retry: false,
-  });
+  // const { mutate: uploadImage } = useMutation<
+  //   UploadFileResponse,
+  //   Error,
+  //   UploadFileArgs
+  // >({
+  //   mutationKey: ['playlist-image'],
+  //   mutationFn: uploadFile,
+  //   onSuccess: (_data) => {
+  //     toast.success('Image uploaded successfully');
+  //   },
+  //   onError: (error) => {
+  //     toast.failed(error.message ?? 'Failed to upload image');
+  //   },
+  //   retry: false,
+  // });
 
   const { mutate: addPlaylist } = useMutation({
     mutationKey: ['playlists'],
@@ -120,27 +120,27 @@ export function AddNewPlaylist({
 
     try {
       // 1. Upload image first
-      const uploadResponse = await new Promise<{ url: string }>(
-        (resolve, reject) => {
-          uploadImage(
-            {
-              type: 'playlist',
-              files: coverImagesField.value,
-              bucket_type: 'public',
-            },
-            {
-              onSuccess: (data: UploadFileResponse) =>
-                resolve({ url: data.data.url }),
-              onError: (error: Error) => reject(error),
-            },
-          );
-        },
-      );
+      // const uploadResponse = await new Promise<{ url: string }>(
+      //   (resolve, reject) => {
+      //     uploadImage(
+      //       {
+      //         type: 'playlist',
+      //         files: coverImagesField.value,
+      //         bucket_type: 'public',
+      //       },
+      //       {
+      //         onSuccess: (data: UploadFileResponse) =>
+      //           resolve({ url: data.data.url }),
+      //         onError: (error: Error) => reject(error),
+      //       },
+      //     );
+      //   },
+      // );
 
       // 2. Then submit playlist with uploaded image URL
       addPlaylist({
         name: playlistNameField.value,
-        image: uploadResponse.url,
+        // image: uploadResponse.url,
         description: playlistDescriptionField.value || '',
       });
     } catch (error: unknown) {

@@ -1,5 +1,3 @@
-import type { Cursor } from '../common';
-
 export interface GetAppUsersResponse {
   users: AppUser[];
   totalCount: number;
@@ -43,7 +41,6 @@ export interface AdminUser {
 
 export interface GetUserChatHistoryResponse {
   messages: Message[];
-  nextCursor: Cursor | null;
 }
 
 export interface Message {
@@ -57,7 +54,6 @@ export interface Message {
 
 export interface GetConversationsResponse {
   conversations: Conversation[];
-  nextCursor: Cursor | null;
 }
 
 export interface Conversation {

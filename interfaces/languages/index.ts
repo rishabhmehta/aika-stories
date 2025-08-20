@@ -1,17 +1,8 @@
-export interface LanguageResponse {
-  statusCode: number;
-  message: string;
-  data: LanguageData;
-  timestamp: string;
-}
+import { ApiResponse, PaginationResponse } from '..';
 
-export interface LanguageData {
-  records: LanguageRecord[];
-  total: number;
-  page: number;
-  limit: number;
-  lastPage: number;
-}
+export type LanguageResponse = ApiResponse<LanguageData>;
+
+export type LanguageData = PaginationResponse<LanguageRecord>;
 
 export interface LanguageRecord {
   _id: string;

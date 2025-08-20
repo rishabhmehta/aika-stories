@@ -1,9 +1,4 @@
-export interface ApiResponse<T> {
-  statusCode: number;
-  message: string;
-  data: T;
-  timestamp: string;
-}
+import { PaginationResponse } from '..';
 
 export interface Admin {
   _id: string;
@@ -34,10 +29,4 @@ export interface AdminUpdatedResponse {
   data: Admin;
 }
 
-export interface AdminFetchedResponse {
-  records: Admin[];
-  total: number;
-  page: number;
-  limit: number;
-  lastPage: number;
-}
+export type AdminFetchedResponse = PaginationResponse<Admin[]>;

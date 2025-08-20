@@ -1,0 +1,321 @@
+'use client';
+
+import { BreadcrumbNav } from '@/components/breadcrumb-nav';
+import TopBar from '@/components/common/top-bar';
+import MainLayout from '@/components/layout/main-layout';
+import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
+import { useCreateForm } from '@/contexts/form-context';
+import { useMutation } from '@tanstack/react-query';
+import { toast } from '@/components/ui/toast';
+import { uploadFile } from '@/api/files';
+import { AudioData, AudioFile, CreateAudioRequest } from '@/interfaces/audios';
+// import { getAudioDuration } from '@/utils/audio-utils';
+// import { useAudioDurations } from '../_hooks/use-audio-duration';
+import { useFormData } from '../../_hooks/use-form-data';
+import AudiobookInfoSection from './audiobook-info-section';
+import ArtistCategorySection from './artist-category-section';
+import MediaFilesSection from './media-files-section';
+import PremiumSettingsSection from './premium-settings-section';
+import {
+  ACTION_TYPE,
+  FILE_TYPE,
+  type FileUploadRequest,
+  type FileUploadResponse,
+} from '@/interfaces/files';
+// import { Badge } from '@/components/ui/badge';
+
+type AddNewAudiobookProps = {
+  onFormSubmit: (data: Partial<CreateAudioRequest>) => void;
+  deleteContent?: () => void;
+  defaultValues?: AudioData;
+  mode: 'edit' | 'add' | 'view';
+};
+
+const AudiobookForm = ({
+  onFormSubmit,
+  deleteContent,
+  defaultValues,
+  mode,
+}: AddNewAudiobookProps) => {
+  const { register } = useCreateForm();
+  const { artistOptions, categoryOptions, languageOptions, playlistOptions } =
+    useFormData();
+
+  const title = register({
+    name: 'title',
+    initialValue: defaultValues?.title ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Title is required';
+      }
+      return undefined;
+    },
+  });
+
+  const playlist = register({
+    name: 'playlist',
+    initialValue: defaultValues?.playlistId?._id ?? '',
+    required: false,
+    validate: (value) => {
+      if (!value) {
+        return 'Playlist is required';
+      }
+      return undefined;
+    },
+  });
+
+  const description = register({
+    name: 'description',
+    initialValue: defaultValues?.description ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Description is required';
+      }
+      return undefined;
+    },
+  });
+
+  const artistName = register({
+    name: 'artistName',
+    initialValue: defaultValues?.artistId?._id ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Artist Name is required';
+      }
+      return undefined;
+    },
+  });
+
+  const category = register({
+    name: 'category',
+    initialValue: defaultValues?.categoryId?._id ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Category is required';
+      }
+      return undefined;
+    },
+  });
+
+  const language = register({
+    name: 'language',
+    initialValue: defaultValues?.languageId?._id ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Language is required';
+      }
+      return undefined;
+    },
+  });
+
+  const audioFilesField = register({
+    name: 'audioFiles',
+    initialValue: defaultValues?.audioFile
+      ? [defaultValues.audioFile]
+      : ([] as File[] | AudioFile[]),
+    required: true,
+    validate: (value) => {
+      if (!value || value.length === 0) {
+        return 'Audio files are required';
+      }
+      return undefined;
+    },
+  });
+
+  const coverImagesField = register({
+    name: 'coverImages',
+    initialValue: defaultValues?.audioCoverImage?.url
+      ? [defaultValues.audioCoverImage?.url]
+      : ([] as File[]),
+    required: true,
+    validate: (value) => {
+      if (!value || value.length === 0) {
+        return 'Cover images are required';
+      }
+      return undefined;
+    },
+  });
+
+  const premium = register({
+    name: 'premium',
+    initialValue: defaultValues?.premium,
+    required: true,
+  });
+
+  const tags = register({
+    name: 'tags',
+    initialValue:
+      typeof defaultValues?.tags === 'object'
+        ? Object.values(defaultValues?.tags || {})
+        : defaultValues?.tags || [],
+    required: false,
+  });
+
+  const { mutateAsync: uploadAudiobookFile } = useMutation<
+    FileUploadResponse,
+    unknown,
+    FileUploadRequest
+  >({
+    mutationKey: ['audiobook-files'],
+    mutationFn: uploadFile,
+  });
+
+  // const audioDurations = useAudioDurations(audioFilesField.value);
+
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (
+      title.error ||
+      description.error ||
+      !artistName.value ||
+      !category.value ||
+      !language.value ||
+      audioFilesField.error ||
+      coverImagesField.error
+    ) {
+      toast.failed('Please fill all required fields');
+      return;
+    }
+
+    try {
+      let uploadAudioResponse = {
+        id: defaultValues?.audioFile?._id || '',
+        // duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
+      };
+
+      // If a new audio file is uploaded
+      if (audioFilesField.value[0] instanceof File) {
+        const audioFile = audioFilesField.value[0] as File;
+
+        // Get the actual audio duration in seconds
+        // const audioDuration = await getAudioDuration(audioFile);
+
+        // Upload the file using mutateAsync for a direct Promise
+        const data = await uploadAudiobookFile({
+          fileType: FILE_TYPE.PRIVATE,
+          file: audioFile,
+          actionType: ACTION_TYPE.AUDIO_FILES,
+        });
+
+        uploadAudioResponse = {
+          id: data.data._id,
+          // duration: audioDuration, // Use calculated duration in seconds
+        };
+      }
+
+      let uploadImageResponse = {
+        id: defaultValues?.audioCoverImage?._id || '',
+      };
+
+      if (coverImagesField.value[0] instanceof File) {
+        const imageData = await uploadAudiobookFile({
+          fileType: FILE_TYPE.PUBLIC,
+          file: coverImagesField.value[0] as File,
+          actionType: ACTION_TYPE.AUDIO_COVER_IMAGE,
+        });
+        uploadImageResponse = { id: imageData.data._id };
+      }
+
+      console.log(uploadAudioResponse);
+      console.log(uploadImageResponse);
+
+      onFormSubmit({
+        title: title.value,
+        description: description.value,
+        tags: tags.value,
+        artistId: artistName.value,
+        languageId: language.value,
+        categoryId: category.value,
+        totalDuration: 0, // TODO: Calculate total duration
+        premium: premium.value,
+        metaTags: {
+          // TODO: Populate meta tags
+          keywords: [],
+          description: '',
+        },
+        audioFileId: uploadAudioResponse.id,
+        audioCoverImageId: uploadImageResponse.id,
+        ogFileIds: [], // TODO: Populate OG file IDs
+        // file_extension:
+        //   audioFilesField.value[0] instanceof File
+        //     ? audioFilesField.value[0].name.split('.').pop() || ''
+        //     : (defaultValues?.audioFile?.extension ?? ''),
+        // file_duration: uploadAudioResponse.duration, // Now correctly in seconds
+        // playlistId: playlist.value,
+      });
+    } catch (error: unknown) {
+      console.log(error);
+
+      toast.failed((error as Error).message || 'Failed during upload process');
+    }
+  };
+
+  return (
+    <form onSubmit={handleSubmit}>
+      <div className="sticky top-0 right-0 left-0 z-50 border-b bg-white">
+        <TopBar>
+          <div className="flex grow items-center justify-between">
+            <BreadcrumbNav />
+            <div className="flex items-center gap-2">
+              {mode !== 'add' && (
+                <Button
+                  variant="ghost"
+                  type="button"
+                  onClick={deleteContent ? () => deleteContent() : undefined}
+                >
+                  <Trash2 />
+                </Button>
+              )}
+              {mode !== 'view' && (
+                <Button className="rounded-full" type="submit">
+                  Publish
+                </Button>
+              )}
+            </div>
+          </div>
+        </TopBar>
+      </div>
+      <MainLayout>
+        <div className="space-y-6">
+          <AudiobookInfoSection
+            title={title}
+            playlist={playlist}
+            language={language}
+            tags={tags}
+            description={description}
+            playlistOptions={playlistOptions as { _id: string; name: string }[]}
+            languageOptions={
+              languageOptions as { _id: string; title: string }[]
+            }
+            mode={mode}
+          />
+
+          <ArtistCategorySection
+            artistName={artistName}
+            category={category}
+            artistOptions={artistOptions as { id: string; title: string }[]}
+            categoryOptions={categoryOptions as { id: string; title: string }[]}
+            mode={mode}
+          />
+
+          <MediaFilesSection
+            audioFilesField={audioFilesField}
+            coverImagesField={coverImagesField}
+            mode={mode}
+          />
+
+          <PremiumSettingsSection premium={premium} mode={mode} />
+        </div>
+      </MainLayout>
+    </form>
+  );
+};
+
+export default AudiobookForm;

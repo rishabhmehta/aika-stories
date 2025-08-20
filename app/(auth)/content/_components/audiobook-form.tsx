@@ -4,31 +4,19 @@ import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 import TopBar from '@/components/common/top-bar';
 import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Trash2 } from 'lucide-react';
-import { Switch } from '@/components/ui/switch';
-import { Combobox } from '@/components/ui/combobox';
-import { DrawerDialog } from '@/components/ui/drawer-dialog';
-import { AddNewCategory } from './add-new-category';
-import { AddNewPlaylist } from './add-new-playlist';
-import { AddNewArtist } from './add-new-artist';
-import { AddNewLanguage } from './add-new-language';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
 import { uploadFile } from '@/api/files';
 import { AudioData, AudioFile, CreateAudioRequest } from '@/interfaces/audios';
-import FieldContainer from '@/components/common/field-container';
-import { GridTwoCols } from './grid-two-cols';
 // import { getAudioDuration } from '@/utils/audio-utils';
 // import { useAudioDurations } from '../_hooks/use-audio-duration';
 import { useFormData } from '../_hooks/use-form-data';
-import { AudioFileUploader } from './audio-file-uploader';
-import { CoverImageUploader } from './cover-image-uploader';
-import { FormField } from './form-field';
-import { MultiSelect } from '@/components/multi-select';
+import AudiobookInfoSection from './audiobook-form/audiobook-info-section';
+import ArtistCategorySection from './audiobook-form/artist-category-section';
+import MediaFilesSection from './audiobook-form/media-files-section';
+import PremiumSettingsSection from './audiobook-form/premium-settings-section';
 import {
   ACTION_TYPE,
   FILE_TYPE,
@@ -36,15 +24,6 @@ import {
   type FileUploadResponse,
 } from '@/interfaces/files';
 // import { Badge } from '@/components/ui/badge';
-
-const predefinedTags = [
-  { label: 'Horror', value: 'horror' },
-  { label: 'Thriller', value: 'thriller' },
-  { label: 'Mystery', value: 'mystery' },
-  { label: 'Romance', value: 'romance' },
-  { label: 'Science Fiction', value: 'science-fiction' },
-  { label: 'Fantasy', value: 'fantasy' },
-];
 
 type AddNewAudiobookProps = {
   onFormSubmit: (data: Partial<CreateAudioRequest>) => void;
@@ -305,201 +284,34 @@ const AudiobookForm = ({
       </div>
       <MainLayout>
         <div className="space-y-6">
-          <FieldContainer title="Audiobook Information">
-            <GridTwoCols>
-              <FormField label="Audiobook Title" error={title.error}>
-                <Input
-                  type="text"
-                  placeholder="Audiobook Name"
-                  name="audiobook-title"
-                  value={title.value}
-                  onChange={(e) => title.onChange(e.target.value)}
-                  onBlur={title.onBlur}
-                  className="text-xs"
-                  disabled={mode === 'view'}
-                />
-              </FormField>
-              <FormField
-                label="Select Playlist (Optional)"
-                error={playlist.error}
-              >
-                <Combobox
-                  options={playlistOptions}
-                  valueKey="_id"
-                  labelKey="name"
-                  value={playlist.value}
-                  onSelect={(value) => {
-                    if (!value) return;
-                    playlist.onChange(value as string);
-                  }}
-                  placeholder="Select Playlist"
-                  addNewCta={
-                    <DrawerDialog
-                      text="Add New Playlist"
-                      title="Add New Playlist"
-                    >
-                      {({ onClose }) => <AddNewPlaylist onClose={onClose} />}
-                    </DrawerDialog>
-                  }
-                  className="w-full rounded-md text-sm"
-                  disabled={mode === 'view'}
-                />
-              </FormField>
-            </GridTwoCols>
+          <AudiobookInfoSection
+            title={title}
+            playlist={playlist}
+            language={language}
+            tags={tags}
+            description={description}
+            playlistOptions={playlistOptions as { _id: string; name: string }[]}
+            languageOptions={
+              languageOptions as { _id: string; title: string }[]
+            }
+            mode={mode}
+          />
 
-            <FormField label="Language" error={language.error}>
-              <Combobox
-                options={languageOptions}
-                valueKey="_id"
-                labelKey="title"
-                value={language.value}
-                onSelect={(value) => {
-                  console.log('value:', value);
+          <ArtistCategorySection
+            artistName={artistName}
+            category={category}
+            artistOptions={artistOptions as { id: string; title: string }[]}
+            categoryOptions={categoryOptions as { id: string; title: string }[]}
+            mode={mode}
+          />
 
-                  if (!value) return;
-                  language.onChange(value as string);
-                }}
-                placeholder="Select Language"
-                addNewCta={
-                  <DrawerDialog
-                    text="Add New Language"
-                    title="Add New Language"
-                  >
-                    {({ onClose }) => <AddNewLanguage onClose={onClose} />}
-                  </DrawerDialog>
-                }
-                className="w-full rounded-md text-sm"
-                disabled={mode === 'view'}
-              />
-            </FormField>
+          <MediaFilesSection
+            audioFilesField={audioFilesField}
+            coverImagesField={coverImagesField}
+            mode={mode}
+          />
 
-            <FormField label="Tags">
-              <MultiSelect
-                options={predefinedTags}
-                onValueChange={tags.onChange}
-                defaultValue={tags.value}
-                placeholder="Type to add tags or select from options..."
-                searchable={true}
-                autoSize={true}
-                maxCount={10}
-                singleLine={false}
-                className="w-full py-0"
-                disabled={mode === 'view'}
-              />
-
-              {/* <div className="mt-4">
-                  <h4 className="mb-2 font-medium">Selected Tags:</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {tags.value.length > 0 ? (
-                      tags.value.map((tag) => (
-                        <Badge key={tag} variant="time">
-                          {tag}
-                        </Badge>
-                      ))
-                    ) : (
-                      <span className="text-muted-foreground">
-                        No tags selected
-                      </span>
-                    )}
-                  </div>
-                </div> */}
-            </FormField>
-
-            <FormField label="Audiobook Description" error={description.error}>
-              <Textarea
-                placeholder="Description..."
-                className="text-xs"
-                value={description.value}
-                onChange={(e) => description.onChange(e.target.value)}
-                onBlur={description.onBlur}
-                disabled={mode === 'view'}
-              />
-            </FormField>
-          </FieldContainer>
-          <FieldContainer title="Artist & Category">
-            <GridTwoCols>
-              <FormField label="Artist Name" error={artistName.error}>
-                <Combobox
-                  options={artistOptions}
-                  valueKey="id"
-                  labelKey="title"
-                  value={artistName.value}
-                  onSelect={(value) => {
-                    if (!value) return;
-                    artistName.onChange(value as string);
-                  }}
-                  placeholder="Select Artist"
-                  addNewCta={
-                    <DrawerDialog text="Add new artist" title="Add new artist">
-                      {({ onClose }) => <AddNewArtist onClose={onClose} />}
-                    </DrawerDialog>
-                  }
-                  className="w-full rounded-md text-sm"
-                  disabled={mode === 'view'}
-                />
-              </FormField>
-              <FormField label="Category" error={category.error}>
-                <Combobox
-                  options={categoryOptions}
-                  valueKey="id"
-                  labelKey="title"
-                  value={category.value}
-                  onSelect={(value) => {
-                    if (!value) return;
-                    category.onChange(value as string);
-                  }}
-                  placeholder="Select Category"
-                  addNewCta={
-                    <DrawerDialog
-                      text="Add New Category"
-                      title="Add New Category"
-                    >
-                      {({ onClose }) => <AddNewCategory onClose={onClose} />}
-                    </DrawerDialog>
-                  }
-                  className="w-full rounded-md text-sm"
-                  disabled={mode === 'view'}
-                />
-              </FormField>
-            </GridTwoCols>
-          </FieldContainer>
-          <FieldContainer title="Media Files">
-            <FormField label="Attach Files">
-              <AudioFileUploader
-                audioFiles={audioFilesField.value}
-                audioDurations={{}}
-                onValueChange={(files) => audioFilesField.onChange(files)}
-                onBlur={audioFilesField.onBlur}
-                disabled={mode === 'view'}
-                // defaultFileDuration={
-                //   defaultValues?.file_duration
-                //     ? Number(defaultValues.file_duration)
-                //     : undefined
-                // }
-              />
-            </FormField>
-            <FormField label="Attach Audiobook Cover">
-              <CoverImageUploader
-                coverImages={coverImagesField.value}
-                onValueChange={(files) => coverImagesField.onChange(files)}
-                onBlur={coverImagesField.onBlur}
-                disabled={mode === 'view'}
-              />
-            </FormField>
-          </FieldContainer>
-          <FieldContainer title="Premium Settings">
-            <div className="flex items-center justify-between gap-4 rounded-md border p-4">
-              <Label className="text-foreground text-base font-semibold">
-                Mark this content as paid
-              </Label>
-              <Switch
-                checked={premium.value}
-                onCheckedChange={(checked) => premium.onChange(checked)}
-                onBlur={premium.onBlur}
-                disabled={mode === 'view'}
-              />
-            </div>
-          </FieldContainer>
+          <PremiumSettingsSection premium={premium} mode={mode} />
         </div>
       </MainLayout>
     </form>

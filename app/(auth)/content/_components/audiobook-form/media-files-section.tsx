@@ -2,8 +2,8 @@
 
 import FieldContainer from '@/components/common/field-container';
 import { FormField } from '../form-field';
-import { AudioFileUploader } from '../audio-file-uploader';
-import { CoverImageUploader } from '../cover-image-uploader';
+import { AudioFileUploader } from './file-uploaders/audio-file-uploader';
+import { CoverImageUploader } from './file-uploaders/cover-image-uploader';
 import type { RegisteredField } from '@/contexts/form-context';
 import type { AudioFile } from '@/interfaces/audios';
 

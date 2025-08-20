@@ -8,8 +8,8 @@ import { DrawerDialog } from '@/components/ui/drawer-dialog';
 import { MultiSelect } from '@/components/multi-select';
 import { FormField } from '../form-field';
 import { GridTwoCols } from '../grid-two-cols';
-import { AddNewPlaylist } from '../add-new-playlist';
-import { AddNewLanguage } from '../add-new-language';
+import { AddNewPlaylist } from './sub-forms/add-new-playlist';
+import { AddNewLanguage } from './sub-forms/add-new-language';
 import type { RegisteredField } from '@/contexts/form-context';
 
 type Mode = 'edit' | 'add' | 'view';

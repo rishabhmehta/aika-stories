@@ -309,9 +309,11 @@ const AudiobookForm = ({
                   <Trash2 />
                 </Button>
               )}
-              <Button className="rounded-full" type="submit">
-                Publish
-              </Button>
+              {mode !== 'view' && (
+                <Button className="rounded-full" type="submit">
+                  Publish
+                </Button>
+              )}
             </div>
           </div>
         </TopBar>
@@ -329,6 +331,7 @@ const AudiobookForm = ({
                   onChange={(e) => title.onChange(e.target.value)}
                   onBlur={title.onBlur}
                   className="text-xs"
+                  disabled={mode === 'view'}
                 />
               </FormField>
               <FormField
@@ -354,6 +357,7 @@ const AudiobookForm = ({
                     </DrawerDialog>
                   }
                   className="w-full rounded-md text-sm"
+                  disabled={mode === 'view'}
                 />
               </FormField>
             </GridTwoCols>
@@ -380,6 +384,7 @@ const AudiobookForm = ({
                   </DrawerDialog>
                 }
                 className="w-full rounded-md text-sm"
+                disabled={mode === 'view'}
               />
             </FormField>
 
@@ -394,6 +399,7 @@ const AudiobookForm = ({
                 maxCount={10}
                 singleLine={false}
                 className="w-full py-0"
+                disabled={mode === 'view'}
               />
 
               {/* <div className="mt-4">
@@ -421,6 +427,7 @@ const AudiobookForm = ({
                 value={description.value}
                 onChange={(e) => description.onChange(e.target.value)}
                 onBlur={description.onBlur}
+                disabled={mode === 'view'}
               />
             </FormField>
           </FieldContainer>
@@ -443,6 +450,7 @@ const AudiobookForm = ({
                     </DrawerDialog>
                   }
                   className="w-full rounded-md text-sm"
+                  disabled={mode === 'view'}
                 />
               </FormField>
               <FormField label="Category" error={category.error}>
@@ -465,6 +473,7 @@ const AudiobookForm = ({
                     </DrawerDialog>
                   }
                   className="w-full rounded-md text-sm"
+                  disabled={mode === 'view'}
                 />
               </FormField>
             </GridTwoCols>
@@ -476,6 +485,7 @@ const AudiobookForm = ({
                 audioDurations={{}}
                 onValueChange={(files) => audioFilesField.onChange(files)}
                 onBlur={audioFilesField.onBlur}
+                disabled={mode === 'view'}
                 // defaultFileDuration={
                 //   defaultValues?.file_duration
                 //     ? Number(defaultValues.file_duration)
@@ -488,6 +498,7 @@ const AudiobookForm = ({
                 coverImages={coverImagesField.value as (string | File)[]}
                 onValueChange={(files) => coverImagesField.onChange(files)}
                 onBlur={coverImagesField.onBlur}
+                disabled={mode === 'view'}
               />
             </FormField>
           </FieldContainer>
@@ -500,6 +511,7 @@ const AudiobookForm = ({
                 checked={premium.value}
                 onCheckedChange={(checked) => premium.onChange(checked)}
                 onBlur={premium.onBlur}
+                disabled={mode === 'view'}
               />
             </div>
           </FieldContainer>

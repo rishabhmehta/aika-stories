@@ -11,18 +11,21 @@ type CoverImageUploaderProps = {
   coverImages: (File | string)[];
   onValueChange: (files: File[]) => void;
   onBlur: () => void;
+  disabled?: boolean;
 };
 
 export const CoverImageUploader = ({
   coverImages,
   onValueChange,
   onBlur,
+  disabled = false,
 }: CoverImageUploaderProps) => {
   return (
     <FileUploader
       value={coverImages as File[]}
       onValueChange={onValueChange}
       onBlur={onBlur}
+      disabled={disabled}
       dropzoneOptions={{
         maxFiles: 1,
         accept: {

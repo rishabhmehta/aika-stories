@@ -34,6 +34,7 @@ type FileUploaderContextType = {
   orientation: 'horizontal' | 'vertical';
   direction: DirectionOptions;
   onRemoveFile?: () => void;
+  disabled?: boolean;
 };
 
 const FileUploaderContext = createContext<FileUploaderContextType | null>(null);
@@ -53,6 +54,7 @@ type FileUploaderProps = {
   dropzoneOptions: DropzoneOptions;
   orientation?: 'horizontal' | 'vertical';
   onRemoveFile?: () => void;
+  disabled?: boolean;
 };
 
 /**
@@ -74,6 +76,7 @@ export const FileUploader = forwardRef<
       children,
       dir,
       onRemoveFile,
+      disabled = false,
       ...props
     },
     ref,
@@ -221,6 +224,7 @@ export const FileUploader = forwardRef<
 
     const dropzoneState = useDropzone({
       ...opts,
+      disabled,
       onDrop,
       onDropRejected: () => setIsFileTooBig(true),
       onDropAccepted: () => setIsFileTooBig(false),
@@ -238,6 +242,7 @@ export const FileUploader = forwardRef<
           orientation,
           direction,
           onRemoveFile,
+          disabled,
         }}
       >
         <div
@@ -301,7 +306,8 @@ export const FileUploaderItem = forwardRef<
   HTMLDivElement,
   FileUploaderItemProps
 >(({ className, index, uploadProgress = 100, children, ...props }, ref) => {
-  const { removeFileFromSet, activeIndex, onRemoveFile } = useFileUpload();
+  const { removeFileFromSet, activeIndex, onRemoveFile, disabled } =
+    useFileUpload();
   const isSelected = index === activeIndex;
   return (
     <div
@@ -318,6 +324,7 @@ export const FileUploaderItem = forwardRef<
         {uploadProgress === 100 && (
           <button
             type="button"
+            disabled={disabled}
             onClick={() => {
               removeFileFromSet(index);
               if (onRemoveFile) onRemoveFile();
@@ -342,14 +349,14 @@ export const FileInput = forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement> & { required?: boolean }
 >(({ className, children, required = false, ...props }, ref) => {
-  const { dropzoneState, isFileTooBig, isLOF } = useFileUpload();
+  const { dropzoneState, isFileTooBig, isLOF, disabled } = useFileUpload();
   const rootProps = isLOF ? {} : dropzoneState.getRootProps();
   return (
     <div
       ref={ref}
       {...props}
       className={`relative w-full ${
-        isLOF ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+        isLOF || disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
       }`}
     >
       <div
@@ -369,10 +376,10 @@ export const FileInput = forwardRef<
       </div>
       <Input
         ref={dropzoneState.inputRef}
-        disabled={isLOF}
+        disabled={isLOF || disabled}
         required={required}
         {...dropzoneState.getInputProps()}
-        className={`${isLOF ? 'cursor-not-allowed' : ''}`}
+        className={`${isLOF || disabled ? 'cursor-not-allowed' : ''}`}
       />
     </div>
   );

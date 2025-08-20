@@ -32,6 +32,7 @@ interface ComboboxProps<T> {
   loading?: boolean;
   value?: string | number | null;
   onSelect?: (value: string | number | null, option: T | null) => void;
+  disabled?: boolean;
 }
 
 export function Combobox<T>({
@@ -46,6 +47,7 @@ export function Combobox<T>({
   addNewCta,
   loading = false,
   value,
+  disabled = false,
 }: ComboboxProps<T>) {
   const [open, setOpen] = useState(false);
   const [internalValue, setInternalValue] = useState<string | number | null>(
@@ -60,6 +62,7 @@ export function Combobox<T>({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          disabled={disabled}
           className={cn(
             'w-full justify-between rounded-md px-3 py-2',
             className,
@@ -73,7 +76,7 @@ export function Combobox<T>({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      {/* TODO: Make the width of the popover content the same as the width of the trigger. This is the fundamental difference between the tailwind v4 and tailwind v4. Remember to document it later. Below are the two ways to do it, one part is commented out, because then tailwind theme was customised accordingly. */}
+      {/* TODO: Make the width of the popover content the same as the width of the trigger. This is the fundamental difference between the tailwind v4 and tailwind v4. Remember to document it later. Below are the two ways to do it, one part is commented out, because then tailwind theme was customized accordingly. */}
       {/* <PopoverContent className="w-[var(--radix-popover-trigger-width)] bg-white p-0"> */}
       <PopoverContent className="w-radix-popover-trigger-width bg-white p-0">
         <Command>
@@ -87,13 +90,13 @@ export function Combobox<T>({
               <>
                 <CommandEmpty className="py-2 text-sm">
                   <div className="hover:bg-primary-200">
-                    {addNewCta && addNewCta}
+                    {addNewCta && !disabled && addNewCta}
                   </div>
                   <div className="text-center">{noResultsText}</div>
                 </CommandEmpty>
                 <CommandGroup>
                   <div className="hover:bg-primary-200">
-                    {addNewCta && addNewCta}
+                    {addNewCta && !disabled && addNewCta}
                   </div>
                   {options.map((option) => {
                     const value = option[valueKey] as string;
@@ -103,6 +106,7 @@ export function Combobox<T>({
                         className="cursor-pointer"
                         value={value}
                         onSelect={() => {
+                          if (disabled) return;
                           const newValue =
                             value === selectedValue ? null : value;
                           setInternalValue(newValue);

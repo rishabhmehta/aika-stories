@@ -19,6 +19,7 @@ type AudioFileUploaderProps = {
   onValueChange: (files: File[]) => void;
   onBlur: () => void;
   defaultFileDuration?: number;
+  disabled?: boolean;
 };
 
 export const AudioFileUploader = ({
@@ -27,12 +28,14 @@ export const AudioFileUploader = ({
   onValueChange,
   onBlur,
   defaultFileDuration,
+  disabled = false,
 }: AudioFileUploaderProps) => {
   return (
     <FileUploader
       value={audioFiles as File[]}
       onBlur={onBlur}
       onValueChange={onValueChange}
+      disabled={disabled}
       dropzoneOptions={{
         maxFiles: 5,
         accept: {
@@ -75,6 +78,7 @@ export const AudioFileUploader = ({
                         className="cursor-pointer text-xs font-bold"
                         type="button"
                         tabIndex={0}
+                        disabled={disabled}
                       >
                         Play
                       </button>

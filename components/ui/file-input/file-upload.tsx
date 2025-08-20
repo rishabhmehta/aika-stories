@@ -35,6 +35,7 @@ type FileUploaderContextType = {
   direction: DirectionOptions;
   onRemoveFile?: () => void;
   disabled?: boolean;
+  hideRemoveButton?: boolean;
 };
 
 const FileUploaderContext = createContext<FileUploaderContextType | null>(null);
@@ -55,6 +56,7 @@ type FileUploaderProps = {
   orientation?: 'horizontal' | 'vertical';
   onRemoveFile?: () => void;
   disabled?: boolean;
+  hideRemoveButton?: boolean;
 };
 
 /**
@@ -77,6 +79,7 @@ export const FileUploader = forwardRef<
       dir,
       onRemoveFile,
       disabled = false,
+      hideRemoveButton,
       ...props
     },
     ref,
@@ -243,6 +246,7 @@ export const FileUploader = forwardRef<
           direction,
           onRemoveFile,
           disabled,
+          hideRemoveButton,
         }}
       >
         <div
@@ -306,8 +310,13 @@ export const FileUploaderItem = forwardRef<
   HTMLDivElement,
   FileUploaderItemProps
 >(({ className, index, uploadProgress = 100, children, ...props }, ref) => {
-  const { removeFileFromSet, activeIndex, onRemoveFile, disabled } =
-    useFileUpload();
+  const {
+    removeFileFromSet,
+    activeIndex,
+    onRemoveFile,
+    disabled,
+    hideRemoveButton,
+  } = useFileUpload();
   const isSelected = index === activeIndex;
   return (
     <div
@@ -321,7 +330,7 @@ export const FileUploaderItem = forwardRef<
     >
       <div className="flex w-full items-center gap-1.5 leading-none font-medium tracking-tight">
         {children}
-        {uploadProgress === 100 && (
+        {uploadProgress === 100 && !hideRemoveButton && (
           <button
             type="button"
             disabled={disabled}

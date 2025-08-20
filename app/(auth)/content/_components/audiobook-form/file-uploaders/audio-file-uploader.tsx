@@ -59,6 +59,7 @@ export const AudioFileUploader = ({
       onBlur={onBlur}
       onValueChange={onValueChange}
       disabled={disabled}
+      hideRemoveButton={disabled}
       dropzoneOptions={{
         maxFiles: 5,
         accept: {
@@ -95,6 +96,16 @@ export const AudioFileUploader = ({
               <div className="mr-6 flex grow items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-medium">{file.name}</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="text-muted-foreground flex flex-col items-end text-xs">
+                    <div>{(file.size / 1024 / 1024).toFixed(1)} MB</div>
+                    {audioDurations[file.name] && (
+                      <div className="text-primary">
+                        Duration: {formatDuration(audioDurations[file.name])}
+                      </div>
+                    )}
+                  </div>
                   <Dialog>
                     <DialogTrigger asChild>
                       <button
@@ -121,14 +132,6 @@ export const AudioFileUploader = ({
                     </DialogContent>
                   </Dialog>
                 </div>
-                <div className="text-muted-foreground flex flex-col items-end text-xs">
-                  <div>{(file.size / 1024 / 1024).toFixed(1)} MB</div>
-                  {audioDurations[file.name] && (
-                    <div className="text-primary">
-                      Duration: {formatDuration(audioDurations[file.name])}
-                    </div>
-                  )}
-                </div>
               </div>
             </FileUploaderItem>
           ))}
@@ -145,6 +148,15 @@ export const AudioFileUploader = ({
                 <span className="text-xs font-medium">
                   {file.url.split('/').pop()}
                 </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="text-muted-foreground flex flex-col items-end text-xs">
+                  {defaultFileDuration && (
+                    <div className="text-primary">
+                      Duration: {formatDuration(Number(defaultFileDuration))}
+                    </div>
+                  )}
+                </div>
                 <Dialog>
                   <DialogTrigger asChild>
                     <button
@@ -174,13 +186,6 @@ export const AudioFileUploader = ({
                     )}
                   </DialogContent>
                 </Dialog>
-              </div>
-              <div className="text-muted-foreground flex flex-col items-end text-xs">
-                {defaultFileDuration && (
-                  <div className="text-primary">
-                    Duration: {formatDuration(Number(defaultFileDuration))}
-                  </div>
-                )}
               </div>
             </div>
           </FileUploaderItem>

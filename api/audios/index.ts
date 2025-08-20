@@ -52,6 +52,6 @@ export const softDeleteAudio = async (
 ): Promise<ApiResponse<AudioSoftDeleteResponse>> => {
   const response = await axiosInstance.delete<
     ApiResponse<AudioSoftDeleteResponse>
-  >(`/audios/${audioId}`);
+  >(`/audios/soft/${audioId}`);
   return response.data;
 };

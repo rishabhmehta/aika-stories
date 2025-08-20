@@ -68,7 +68,7 @@ const Content = () => {
   const {
     data: apiResponse,
     isLoading,
-    // error,
+    error,
     hasNextPage,
     fetchNextPage,
     isFetchingNextPage,
@@ -130,11 +130,11 @@ const Content = () => {
             isFetchingNextPage={isFetchingNextPage}
           />
         ) : null}
-        {/* {error && (
+        {error && (
           <div className="flex h-full w-full items-center justify-center">
             <p>Error: {error.message}</p>
           </div>
-        )} */}
+        )}
       </MainLayout>
     </>
   );

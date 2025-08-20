@@ -29,7 +29,12 @@ import { AudioFileUploader } from './audio-file-uploader';
 import { CoverImageUploader } from './cover-image-uploader';
 import { FormField } from './form-field';
 import { MultiSelect } from '@/components/multi-select';
-import { ACTION_TYPE, FILE_TYPE } from '@/interfaces/files';
+import {
+  ACTION_TYPE,
+  FILE_TYPE,
+  type FileUploadRequest,
+  type FileUploadResponse,
+} from '@/interfaces/files';
 // import { Badge } from '@/components/ui/badge';
 
 const predefinedTags = [
@@ -96,7 +101,7 @@ const AudiobookForm = ({
 
   const artistName = register({
     name: 'artistName',
-    initialValue: defaultValues?.artistId._id ?? '',
+    initialValue: defaultValues?.artistId?._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -108,7 +113,7 @@ const AudiobookForm = ({
 
   const category = register({
     name: 'category',
-    initialValue: defaultValues?.categoryId._id ?? '',
+    initialValue: defaultValues?.categoryId?._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -120,7 +125,7 @@ const AudiobookForm = ({
 
   const language = register({
     name: 'language',
-    initialValue: defaultValues?.languageId._id ?? '',
+    initialValue: defaultValues?.languageId?._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -132,8 +137,8 @@ const AudiobookForm = ({
 
   const audioFilesField = register({
     name: 'audioFiles',
-    initialValue: defaultValues?.audioFile
-      ? [defaultValues.audioFile]
+    initialValue: defaultValues?.audioFile?.url
+      ? [defaultValues.audioFile?.url]
       : ([] as File[]),
     required: true,
     validate: (value) => {
@@ -146,8 +151,8 @@ const AudiobookForm = ({
 
   const coverImagesField = register({
     name: 'coverImages',
-    initialValue: defaultValues?.audioCoverImage
-      ? [defaultValues.audioCoverImage]
+    initialValue: defaultValues?.audioCoverImage?.url
+      ? [defaultValues.audioCoverImage?.url]
       : ([] as File[]),
     required: true,
     validate: (value) => {
@@ -173,7 +178,11 @@ const AudiobookForm = ({
     required: false,
   });
 
-  const { mutate: uploadAudiobookFile } = useMutation({
+  const { mutateAsync: uploadAudiobookFile } = useMutation<
+    FileUploadResponse,
+    unknown,
+    FileUploadRequest
+  >({
     mutationKey: ['audiobook-files'],
     mutationFn: uploadFile,
   });
@@ -198,7 +207,7 @@ const AudiobookForm = ({
 
     try {
       let uploadAudioResponse = {
-        id: defaultValues?.audioFile._id || '',
+        id: defaultValues?.audioFile?._id || '',
         // duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
       };
 
@@ -209,60 +218,34 @@ const AudiobookForm = ({
         // Get the actual audio duration in seconds
         // const audioDuration = await getAudioDuration(audioFile);
 
-        // Upload the file
-        const uploadResponse = await new Promise<{
-          id: string;
-          // size: number; // This is file size in bytes, not duration
-        }>((resolve, reject) => {
-          uploadAudiobookFile(
-            {
-              fileType: FILE_TYPE.PRIVATE,
-              file: audioFile,
-              actionType: ACTION_TYPE.AUDIO_FILES,
-            },
-            {
-              onSuccess: (data) =>
-                resolve({
-                  id: data.data.id,
-                  // size: data.data.size, // Use size for file size in bytes
-                }),
-              onError: (error) => reject(error),
-            },
-          );
+        // Upload the file using mutateAsync for a direct Promise
+        const data = await uploadAudiobookFile({
+          fileType: FILE_TYPE.PRIVATE,
+          file: audioFile,
+          actionType: ACTION_TYPE.AUDIO_FILES,
         });
 
         uploadAudioResponse = {
-          id: uploadResponse.id,
+          id: data.data._id,
           // duration: audioDuration, // Use calculated duration in seconds
         };
       }
 
       let uploadImageResponse = {
-        id: defaultValues?.audioCoverImage._id || '',
+        id: defaultValues?.audioCoverImage?._id || '',
       };
 
       if (coverImagesField.value[0] instanceof File) {
-        uploadImageResponse = await new Promise<{
-          id: string;
-          // size: number;
-        }>((resolve, reject) => {
-          uploadAudiobookFile(
-            {
-              fileType: FILE_TYPE.PUBLIC,
-              file: coverImagesField.value[0] as File,
-              actionType: ACTION_TYPE.AUDIO_COVER_IMAGE,
-            },
-            {
-              onSuccess: (data) =>
-                resolve({
-                  id: data.data.id,
-                  //  size: data.data.size
-                }),
-              onError: (error) => reject(error),
-            },
-          );
+        const imageData = await uploadAudiobookFile({
+          fileType: FILE_TYPE.PUBLIC,
+          file: coverImagesField.value[0] as File,
+          actionType: ACTION_TYPE.AUDIO_COVER_IMAGE,
         });
+        uploadImageResponse = { id: imageData.data._id };
       }
+
+      console.log(uploadAudioResponse);
+      console.log(uploadImageResponse);
 
       onFormSubmit({
         title: title.value,
@@ -289,6 +272,8 @@ const AudiobookForm = ({
         // playlistId: playlist.value,
       });
     } catch (error: unknown) {
+      console.log(error);
+
       toast.failed((error as Error).message || 'Failed during upload process');
     }
   };

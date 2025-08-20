@@ -21,7 +21,7 @@ export const updateAudio = async (
   audioId: string,
   audioData: Partial<CreateAudioRequest>,
 ): Promise<ApiResponse<AudioData>> => {
-  const response = await axiosInstance.put<ApiResponse<AudioData>>(
+  const response = await axiosInstance.patch<ApiResponse<AudioData>>(
     `/audios/${audioId}`,
     audioData,
   );

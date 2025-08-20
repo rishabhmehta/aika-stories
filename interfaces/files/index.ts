@@ -29,7 +29,7 @@ export const ACTION_TYPE = {
 } as const;
 
 export interface FileUploadData {
-  id: string;
+  _id: string;
   userId: string | null;
   categoryId: string | null;
   playlistId: string | null;

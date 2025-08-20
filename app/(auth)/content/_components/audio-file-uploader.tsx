@@ -30,6 +30,8 @@ export const AudioFileUploader = ({
   defaultFileDuration,
   disabled = false,
 }: AudioFileUploaderProps) => {
+  console.log(audioFiles);
+
   return (
     <FileUploader
       value={audioFiles as File[]}

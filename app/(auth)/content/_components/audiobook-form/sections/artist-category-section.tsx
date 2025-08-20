@@ -3,10 +3,10 @@
 import FieldContainer from '@/components/common/field-container';
 import { Combobox } from '@/components/ui/combobox';
 import { DrawerDialog } from '@/components/ui/drawer-dialog';
-import { FormField } from '../form-field';
-import { GridTwoCols } from '../grid-two-cols';
-import { AddNewArtist } from './sub-forms/add-new-artist';
-import { AddNewCategory } from './sub-forms/add-new-category';
+import { FormField } from '../../form-field';
+import { GridTwoCols } from '../../grid-two-cols';
+import { AddNewArtist } from './../sub-forms/add-new-artist';
+import { AddNewCategory } from './../sub-forms/add-new-category';
 import type { RegisteredField } from '@/contexts/form-context';
 
 type Mode = 'edit' | 'add' | 'view';

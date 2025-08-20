@@ -1,6 +1,6 @@
 'use client';
 
-import AudiobookForm from '../_components/audiobook-form';
+import AudiobookForm from '../_components/audiobook-form/index';
 import { useMutation } from '@tanstack/react-query';
 import { createAudio } from '@/api/audios';
 import { toast } from '@/components/ui/toast';

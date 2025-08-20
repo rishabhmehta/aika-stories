@@ -6,7 +6,7 @@ import { useParams } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { fetchAudioById } from '@/api/audios';
 // import { getPresignedUrl } from '@/api/upload';
-import AudiobookForm from '../_components/audiobook-form';
+import AudiobookForm from '../_components/audiobook-form/index';
 
 export default function AudiobookModal() {
   const params = useParams();

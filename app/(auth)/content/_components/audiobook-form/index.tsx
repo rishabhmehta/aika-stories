@@ -13,10 +13,10 @@ import { AudioData, AudioFile, CreateAudioRequest } from '@/interfaces/audios';
 // import { getAudioDuration } from '@/utils/audio-utils';
 // import { useAudioDurations } from '../_hooks/use-audio-duration';
 import { useFormData } from '../../_hooks/use-form-data';
-import AudiobookInfoSection from './audiobook-info-section';
-import ArtistCategorySection from './artist-category-section';
-import MediaFilesSection from './media-files-section';
-import PremiumSettingsSection from './premium-settings-section';
+import AudiobookInfoSection from './sections/audiobook-info-section';
+import ArtistCategorySection from './sections/artist-category-section';
+import MediaFilesSection from './sections/media-files-section';
+import PremiumSettingsSection from './sections/premium-settings-section';
 import {
   ACTION_TYPE,
   FILE_TYPE,

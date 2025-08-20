@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import React from 'react';
-import AudiobookForm from '../../_components/audiobook-form';
+import AudiobookForm from '../../_components/audiobook-form/index';
 import { fetchAudioById } from '@/api/audios';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CreateAudioRequest } from '@/interfaces/audios';

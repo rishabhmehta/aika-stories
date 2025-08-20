@@ -8,6 +8,7 @@ export interface AudioData {
   categoryId: Category;
   artistId: Artist;
   languageId: Language;
+  playlistId: Playlist;
   totalDuration: number;
   premium: boolean;
   metaTags?: MetaTags;
@@ -46,6 +47,19 @@ export interface Language {
   status: boolean;
 }
 
+export interface Playlist {
+  _id: string;
+  name: string;
+  description: string;
+  premium: boolean;
+  recommended: boolean;
+  featured: boolean;
+  status: boolean;
+  addedByType: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface MetaTags {
   keywords: string[];
   description: string;
@@ -75,6 +89,7 @@ export interface CreateAudioRequest {
   categoryId: string;
   artistId: string;
   languageId: string;
+  playlistId: string;
   totalDuration: number;
   premium: boolean;
   metaTags: {

@@ -1,70 +1,41 @@
-import { Category } from '../categories';
-import { Artist } from '../audios';
-import { User } from './../auth';
+import { AudioData } from '../audios';
 
 export interface Playlist {
-  audios: never[];
-  _id?: string;
-  addedBy?: string | null;
-  adminAddedBy?: User & {
-    _id: string;
-  };
-  name: string;
-  image?: string;
-  description?: string;
-  status?: number;
-  premium?: number;
-  featured?: boolean;
-  recommended?: boolean;
-  audioCount?: number;
-  search?: string;
-  page?: number;
-  limit?: number;
-  coverImage?: string;
-  audioId?: string[];
-  createdAt?: string;
-  updatedAt?: string;
-  slug?: string;
-}
-
-export interface PlaylistResponse {
-  playlists: Playlist[];
-}
-
-export interface AddPlaylistRequest {
-  name: string;
-  description?: string;
-  image?: string;
-}
-
-export interface AddPlaylistResponse {
-  code: number;
-  message: string;
-  data: Playlist;
-}
-
-export interface AudioSession {
   _id: string;
   name: string;
   description: string;
-  type: string;
-  content_type: string;
-  cover_image: string;
-  file: string;
-  file_extension: string;
-  file_duration: number;
-  featured: number;
-  recommended: number;
-  premium: number;
-  status: number;
-  addedBy: User;
-  updatedBy: User | null;
-  artist_id: Artist;
-  playlist_id: string | null;
-  audio_playlist_id: string | null;
-  category_id: Category;
+  premium: boolean;
+  recommended: boolean;
+  featured: boolean;
+  status: boolean;
+  addedByType: string;
+  isDeleted: false;
+  deletedAt: null;
+  addedBy: string;
   createdAt: string;
   updatedAt: string;
-  slug: string;
   __v: number;
+  updatedBy: string;
+  playlistCoverImage: {
+    _id: string;
+    playlistId: string;
+    fileType: string;
+    actionType: string;
+    originalName: string;
+    fileName: string;
+    url: string;
+    addedBy: string;
+  };
+  audios: AudioData[];
+}
+
+export interface GetPlaylistsRequest {
+  name: string;
+  description: string;
+  premium: boolean;
+  recommended: boolean;
+  featured: boolean;
+  addedByType: string;
+  playlistCoverImageId: string;
+  audioIds: string[];
 }

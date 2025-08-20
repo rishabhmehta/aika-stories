@@ -12,7 +12,7 @@ import { Switch } from '@/components/ui/switch';
 import { Combobox } from '@/components/ui/combobox';
 import { DrawerDialog } from '@/components/ui/drawer-dialog';
 import { AddNewCategory } from './add-new-category';
-// import { AddNewPlaylist } from './add-new-playlist';
+import { AddNewPlaylist } from './add-new-playlist';
 import { AddNewArtist } from './add-new-artist';
 import { AddNewLanguage } from './add-new-language';
 import { useCreateForm } from '@/contexts/form-context';
@@ -55,7 +55,8 @@ const AudiobookForm = ({
   mode,
 }: AddNewAudiobookProps) => {
   const { register } = useCreateForm();
-  const { artistOptions, categoryOptions, languageOptions } = useFormData();
+  const { artistOptions, categoryOptions, languageOptions, playlistOptions } =
+    useFormData();
 
   const title = register({
     name: 'title',
@@ -69,17 +70,17 @@ const AudiobookForm = ({
     },
   });
 
-  // const playlist = register({
-  //   name: 'playlist',
-  //   initialValue: defaultValues?.playlistId._id ?? '',
-  //   required: false,
-  //   validate: (value) => {
-  //     if (!value) {
-  //       return 'Playlist is required';
-  //     }
-  //     return undefined;
-  //   },
-  // });
+  const playlist = register({
+    name: 'playlist',
+    initialValue: defaultValues?.playlistId?._id ?? '',
+    required: false,
+    validate: (value) => {
+      if (!value) {
+        return 'Playlist is required';
+      }
+      return undefined;
+    },
+  });
 
   const description = register({
     name: 'description',
@@ -330,7 +331,7 @@ const AudiobookForm = ({
                   className="text-xs"
                 />
               </FormField>
-              {/* <FormField
+              <FormField
                 label="Select Playlist (Optional)"
                 error={playlist.error}
               >
@@ -354,7 +355,7 @@ const AudiobookForm = ({
                   }
                   className="w-full rounded-md text-sm"
                 />
-              </FormField> */}
+              </FormField>
             </GridTwoCols>
 
             <FormField label="Language" error={language.error}>

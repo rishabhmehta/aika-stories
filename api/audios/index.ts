@@ -6,6 +6,7 @@ import {
   CreateAudioRequest,
 } from '@/interfaces/audios';
 import { ApiResponse } from '@/interfaces';
+import { FiltersState } from '@/hooks/use-filters';
 
 export const createAudio = async (
   audioData: CreateAudioRequest,
@@ -31,9 +32,11 @@ export const updateAudio = async (
 export const fetchAudios = async (
   page: number,
   limit: number,
+  filters: FiltersState,
 ): Promise<ApiResponse<AudioFetchResponse>> => {
   const response = await axiosInstance.get<ApiResponse<AudioFetchResponse>>(
-    `/audios?page=${page}&limit=${limit}`,
+    `/audios`,
+    { params: { ...filters, page, limit } },
   );
   return response.data;
 };

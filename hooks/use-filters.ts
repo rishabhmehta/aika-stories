@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 
 type FilterValue = string | number | boolean;
-type FiltersState = Record<string, FilterValue>;
+export type FiltersState = Record<string, FilterValue>;
 
 interface UseFiltersOptions {
   initialFilters?: FiltersState;

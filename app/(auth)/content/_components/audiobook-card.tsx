@@ -10,6 +10,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  CardTitle,
   // CardTitle,
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -143,10 +144,10 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
           <ActionMenu alignment="vertical" items={menuitems} />
         </div>
       </CardHeader>
-      {/* <CardTitle className="flex gap-2 px-0">
-        {audiobook.featured === 1 && <FaStar className="text-amber size-3.5" />}
-        <h2 className="text-base font-bold text-black">{audiobook.name}</h2>
-      </CardTitle> */}
+      <CardTitle className="flex gap-2 px-0">
+        {/* {audiobook.featured === 1 && <FaStar className="text-amber size-3.5" />} */}
+        <h2 className="text-base font-bold text-black">{audiobook.title}</h2>
+      </CardTitle>
       <CardContent className="flex flex-row gap-2 px-0">
         {/* <Badge variant="session">{audiobook?.sessions} Sessions</Badge> */}
         {/* <Badge variant="time">

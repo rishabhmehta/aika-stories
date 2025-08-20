@@ -37,7 +37,6 @@ const Content = () => {
       icon: Shapes,
       placeholder: 'Categories',
       options: [
-        { value: 'all', label: 'All' },
         ...categoryOptions.map((category) => ({
           value: category.id,
           label: category.title,
@@ -49,18 +48,17 @@ const Content = () => {
       icon: Shapes,
       placeholder: 'Subscription',
       options: [
-        { value: 'all', label: 'All' },
-        { value: '0', label: 'Free' },
-        { value: '1', label: 'Premium' },
+        { value: '1', label: 'Free' },
+        { value: '0', label: 'Premium' },
       ],
     },
   ];
 
   const { filters: selectedFilters, updateFilter } = useFilters({
     initialFilters: {
-      category: '',
+      categoryId: '',
       status: '',
-      subscription: '',
+      premium: '',
       search: '',
     },
   });

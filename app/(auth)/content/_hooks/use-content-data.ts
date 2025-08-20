@@ -8,7 +8,11 @@ export const useContentData = (selectedFilters: FiltersState) => {
   return useInfiniteQuery({
     queryKey: ['contents', selectedFilters],
     queryFn: async ({ pageParam }) => {
-      const response = await fetchAudios(pageParam.page, pageParam.limit);
+      const response = await fetchAudios(
+        pageParam.page,
+        pageParam.limit,
+        selectedFilters,
+      );
       return response.data;
     },
     initialPageParam: { page: 1, limit: 10 },

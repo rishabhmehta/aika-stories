@@ -28,7 +28,7 @@ const ContentFilters = ({
         <Select
           key={filter.id}
           icon={filter.icon}
-          value={String(selectedFilters[filter.id])}
+          value={selectedFilters[filter.id] as string}
           placeholder={filter.placeholder}
           onChange={(value) => updateFilter(filter.id, value)}
           options={filter.options}

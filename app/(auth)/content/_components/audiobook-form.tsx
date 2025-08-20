@@ -300,7 +300,7 @@ const AudiobookForm = ({
           <div className="flex grow items-center justify-between">
             <BreadcrumbNav />
             <div className="flex items-center gap-2">
-              {mode === 'edit' && (
+              {mode !== 'add' && (
                 <Button
                   variant="ghost"
                   type="button"

@@ -15,6 +15,8 @@ import { postPlaylist } from '@/api/playlists';
 // import { uploadFile } from '@/api/files';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
+import { FileUploadRequest, FileUploadResponse } from '@/interfaces/files';
+import { uploadFile } from '@/api/files';
 
 // type UploadFileArgs = {
 //   type:
@@ -74,21 +76,21 @@ export function AddNewPlaylist({
     required: false,
   });
 
-  // const { mutate: uploadImage } = useMutation<
-  //   UploadFileResponse,
-  //   Error,
-  //   UploadFileArgs
-  // >({
-  //   mutationKey: ['playlist-image'],
-  //   mutationFn: uploadFile,
-  //   onSuccess: (_data) => {
-  //     toast.success('Image uploaded successfully');
-  //   },
-  //   onError: (error) => {
-  //     toast.failed(error.message ?? 'Failed to upload image');
-  //   },
-  //   retry: false,
-  // });
+  const { mutateAsync: uploadImage } = useMutation<
+    FileUploadResponse,
+    Error,
+    FileUploadRequest
+  >({
+    mutationKey: ['playlist-image'],
+    mutationFn: uploadFile,
+    onSuccess: (_data) => {
+      toast.success('Image uploaded successfully');
+    },
+    onError: (error) => {
+      toast.failed(error.message ?? 'Failed to upload image');
+    },
+    retry: false,
+  });
 
   const { mutate: addPlaylist } = useMutation({
     mutationKey: ['playlists'],
@@ -105,8 +107,9 @@ export function AddNewPlaylist({
     },
   });
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent<HTMLFormElement>) => {
+    // Prevent default only if coming from a form submit
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
     if (playlistNameField.error || !playlistNameField.value) {
       toast.failed('Please enter a valid playlist name');
@@ -120,28 +123,22 @@ export function AddNewPlaylist({
 
     try {
       // 1. Upload image first
-      // const uploadResponse = await new Promise<{ url: string }>(
-      //   (resolve, reject) => {
-      //     uploadImage(
-      //       {
-      //         type: 'playlist',
-      //         files: coverImagesField.value,
-      //         bucket_type: 'public',
-      //       },
-      //       {
-      //         onSuccess: (data: UploadFileResponse) =>
-      //           resolve({ url: data.data.url }),
-      //         onError: (error: Error) => reject(error),
-      //       },
-      //     );
-      //   },
-      // );
+      const uploadResponse = await uploadImage({
+        file: coverImagesField.value[0],
+        fileType: 'PUBLIC',
+        actionType: 'PLAYLIST_COVER',
+      });
 
       // 2. Then submit playlist with uploaded image URL
       addPlaylist({
         name: playlistNameField.value,
-        // image: uploadResponse.url,
         description: playlistDescriptionField.value || '',
+        addedByType: 'ADMIN', // TODO: admin as well as content managers can add playlists
+        featured: false,
+        recommended: false,
+        premium: false,
+        playlistCoverImageId: uploadResponse.data._id,
+        audioIds: [],
       });
     } catch (error: unknown) {
       if (error instanceof Error) {
@@ -153,10 +150,7 @@ export function AddNewPlaylist({
   };
 
   return (
-    <form
-      className={cn('grid items-start gap-4', className)}
-      onSubmit={handleSubmit}
-    >
+    <div className={cn('grid items-start gap-4', className)}>
       {/* Playlist Name */}
       <div className="grid gap-2">
         <Label className="text-xs" htmlFor="playlist-name">
@@ -200,7 +194,7 @@ export function AddNewPlaylist({
 
       {/* Cover Image Upload */}
       <div className="grid gap-2">
-        <Label className="text-xs">Attach Audiobook Cover</Label>
+        <Label className="text-xs">Attach Playlist Cover</Label>
         <FileUploader
           value={coverImagesField.value}
           onValueChange={(files) => {
@@ -242,7 +236,7 @@ export function AddNewPlaylist({
               )}
               <div className="flex flex-col gap-1">
                 <h2 className="text-base font-bold text-black">
-                  Audiobook Cover
+                  Playlist Cover
                 </h2>
                 <p className="text-grayscale-500 text-xs font-medium">
                   JPG and PNG format
@@ -273,10 +267,18 @@ export function AddNewPlaylist({
         >
           Cancel
         </Button>
-        <Button type="submit" className="w-fit rounded-full">
+        <Button
+          type="button"
+          className="w-fit rounded-full"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleSubmit();
+          }}
+        >
           Add
         </Button>
       </div>
-    </form>
+    </div>
   );
 }

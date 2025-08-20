@@ -64,20 +64,17 @@ export function AddNewArtist({
     },
   });
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = (e?: React.FormEvent<HTMLFormElement>) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     if (artistName.error) {
       return;
     }
     addArtist({
-      title: artistName.name,
+      title: artistName.value,
     });
   };
   return (
-    <form
-      className={cn('grid items-start gap-4', className)}
-      onSubmit={handleSubmit}
-    >
+    <div className={cn('grid items-start gap-4', className)}>
       {/* Artist Name */}
       <div className="grid gap-2">
         <Label className="text-xs" htmlFor="artist-name">
@@ -106,10 +103,18 @@ export function AddNewArtist({
         >
           Cancel
         </Button>
-        <Button type="submit" className="w-fit rounded-full">
+        <Button
+          type="button"
+          className="w-fit rounded-full"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleSubmit();
+          }}
+        >
           Add
         </Button>
       </div>
-    </form>
+    </div>
   );
 }

@@ -76,8 +76,8 @@ export function AddNewCategory({
     },
   });
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent<HTMLFormElement>) => {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
 
     if (categoryNameField.error) {
       return;
@@ -121,10 +121,7 @@ export function AddNewCategory({
   };
 
   return (
-    <form
-      className={cn('grid items-start gap-4', className)}
-      onSubmit={handleSubmit}
-    >
+    <div className={cn('grid items-start gap-4', className)}>
       {/* Category Name */}
       <div className="grid gap-2">
         <Label htmlFor="category-name" className="text-xs">
@@ -239,10 +236,18 @@ export function AddNewCategory({
         >
           Cancel
         </Button>
-        <Button type="submit" className="w-fit rounded-full">
+        <Button
+          type="button"
+          className="w-fit rounded-full"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleSubmit();
+          }}
+        >
           Add
         </Button>
       </div>
-    </form>
+    </div>
   );
 }

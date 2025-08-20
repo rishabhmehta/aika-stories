@@ -6,12 +6,7 @@ export interface FileIdResponse {
 
 export type StatusResponse<T> = ApiResponse<T>;
 
-export interface UrlResponse {
-  statusCode: number;
-  message: string;
-  data: string;
-  timestamp: string;
-}
+export type UrlResponse = ApiResponse<string>;
 
 export const FILE_TYPE = {
   PUBLIC: 'PUBLIC',

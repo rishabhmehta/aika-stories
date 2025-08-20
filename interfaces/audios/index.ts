@@ -1,4 +1,5 @@
 import { PaginationResponse } from '..';
+import { FILE_TYPE } from '../files';
 
 export interface AudioData {
   _id: string;
@@ -67,7 +68,7 @@ export interface MetaTags {
 
 export interface AudioFile {
   _id: string;
-  fileType: string;
+  fileType: keyof typeof FILE_TYPE;
   actionType: string;
   originalName: string;
   fileName: string;

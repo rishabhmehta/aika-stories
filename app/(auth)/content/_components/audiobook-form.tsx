@@ -19,7 +19,7 @@ import { useCreateForm } from '@/contexts/form-context';
 import { useMutation } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
 import { uploadFile } from '@/api/files';
-import { AudioData, CreateAudioRequest } from '@/interfaces/audios';
+import { AudioData, AudioFile, CreateAudioRequest } from '@/interfaces/audios';
 import FieldContainer from '@/components/common/field-container';
 import { GridTwoCols } from './grid-two-cols';
 // import { getAudioDuration } from '@/utils/audio-utils';
@@ -137,9 +137,9 @@ const AudiobookForm = ({
 
   const audioFilesField = register({
     name: 'audioFiles',
-    initialValue: defaultValues?.audioFile?.url
-      ? [defaultValues.audioFile?.url]
-      : ([] as File[]),
+    initialValue: defaultValues?.audioFile
+      ? [defaultValues.audioFile]
+      : ([] as File[] | AudioFile[]),
     required: true,
     validate: (value) => {
       if (!value || value.length === 0) {
@@ -466,7 +466,7 @@ const AudiobookForm = ({
           <FieldContainer title="Media Files">
             <FormField label="Attach Files">
               <AudioFileUploader
-                audioFiles={audioFilesField.value as (string | File)[]}
+                audioFiles={audioFilesField.value}
                 audioDurations={{}}
                 onValueChange={(files) => audioFilesField.onChange(files)}
                 onBlur={audioFilesField.onBlur}
@@ -480,7 +480,7 @@ const AudiobookForm = ({
             </FormField>
             <FormField label="Attach Audiobook Cover">
               <CoverImageUploader
-                coverImages={coverImagesField.value as (string | File)[]}
+                coverImages={coverImagesField.value}
                 onValueChange={(files) => coverImagesField.onChange(files)}
                 onBlur={coverImagesField.onBlur}
                 disabled={mode === 'view'}

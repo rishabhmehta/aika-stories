@@ -12,9 +12,12 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { formatDuration } from '@/utils/audio-utils';
+import { useCallback, useMemo, useState } from 'react';
+import { generateSignedUrl } from '@/api/files';
+import { AudioFile } from '@/interfaces/audios';
 
 type AudioFileUploaderProps = {
-  audioFiles: (File | string)[];
+  audioFiles: AudioFile[] | File[];
   audioDurations: Record<string, number>;
   onValueChange: (files: File[]) => void;
   onBlur: () => void;
@@ -30,7 +33,25 @@ export const AudioFileUploader = ({
   defaultFileDuration,
   disabled = false,
 }: AudioFileUploaderProps) => {
-  console.log(audioFiles);
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+
+  const stringAudioFiles = useMemo(
+    () => audioFiles.filter((file) => !(file instanceof File)) as AudioFile[],
+    [audioFiles],
+  );
+
+  const resolveSignedUrl = useCallback(async (file: AudioFile) => {
+    try {
+      const res = await generateSignedUrl(file.fileName, file.fileType);
+      const url = res.data;
+      // Cache by file id for consistent lookups
+      setSignedUrls((prev) => ({ ...prev, [file._id]: url }));
+      return url;
+    } catch {
+      // fallback to raw URL if signing fails
+      return file.url;
+    }
+  }, []);
 
   return (
     <FileUploader
@@ -80,7 +101,6 @@ export const AudioFileUploader = ({
                         className="cursor-pointer text-xs font-bold"
                         type="button"
                         tabIndex={0}
-                        disabled={disabled}
                       >
                         Play
                       </button>
@@ -92,11 +112,7 @@ export const AudioFileUploader = ({
                           controls
                           className="mt-4 w-full"
                           autoPlay
-                          src={
-                            file instanceof File
-                              ? URL.createObjectURL(file)
-                              : file
-                          }
+                          src={URL.createObjectURL(file)}
                         >
                           <track kind="captions" />
                           Your browser does not support the audio element.
@@ -116,31 +132,59 @@ export const AudioFileUploader = ({
               </div>
             </FileUploaderItem>
           ))}
-        {typeof audioFiles[0] === 'string' &&
-          ((audioFiles as string[]) ?? []).map((file, idx) => (
-            <FileUploaderItem
-              key={file}
-              index={idx}
-              uploadProgress={100}
-              className="flex items-center justify-between rounded-md border p-4"
-            >
-              <BsFileMusic className="size-3" />
-              <div className="mr-6 flex grow items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium">
-                    {file.split('/').pop()}
-                  </span>
-                </div>
-                <div className="text-muted-foreground flex flex-col items-end text-xs">
-                  {defaultFileDuration && (
-                    <div className="text-primary">
-                      Duration: {formatDuration(Number(defaultFileDuration))}
-                    </div>
-                  )}
-                </div>
+        {(stringAudioFiles ?? []).map((file, idx) => (
+          <FileUploaderItem
+            key={file._id}
+            index={idx}
+            uploadProgress={100}
+            className="flex items-center justify-between rounded-md border p-4"
+          >
+            <BsFileMusic className="size-3" />
+            <div className="mr-6 flex grow items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-medium">
+                  {file.url.split('/').pop()}
+                </span>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button
+                      className="cursor-pointer text-xs font-bold"
+                      type="button"
+                      tabIndex={0}
+                      onClick={async () => {
+                        // Pre-resolve signed URL before dialog content renders
+                        await resolveSignedUrl(file);
+                      }}
+                    >
+                      Play
+                    </button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-full">
+                    <DialogTitle>Audio Preview</DialogTitle>
+                    {(signedUrls[file._id] || file.url) && (
+                      <audio
+                        controls
+                        className="mt-4 w-full"
+                        autoPlay
+                        src={signedUrls[file._id] ?? file.url}
+                      >
+                        <track kind="captions" />
+                        Your browser does not support the audio element.
+                      </audio>
+                    )}
+                  </DialogContent>
+                </Dialog>
               </div>
-            </FileUploaderItem>
-          ))}
+              <div className="text-muted-foreground flex flex-col items-end text-xs">
+                {defaultFileDuration && (
+                  <div className="text-primary">
+                    Duration: {formatDuration(Number(defaultFileDuration))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </FileUploaderItem>
+        ))}
       </FileUploaderContent>
     </FileUploader>
   );

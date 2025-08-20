@@ -4,6 +4,7 @@ import {
   UrlResponse,
   FileUploadResponse,
   FileUploadRequest,
+  FILE_TYPE,
 } from '@/interfaces/files';
 
 export const deleteFile = async (
@@ -15,8 +16,13 @@ export const deleteFile = async (
   return response.data;
 };
 
-export const generateSignedUrl = async (): Promise<UrlResponse> => {
-  const response = await axiosInstance.get<UrlResponse>('/files/signed-url');
+export const generateSignedUrl = async (
+  key: string,
+  fileType: keyof typeof FILE_TYPE,
+): Promise<UrlResponse> => {
+  const response = await axiosInstance.get<UrlResponse>('/files/signed-url', {
+    params: { key, fileType },
+  });
   return response.data;
 };
 

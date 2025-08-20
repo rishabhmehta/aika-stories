@@ -233,6 +233,7 @@ const AudiobookForm = ({
         artistId: artistName.value,
         languageId: language.value,
         categoryId: category.value,
+        playlistId: playlist.value,
         totalDuration: 0, // TODO: Calculate total duration
         premium: premium.value,
         metaTags: {

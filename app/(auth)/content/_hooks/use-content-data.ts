@@ -1,12 +1,13 @@
 import { fetchAudios } from '@/api/audios';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { FilterValue } from '../_components/content-filters';
+import { audioQueries } from '@/api/react-query/audios';
 
 type FiltersState = Record<string, FilterValue>;
 
 export const useContentData = (selectedFilters: FiltersState) => {
   return useInfiniteQuery({
-    queryKey: ['contents', selectedFilters],
+    queryKey: [audioQueries.audio.Key, selectedFilters],
     queryFn: async ({ pageParam }) => {
       const response = await fetchAudios(
         pageParam.page,

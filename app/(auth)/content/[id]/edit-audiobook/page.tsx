@@ -9,6 +9,7 @@ import { CreateAudioRequest } from '@/interfaces/audios';
 import { toast } from '@/components/ui/toast';
 import useUpdateContent from '../../_hooks/use-update-audiobook';
 import useDeleteContent from '../../_hooks/use-delete-audiobook';
+import { audioQueries } from '@/api/react-query/audios';
 
 const Page = () => {
   const params = useParams();
@@ -29,6 +30,9 @@ const Page = () => {
   const { mutate: editContent } = useUpdateContent({
     contentId,
     onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: [audioQueries.audio.Key],
+      });
       toast.success('Audiobook updated successfully');
       router.push('/content');
     },
@@ -45,7 +49,7 @@ const Page = () => {
     contentId,
     onSuccess: () => {
       toast.success('Deleted successfully');
-      queryClient.invalidateQueries({ queryKey: ['contents'] });
+      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
       router.push('/content');
     },
     onError: (error) => {

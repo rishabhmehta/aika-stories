@@ -29,7 +29,7 @@ export interface Playlist {
   audios: AudioData[];
 }
 
-export interface GetPlaylistsRequest {
+export interface PostPlaylistRequest {
   name: string;
   description: string;
   premium: boolean;

@@ -1,13 +1,18 @@
-import { GetPlaylistsRequest, Playlist } from '@/interfaces/playlist';
+import { PostPlaylistRequest, Playlist } from '@/interfaces/playlist';
 import { axiosInstance } from '@/services/api/api-service';
 import { playlistQueries } from '../react-query/playlists';
+import { ApiResponse, PaginationResponse } from '@/interfaces';
 
-export const getPlaylists = async () => {
-  const { data } = await axiosInstance.get(playlistQueries.playlists.endpoint);
+export const getPlaylists = async (
+  params: Record<string, unknown>,
+): Promise<ApiResponse<PaginationResponse<Playlist>>> => {
+  const { data } = await axiosInstance.get(playlistQueries.playlists.endpoint, {
+    params,
+  });
   return data;
 };
 
-export const postPlaylist = async (params: GetPlaylistsRequest) => {
+export const postPlaylist = async (params: PostPlaylistRequest) => {
   const { data } = await axiosInstance.post(
     playlistQueries.addPlaylist.endpoint,
     params,
@@ -28,7 +33,7 @@ export const deletePlaylist = async (
 
 export const updatePlaylistById = async (
   playlistId: string | number,
-  params?: Partial<GetPlaylistsRequest>,
+  params?: Partial<PostPlaylistRequest>,
 ) => {
   const { data } = await axiosInstance.patch(
     playlistQueries.updatePlaylistById(playlistId).endpoint,

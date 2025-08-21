@@ -1,4 +1,4 @@
-import ImagesUploader from './images-uploader';
+import ImagesUploader from '../../../../../../components/common/images-uploader';
 import type { AudioFile } from '@/interfaces/audios';
 
 type OgFilesUploaderProps = {

@@ -1,4 +1,4 @@
-import ImagesUploader from './images-uploader';
+import ImagesUploader from '../../../../../../components/common/images-uploader';
 
 type CoverImageUploaderProps = {
   coverImages: (File | string)[];

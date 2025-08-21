@@ -16,7 +16,7 @@ import { useCreateForm } from '@/contexts/form-context';
 import { Playlist, PostPlaylistRequest } from '@/interfaces/playlist';
 import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 // import { formatDuration } from '@/utils/formatted-duration';
-import { CoverImageUploader } from './image-uploader';
+import { CoverImageUploader } from './cover-image-uploader';
 import { playlistQueries } from '@/api/react-query/playlists';
 import { FieldGroup } from '@/components/common/field-group';
 import { uploadFile } from '@/api/files';
@@ -49,11 +49,9 @@ export function AddPlaylistFormPage({
 
   const coverImagesField = register<(File | string)[]>({
     name: 'coverImages',
-    initialValue:
-      mode === 'edit' && defaultValues?.playlistCoverImage.url
-        ? [defaultValues.playlistCoverImage.url]
-        : ([] as (File | string)[]),
-    required: false,
+    initialValue: defaultValues?.playlistCoverImage?.url
+      ? [defaultValues.playlistCoverImage?.url]
+      : ([] as File[]),
     validate: (value): string | undefined => {
       if (value && value.length > 0) {
         const file = value[0];
@@ -380,8 +378,10 @@ export function AddPlaylistFormPage({
 
           <div className="space-y-4">
             <CoverImageUploader
-              coverImagesField={coverImagesField}
-              isSubmitting={isSubmitting}
+              coverImages={coverImagesField.value}
+              onValueChange={coverImagesField.onChange}
+              onBlur={coverImagesField.onBlur}
+              disabled={isSubmitting}
             />
 
             <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4">

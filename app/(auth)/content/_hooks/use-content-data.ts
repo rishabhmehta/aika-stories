@@ -5,7 +5,10 @@ import { audioQueries } from '@/api/react-query/audios';
 
 type FiltersState = Record<string, FilterValue>;
 
-export const useContentData = (selectedFilters: FiltersState) => {
+export const useContentData = (
+  selectedFilters: FiltersState,
+  enabled: boolean = true,
+) => {
   return useInfiniteQuery({
     queryKey: [audioQueries.audio.Key, selectedFilters],
     queryFn: async ({ pageParam }) => {
@@ -23,5 +26,6 @@ export const useContentData = (selectedFilters: FiltersState) => {
       }
     },
     getPreviousPageParam: () => undefined,
+    enabled,
   });
 };

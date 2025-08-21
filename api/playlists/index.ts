@@ -4,7 +4,7 @@ import { playlistQueries } from '../react-query/playlists';
 import { ApiResponse, PaginationResponse } from '@/interfaces';
 
 export const getPlaylists = async (
-  params: Record<string, unknown>,
+  params?: Record<string, unknown>,
 ): Promise<ApiResponse<PaginationResponse<Playlist>>> => {
   const { data } = await axiosInstance.get(playlistQueries.playlists.endpoint, {
     params,

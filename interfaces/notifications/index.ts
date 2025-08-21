@@ -7,23 +7,23 @@ export interface NotificationsParams {
 }
 
 export type SentTo =
-  | 'allUsers'
-  | 'trialUsers'
-  | 'inActiveUsers'
-  | 'freeUsers'
-  | 'paidUsers';
+  | 'ALL_USERS'
+  | 'TRIAL_USERS'
+  | 'INACTIVE_USERS'
+  | 'FREE_USERS'
+  | 'PAID_USERS';
 
 export type NotificationType =
-  | 'promotional'
-  | 'reminder'
-  | 'newContentAlert'
-  | 'subscriptionAlert';
+  | 'PROMOTIONAL'
+  | 'REMINDER'
+  | 'NEW_CONTENT_ALERT'
+  | 'SUBSCRIPTION_ALERT';
 
-export type DeliveryType = 'immediate' | 'scheduled';
+export type DeliveryType = 'IMMEDIATE' | 'SCHEDULED';
 
-export type Frequency = 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+export type Frequency = 'ONCE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
 
-export type RepeatEnd = 'never' | 'after' | 'onDate';
+export type RepeatEnd = 'NEVER' | 'AFTER' | 'ON_DATE';
 
 export interface ScheduleTime {
   date: string; // ISO string
@@ -45,7 +45,7 @@ export interface NotificationFormPayload {
   scheduleTime?: ScheduleTime | null;
   frequency: Frequency;
   customFrequency?: CustomFrequency | null;
-  repeatUnit?: 'day' | 'week' | 'month' | 'year';
+  repeatUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
   repeatOn?: string[];
   repeatEnd?: RepeatEnd | null;
   repeatOnDate?: string | null;
@@ -81,13 +81,13 @@ export interface Notification {
 }
 
 export interface FrequencyConfig {
-  type: 'once' | 'daily' | 'weekly' | 'monthly' | 'custom';
+  type: 'ONCE' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'CUSTOM';
   interval?: number;
-  repeatUnit?: 'day' | 'week' | 'month' | 'year';
+  repeatUnit?: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
   repeatOn?: string[];
   repeatOnDate?: string | null;
   endDate?: Date | null;
-  endType?: 'never' | 'on' | 'after';
+  endType?: 'NEVER' | 'ON' | 'AFTER';
   repeatEnd?: RepeatEnd | null;
   occurrences?: number;
   repeatAfter?: number | null;

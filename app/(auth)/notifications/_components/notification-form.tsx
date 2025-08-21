@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Select } from '@/components/ui/select';
 import { BreadcrumbNav } from '@/components/breadcrumb-nav';
-import { FieldGroup } from '@/app/(auth)/profile/_components/field-group';
+import { FieldGroup } from '@/components/common/field-group';
 import {
   Popover,
   PopoverContent,
@@ -77,19 +77,19 @@ export function AddNotificationFormPage({
 
   const targetAudience = register<SentTo>({
     name: 'targetAudience',
-    initialValue: defaultValues.sentTo ?? 'allUsers',
+    initialValue: defaultValues.sentTo ?? 'ALL_USERS',
     required: true,
   });
 
   const notificationType = register<NotificationType>({
     name: 'notificationType',
-    initialValue: defaultValues.type ?? 'reminder',
+    initialValue: defaultValues.type ?? 'REMINDER',
     required: true,
   });
 
   const deliveryType = register<DeliveryType>({
     name: 'deliveryType',
-    initialValue: defaultValues.deliveryType ?? 'immediate',
+    initialValue: defaultValues.deliveryType ?? 'IMMEDIATE',
     required: true,
   });
 
@@ -107,7 +107,7 @@ export function AddNotificationFormPage({
         })()
       : undefined,
     validate: (value) => {
-      if (deliveryType.value === 'scheduled' && !value)
+      if (deliveryType.value === 'SCHEDULED' && !value)
         return 'A date is required for scheduled notifications.';
       if (value) {
         const today = startOfDay(new Date());
@@ -161,7 +161,7 @@ export function AddNotificationFormPage({
         })()
       : '08',
     validate: (value) => {
-      if (deliveryType.value === 'scheduled' && !value)
+      if (deliveryType.value === 'SCHEDULED' && !value)
         return 'Hour is required.';
       const hour = parseInt(value, 10);
       if (isNaN(hour) || hour < 1 || hour > 12)
@@ -185,7 +185,7 @@ export function AddNotificationFormPage({
         })()
       : '00',
     validate: (value) => {
-      if (deliveryType.value === 'scheduled' && !value)
+      if (deliveryType.value === 'SCHEDULED' && !value)
         return 'Minute is required.';
       const min = parseInt(value, 10);
       if (isNaN(min) || min < 0 || min > 59)
@@ -201,20 +201,20 @@ export function AddNotificationFormPage({
           type: defaultValues.frequency as FrequencyConfig['type'],
           interval: 1,
           repeatUnit:
-            defaultValues.frequency === 'weekly'
-              ? 'week'
-              : defaultValues.frequency === 'monthly'
-                ? 'month'
-                : 'week',
+            defaultValues.frequency === 'WEEKLY'
+              ? 'WEEK'
+              : defaultValues.frequency === 'MONTHLY'
+                ? 'MONTH'
+                : 'WEEK',
           repeatOn: defaultValues.repeatOn || [],
           repeatOnDate:
-            defaultValues.repeatEnd === 'onDate' && defaultValues.repeatOnDate
+            defaultValues.repeatEnd === 'ON_DATE' && defaultValues.repeatOnDate
               ? String(defaultValues.repeatOnDate)
               : null,
           repeatEnd:
-            defaultValues.repeatEnd === 'onDate'
-              ? 'onDate'
-              : defaultValues.repeatEnd === 'never'
+            defaultValues.repeatEnd === 'ON_DATE'
+              ? 'ON_DATE'
+              : defaultValues.repeatEnd === 'NEVER'
                 ? null
                 : (defaultValues.repeatEnd ?? null),
           occurrences: defaultValues.repeatAfter || 1,
@@ -223,9 +223,9 @@ export function AddNotificationFormPage({
           },
         }
       : {
-          type: 'once',
+          type: 'ONCE',
           interval: 1,
-          repeatUnit: 'week',
+          repeatUnit: 'WEEK',
           repeatOn: [],
           repeatOnDate: null,
           repeatEnd: null,
@@ -251,7 +251,7 @@ export function AddNotificationFormPage({
   };
 
   useEffect(() => {
-    if (!isEditMode && deliveryType.value === 'scheduled') {
+    if (!isEditMode && deliveryType.value === 'SCHEDULED') {
       const now = new Date();
       if (!scheduleDate.value) scheduleDate.onChange(now);
       if (!scheduleTimeHour.value) scheduleTimeHour.onChange('08');
@@ -267,48 +267,48 @@ export function AddNotificationFormPage({
 
   const transformFrequencyForAPI = (config: FrequencyConfig) => {
     if (
-      config.type === 'custom' ||
-      ['once', 'daily', 'weekly', 'monthly', 'custom'].includes(config.type)
+      config.type === 'CUSTOM' ||
+      ['ONCE', 'DAILY', 'WEEKLY', 'MONTHLY', 'CUSTOM'].includes(config.type)
     ) {
-      const repeatUnit = config.repeatUnit || 'week';
+      const repeatUnit = config.repeatUnit || 'WEEK';
 
       let apiFrequency: Frequency;
       switch (repeatUnit) {
-        case 'day':
-          apiFrequency = 'daily';
+        case 'DAY':
+          apiFrequency = 'DAILY';
           break;
-        case 'week':
-          apiFrequency = 'weekly';
+        case 'WEEK':
+          apiFrequency = 'WEEKLY';
           break;
-        case 'month':
-          apiFrequency = 'monthly';
+        case 'MONTH':
+          apiFrequency = 'MONTHLY';
           break;
-        case 'year':
-          apiFrequency = 'yearly';
+        case 'YEAR':
+          apiFrequency = 'YEARLY';
           break;
         default:
-          apiFrequency = 'daily';
+          apiFrequency = 'DAILY';
       }
 
       let repeatEnd: RepeatEnd | null = null;
       let repeatEndAPI: 'never' | 'after' | 'onDate' = 'never';
-      if (config.endType === 'after') {
-        repeatEnd = 'after';
+      if (config.endType === 'AFTER') {
+        repeatEnd = 'AFTER';
         repeatEndAPI = 'after';
-      } else if (config.endType === 'on') {
-        repeatEnd = 'onDate';
+      } else if (config.endType === 'ON') {
+        repeatEnd = 'ON_DATE';
         repeatEndAPI = 'onDate';
       } else {
-        repeatEnd = 'never';
+        repeatEnd = 'NEVER';
         repeatEndAPI = 'never';
       }
 
       const result = {
         frequency: apiFrequency,
-        repeatOn: apiFrequency === 'weekly' ? config.repeatOn || [] : [],
+        repeatOn: apiFrequency === 'WEEKLY' ? config.repeatOn || [] : [],
         repeatEnd,
         repeatOnDate:
-          apiFrequency === 'monthly' && config.repeatOnDate
+          apiFrequency === 'MONTHLY' && config.repeatOnDate
             ? config.repeatOnDate
             : null,
         endDate:
@@ -530,7 +530,7 @@ export function AddNotificationFormPage({
                   type="radio"
                   name={deliveryType.name}
                   value="immediate"
-                  checked={deliveryType.value === 'immediate'}
+                  checked={deliveryType.value === 'IMMEDIATE'}
                   onChange={(e) =>
                     deliveryType.onChange(e.target.value as DeliveryType)
                   }
@@ -550,7 +550,7 @@ export function AddNotificationFormPage({
                   type="radio"
                   name={deliveryType.name}
                   value="scheduled"
-                  checked={deliveryType.value === 'scheduled'}
+                  checked={deliveryType.value === 'SCHEDULED'}
                   onChange={(e) =>
                     deliveryType.onChange(e.target.value as DeliveryType)
                   }
@@ -563,7 +563,7 @@ export function AddNotificationFormPage({
             </div>
           </FieldGroup>
 
-          {deliveryType.value === 'scheduled' && (
+          {deliveryType.value === 'SCHEDULED' && (
             <>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <FieldGroup>
@@ -754,7 +754,7 @@ export function AddNotificationFormPage({
         onClose={handleCustomFrequencyClose}
         onSave={handleCustomFrequencySave}
         initialConfig={
-          frequency.value.type === 'custom' ? frequency.value : undefined
+          frequency.value.type === 'CUSTOM' ? frequency.value : undefined
         }
       />
     </div>

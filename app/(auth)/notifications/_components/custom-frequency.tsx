@@ -43,14 +43,14 @@ export function CustomFrequencyModal({
 }) {
   const [config, setConfig] = useState<FrequencyConfig>(
     initialConfig || {
-      type: 'custom',
+      type: 'CUSTOM',
       interval: 1,
-      repeatUnit: 'week',
+      repeatUnit: 'WEEK',
       repeatOn: [],
       repeatOnDate: null,
       repeatEnd: null,
       endDate: null,
-      endType: 'never',
+      endType: 'NEVER',
       occurrences: 1,
       customFrequency: {
         customFrequency: '',
@@ -82,21 +82,21 @@ export function CustomFrequencyModal({
       frequencyString += ` on ${config.repeatOn.join(', ')}`;
     }
 
-    if (unit === 'month' && config.repeatOnDate) {
+    if (unit === 'MONTH' && config.repeatOnDate) {
       frequencyString += ` on the ${config.repeatOnDate}${getOrdinalSuffix(Number(config.repeatOnDate))}`;
     }
 
-    if (config.endType === 'on' && config.endDate) {
+    if (config.endType === 'ON' && config.endDate) {
       frequencyString += ` until ${format(config.endDate, 'MMM dd, yyyy')}`;
-    } else if (config.endType === 'after' && config.occurrences) {
+    } else if (config.endType === 'AFTER' && config.occurrences) {
       frequencyString += ` for ${config.occurrences} occurrence${config.occurrences > 1 ? 's' : ''}`;
     }
 
     const finalConfig: FrequencyConfig = {
       ...config,
-      repeatAfter: config.endType === 'after' ? config.occurrences : null,
-      repeatOnDate: config.repeatUnit === 'month' ? config.repeatOnDate : null,
-      repeatOn: config.repeatUnit === 'week' ? config.repeatOn : [],
+      repeatAfter: config.endType === 'AFTER' ? config.occurrences : null,
+      repeatOnDate: config.repeatUnit === 'MONTH' ? config.repeatOnDate : null,
+      repeatOn: config.repeatUnit === 'WEEK' ? config.repeatOn : [],
       customFrequency: {
         customFrequency: frequencyString,
       },
@@ -131,12 +131,12 @@ export function CustomFrequencyModal({
     setConfig((prev) => ({ ...prev, repeatOnDate: validDate }));
   };
 
-  const handleEndTypeChange = (value: 'never' | 'on' | 'after') => {
+  const handleEndTypeChange = (value: 'NEVER' | 'ON' | 'AFTER') => {
     setConfig((prev) => ({
       ...prev,
       endType: value,
-      ...(value !== 'on' ? { endDate: null } : {}),
-      ...(value !== 'after' ? { occurrences: 1 } : {}),
+      ...(value !== 'ON' ? { endDate: null } : {}),
+      ...(value !== 'AFTER' ? { occurrences: 1 } : {}),
     }));
   };
 
@@ -191,7 +191,7 @@ export function CustomFrequencyModal({
             </div>
           </div>
 
-          {config.repeatUnit === 'week' && (
+          {config.repeatUnit === 'WEEK' && (
             <div className="space-y-2">
               <Label className="text-sm font-medium">Repeat on</Label>
               <div className="flex justify-between">
@@ -222,7 +222,7 @@ export function CustomFrequencyModal({
             </div>
           )}
 
-          {config.repeatUnit === 'month' && (
+          {config.repeatUnit === 'MONTH' && (
             <div className="space-y-2">
               <Label className="text-sm font-medium">Repeat on Date</Label>
               <div className="flex items-center gap-2">
@@ -257,8 +257,8 @@ export function CustomFrequencyModal({
                   type="radio"
                   name="endType"
                   value="never"
-                  checked={config.endType === 'never'}
-                  onChange={() => handleEndTypeChange('never')}
+                  checked={config.endType === 'NEVER'}
+                  onChange={() => handleEndTypeChange('NEVER')}
                   className="h-4 w-4"
                 />
                 <span className="text-sm">Never</span>
@@ -270,13 +270,13 @@ export function CustomFrequencyModal({
                     type="radio"
                     name="endType"
                     value="on"
-                    checked={config.endType === 'on'}
-                    onChange={() => handleEndTypeChange('on')}
+                    checked={config.endType === 'ON'}
+                    onChange={() => handleEndTypeChange('ON')}
                     className="h-4 w-4"
                   />
                   <span className="text-sm">On date</span>
                 </Label>
-                {config.endType === 'on' && (
+                {config.endType === 'ON' && (
                   <div className="ml-6">
                     <Popover>
                       <PopoverTrigger asChild>
@@ -316,13 +316,13 @@ export function CustomFrequencyModal({
                     type="radio"
                     name="endType"
                     value="after"
-                    checked={config.endType === 'after'}
-                    onChange={() => handleEndTypeChange('after')}
+                    checked={config.endType === 'AFTER'}
+                    onChange={() => handleEndTypeChange('AFTER')}
                     className="h-4 w-4"
                   />
                   <span className="text-sm">After</span>
                 </Label>
-                {config.endType === 'after' && (
+                {config.endType === 'AFTER' && (
                   <div className="ml-6 flex items-center gap-2">
                     <Input
                       type="number"
@@ -352,17 +352,17 @@ export function CustomFrequencyModal({
             <p className="mt-1 text-sm text-gray-600">
               Every {config.interval ?? 1} {config.repeatUnit}
               {(config.interval ?? 1) > 1 ? 's' : ''}
-              {config.repeatUnit === 'week' &&
+              {config.repeatUnit === 'WEEK' &&
               config.repeatOn &&
               config.repeatOn.length > 0
                 ? ` on ${config.repeatOn.join(', ')}`
                 : ''}
-              {config.repeatUnit === 'month' && config.repeatOnDate
+              {config.repeatUnit === 'MONTH' && config.repeatOnDate
                 ? ` on the ${config.repeatOnDate}${getOrdinalSuffix(Number(config.repeatOnDate))}`
                 : ''}
-              {config.endType === 'on' && config.endDate
+              {config.endType === 'ON' && config.endDate
                 ? ` until ${format(config.endDate, 'MMM dd, yyyy')}`
-                : config.endType === 'after' && config.occurrences
+                : config.endType === 'AFTER' && config.occurrences
                   ? ` for ${config.occurrences} occurrence${config.occurrences > 1 ? 's' : ''}`
                   : ''}
             </p>

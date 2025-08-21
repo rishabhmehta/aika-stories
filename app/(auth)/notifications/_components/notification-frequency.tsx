@@ -24,36 +24,39 @@ export function FrequencyField({
   onCustomFrequencyClick: () => void;
   error?: string;
 }) {
+  console.log('FrequencyField rendered with value:', value);
   const frequencyOptions = [
-    { value: 'once', label: 'Once' },
-    { value: 'daily', label: 'Daily' },
-    { value: 'weekly', label: 'Once a Week' },
-    { value: 'monthly', label: 'Once a Month' },
-    { value: 'custom', label: 'Custom...' },
+    { value: 'ONCE', label: 'Once' },
+    { value: 'DAILY', label: 'Daily' },
+    { value: 'WEEKLY', label: 'Once a Week' },
+    { value: 'MONTHLY', label: 'Once a Month' },
+    { value: 'CUSTOM', label: 'Custom...' },
   ];
 
   const handleFrequencyChange = (newType: string) => {
-    if (newType === 'custom') {
-      onCustomFrequencyClick();
-    } else {
+    const upper = newType?.toUpperCase?.() ?? newType;
+    if (upper === 'CUSTOM') {
+      // Ensure the selection reflects CUSTOM (modal can be opened via Settings button)
       onChange({
-        type: newType as FrequencyConfig['type'],
-        interval: 1,
-        repeatUnit:
-          newType === 'weekly'
-            ? 'week'
-            : newType === 'monthly'
-              ? 'month'
-              : 'day',
-        repeatOn: [],
-        repeatOnDate: null,
-        repeatEnd: null,
-        occurrences: 1,
-        customFrequency: {
-          customFrequency: '',
-        },
+        ...value,
+        type: 'CUSTOM',
       });
+      return;
     }
+
+    onChange({
+      type: upper as FrequencyConfig['type'],
+      interval: 1,
+      repeatUnit:
+        upper === 'WEEKLY' ? 'WEEK' : upper === 'MONTHLY' ? 'MONTH' : 'DAY',
+      repeatOn: [],
+      repeatOnDate: null,
+      repeatEnd: null,
+      occurrences: 1,
+      customFrequency: {
+        customFrequency: '',
+      },
+    });
   };
 
   const today = startOfDay(new Date());
@@ -64,18 +67,18 @@ export function FrequencyField({
   return (
     <div className="space-y-2">
       <Select
-        value={value.type === 'custom' ? 'custom' : value.type}
+        value={value.type}
         onChange={handleFrequencyChange}
         className="w-full"
         options={frequencyOptions}
       />
 
-      {value.type === 'weekly' && (
+      {value.type === 'WEEKLY' && (
         <div className="mt-2 space-y-2">
           <Label className="text-sm font-medium">Repeat on</Label>
           <div className="flex justify-between">
             {DAYS_OF_WEEK.map((day) => {
-              const active = value.repeatOn?.[0] === day.value;
+              const active = value.repeatOn?.some((d) => d === day.value);
               return (
                 <button
                   key={day.value}
@@ -103,7 +106,7 @@ export function FrequencyField({
         </div>
       )}
 
-      {value.type === 'monthly' && (
+      {value.type === 'MONTHLY' && (
         <div className="mt-2 space-y-2">
           <Label className="text-sm font-medium">Repeat on Date</Label>
           <Popover>
@@ -112,6 +115,7 @@ export function FrequencyField({
                 variant="outline"
                 size="sm"
                 className="w-full justify-start text-left font-normal"
+                type="button"
               >
                 <CalendarIcon className="mr-2 h-4 w-4" />
                 {selectedMonthlyDate
@@ -139,7 +143,7 @@ export function FrequencyField({
         </div>
       )}
 
-      {value.type === 'custom' && (
+      {value.type === 'CUSTOM' && (
         <div className="mt-2 rounded-md border bg-gray-50 p-3">
           <div className="flex items-center justify-between">
             <div className="flex-1">
@@ -159,6 +163,7 @@ export function FrequencyField({
               size="sm"
               onClick={onCustomFrequencyClick}
               className="ml-2 flex-shrink-0"
+              type="button"
             >
               <Settings className="h-4 w-4" />
             </Button>

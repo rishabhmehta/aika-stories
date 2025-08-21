@@ -1,5 +1,3 @@
-import { NotificationType, SentTo } from '@/interfaces/notifications';
-
 export const DAYS_OF_WEEK = [
   { value: 'sun', label: 'S', fullLabel: 'Sunday' },
   { value: 'mon', label: 'M', fullLabel: 'Monday' },
@@ -11,28 +9,28 @@ export const DAYS_OF_WEEK = [
 ];
 
 export const FREQUENCY_UNITS = [
-  { value: 'day', label: 'day(s)' },
-  { value: 'week', label: 'week(s)' },
-  { value: 'month', label: 'month(s)' },
+  { value: 'DAY', label: 'day(s)' },
+  { value: 'WEEK', label: 'week(s)' },
+  { value: 'MONTH', label: 'month(s)' },
 ];
 
 export const targetAudienceOptions = [
-  { value: 'allUsers' as SentTo, label: 'All Users' },
-  { value: 'trialUsers' as SentTo, label: 'Trial Users' },
-  { value: 'inActiveUsers' as SentTo, label: 'InActive Users' },
-  { value: 'freeUsers' as SentTo, label: 'Free Users' },
-  { value: 'paidUsers' as SentTo, label: 'Paid Users' },
+  { value: 'ALL_USERS', label: 'All Users' },
+  { value: 'TRIAL_USERS', label: 'Trial Users' },
+  { value: 'INACTIVE_USERS', label: 'InActive Users' },
+  { value: 'FREE_USERS', label: 'Free Users' },
+  { value: 'PAID_USERS', label: 'Paid Users' },
 ];
 
 export const notificationTypeOptions = [
-  { value: 'reminder' as NotificationType, label: 'Reminder' },
-  { value: 'promotional' as NotificationType, label: 'Promotional' },
+  { value: 'REMINDER', label: 'Reminder' },
+  { value: 'PROMOTIONAL', label: 'Promotional' },
   {
-    value: 'newContentAlert' as NotificationType,
+    value: 'NEW_CONTENT_ALERT',
     label: 'New Content Alert',
   },
   {
-    value: 'subscriptionAlert' as NotificationType,
+    value: 'SUBSCRIPTION_ALERT',
     label: 'Subscription Alert',
   },
 ];

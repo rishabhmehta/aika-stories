@@ -20,7 +20,7 @@ export function NotificationPreview({
       <h3 className="mb-3 text-lg font-semibold text-gray-800">Preview</h3>
       <div className="rounded-xl border bg-white p-4 shadow-sm">
         <header className="flex items-center justify-between text-gray-800">
-          <span className="text-sm font-semibold">Sarathi App</span>
+          <span className="text-sm font-semibold">Aika Stories App</span>
           {isEditMode && defaultValues?.createdAt ? (
             <span className="text-xs text-gray-500">
               {format(new Date(defaultValues.createdAt), 'MMM dd, yyyy')}

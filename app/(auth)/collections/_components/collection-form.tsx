@@ -84,7 +84,7 @@ export function AddCollectionFormPage({
 
   const statusField = register({
     name: 'status',
-    initialValue: defaultValues?.status,
+    initialValue: defaultValues?.status || false,
     required: false,
   });
 
@@ -227,7 +227,7 @@ export function AddCollectionFormPage({
       const collectionData = {
         name: collectionNameField.value.trim(),
         description: collectionDescriptionField.value?.trim() || '',
-        status: statusField.value as boolean,
+        status: statusField.value,
         playlistIds: selectedPlaylists
           .map((playlist) => playlist._id || '')
           .filter(Boolean),

@@ -3,20 +3,12 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getCollectionById } from '@/api/collection';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Collection } from '@/interfaces/collections';
+import { Collection, CreateCollectionPayload } from '@/interfaces/collections';
 import { Playlist } from '@/interfaces/playlist';
 import { toast } from '@/components/ui/toast';
 import { updateCollection } from '@/api/collection';
 import { AddCollectionFormPage } from '../_components/collection-form';
 import { useMutation } from '@tanstack/react-query';
-
-interface EditCollectionData {
-  name: string;
-  description: string;
-  status: boolean;
-  premium: number;
-  playlistId: string[];
-}
 
 export default function EditCollectionPage() {
   const searchParams = useSearchParams();
@@ -57,7 +49,7 @@ export default function EditCollectionPage() {
     : undefined;
 
   const { mutate: updateCollectionMutation } = useMutation({
-    mutationFn: (data: Partial<Collection>) =>
+    mutationFn: (data: Partial<CreateCollectionPayload>) =>
       updateCollection(collectionId as string, data),
     onSuccess: () => {
       toast.success('Collection updated successfully');
@@ -71,22 +63,13 @@ export default function EditCollectionPage() {
     },
   });
 
-  const onFormSubmit = (data: EditCollectionData) => {
-    const apiData = {
-      ...data,
-      playlistId: Array.isArray(data.playlistId)
-        ? data.playlistId
-        : formattedPlaylists.map((playlist) => playlist?._id),
-    };
-
-    updateCollectionMutation(apiData);
+  const onFormSubmit = (data: Partial<CreateCollectionPayload>) => {
+    updateCollectionMutation(data);
   };
 
   if (isLoading) {
     return <div>Loading collection data...</div>;
   }
-
-  console.log(formattedPlaylists);
 
   return (
     <AddCollectionFormPage

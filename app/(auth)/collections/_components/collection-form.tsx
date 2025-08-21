@@ -120,7 +120,7 @@ export function AddCollectionFormPage({
       const params = {
         page: pageParam,
         limit: 10,
-        ...(searchQuery && { name: searchQuery }),
+        ...(searchQuery && { search: searchQuery }),
       };
       return getPlaylists(params);
     },
@@ -227,11 +227,11 @@ export function AddCollectionFormPage({
       const collectionData = {
         name: collectionNameField.value.trim(),
         description: collectionDescriptionField.value?.trim() || '',
-        status: statusField.value,
-        playlistId: selectedPlaylists
+        status: statusField.value as boolean,
+        playlistIds: selectedPlaylists
           .map((playlist) => playlist._id || '')
           .filter(Boolean),
-      } as CreateCollectionPayload;
+      };
 
       if (isEditMode && onFormSubmit) {
         onFormSubmit(collectionData);

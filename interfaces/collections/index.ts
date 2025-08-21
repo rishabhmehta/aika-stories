@@ -38,6 +38,5 @@ export interface CreateCollectionPayload {
   name: string;
   description: string;
   status: boolean;
-  premium: number;
-  playlistId: string[];
+  playlistIds: string[];
 }

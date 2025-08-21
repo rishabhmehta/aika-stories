@@ -1,5 +1,8 @@
 import { axiosInstance } from '@/services/api/api-service';
-import type { Collection } from '@/interfaces/collections';
+import type {
+  Collection,
+  CreateCollectionPayload,
+} from '@/interfaces/collections';
 import { collectionsQueries } from '../react-query/collections';
 import { ApiResponse, PaginationResponse } from '@/interfaces';
 
@@ -29,7 +32,7 @@ export const deleteCollection = async (id: string) => {
   return data;
 };
 
-export const createCollection = async (params?: Partial<Collection>) => {
+export const createCollection = async (params: CreateCollectionPayload) => {
   const { data } = await axiosInstance.post(
     collectionsQueries.collections.endpoint,
     params,
@@ -48,7 +51,7 @@ export const getCollectionById = async (
 
 export const updateCollection = async (
   id: string,
-  params?: Partial<Collection>,
+  params?: Partial<CreateCollectionPayload>,
 ) => {
   const { data } = await axiosInstance.patch(
     `${collectionsQueries.collections.endpoint}/${id}`,

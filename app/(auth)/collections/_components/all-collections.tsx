@@ -115,8 +115,7 @@ export function AllCollections() {
   const { filters: selectedFilters, updateFilter } = useFilters({
     initialFilters: {
       search: '',
-      status: 'all',
-      planType: 'all',
+      status: '',
     },
   });
 
@@ -127,19 +126,7 @@ export function AllCollections() {
       selectedFilters,
     ],
     queryFn: () => {
-      const params: Record<string, number | string> = {
-        page: currentPage,
-        limit: 10,
-      };
-
-      if (selectedFilters?.search) {
-        params.search = String(selectedFilters.search);
-      }
-      if (selectedFilters?.status && selectedFilters.status !== 'all') {
-        params.type = String(selectedFilters.status);
-      }
-
-      return getCollections(params);
+      return getCollections(selectedFilters);
     },
   });
 
@@ -167,9 +154,8 @@ export function AllCollections() {
       icon: CircleDashed,
       placeholder: 'Status',
       options: [
-        { value: 'all', label: 'All' },
-        { value: 'active', label: 'Active' },
-        { value: 'inactive', label: 'Inactive' },
+        { value: true, label: 'Active' },
+        { value: false, label: 'Inactive' },
       ],
     },
   ];

@@ -10,7 +10,7 @@ interface ContentFiltersProps {
     placeholder: string;
     options: {
       label: string;
-      value: string;
+      value: string | number | boolean;
     }[];
   }[];
   selectedFilters: Record<string, FilterValue>;
@@ -31,7 +31,7 @@ const ContentFilters = ({
           value={selectedFilters[filter.id] as string}
           placeholder={filter.placeholder}
           onChange={(value) => updateFilter(filter.id, value)}
-          options={filter.options}
+          options={filter.options as { label: string; value: string }[]}
         />
       ))}
     </section>

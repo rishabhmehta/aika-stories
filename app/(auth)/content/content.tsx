@@ -33,7 +33,7 @@ const Content = () => {
 
   const filters = [
     {
-      id: 'category',
+      id: 'categoryId',
       icon: Shapes,
       placeholder: 'Categories',
       options: [
@@ -44,12 +44,12 @@ const Content = () => {
       ],
     },
     {
-      id: 'subscription',
+      id: 'premium',
       icon: Shapes,
       placeholder: 'Subscription',
       options: [
-        { value: '1', label: 'Free' },
-        { value: '0', label: 'Premium' },
+        { value: false, label: 'Free' },
+        { value: true, label: 'Premium' },
       ],
     },
   ];

@@ -1,10 +1,5 @@
 import { Playlist } from '../playlist';
 
-export enum CollectionType {
-  ACTIVE = 'active',
-  INACTIVE = 'inactive',
-}
-
 export interface Collection {
   _id: string;
   name: string;
@@ -30,19 +25,19 @@ export interface Collection {
 export interface CollectionPlaylist {
   _id: string;
   collectionId: string;
-  playlistId: string;
+  playlistId: Playlist | string;
   addedBy: string;
   __v: number;
   createdAt: string;
   updatedAt: string;
-  playlist: Playlist[];
+  playlist: Playlist;
   id: string;
 }
 
 export interface CreateCollectionPayload {
-  title: string;
+  name: string;
   description: string;
-  type: CollectionType;
+  status: boolean;
   premium: number;
   playlistId: string[];
 }

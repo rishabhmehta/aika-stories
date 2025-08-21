@@ -18,7 +18,7 @@ import { toast } from '@/components/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useCreateForm } from '@/contexts/form-context';
 import { Playlist } from '@/interfaces/playlist';
-import { Collection, CollectionType } from '@/interfaces/collections';
+import { Collection } from '@/interfaces/collections';
 import { FieldGroup } from '@/components/common/field-group';
 import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 import { CreateCollectionPayload } from '@/interfaces/collections';
@@ -56,8 +56,8 @@ export function AddCollectionFormPage({
   const isEditMode = mode === 'edit';
 
   const collectionNameField = register({
-    name: 'title',
-    initialValue: defaultValues?.title || '',
+    name: 'name',
+    initialValue: defaultValues?.name || '',
     required: true,
     validate: (value): string | undefined => {
       if (!value?.trim()) {
@@ -82,18 +82,18 @@ export function AddCollectionFormPage({
     },
   });
 
-  const typeField = register({
-    name: 'type',
-    initialValue: defaultValues?.type || CollectionType.ACTIVE,
+  const statusField = register({
+    name: 'status',
+    initialValue: defaultValues?.status,
     required: false,
   });
 
   const { mutate: addCollection, isPending } = useMutation({
-    mutationKey: [collectionsQueries.collection.Key],
+    mutationKey: [collectionsQueries.collections.Key],
     mutationFn: createCollection,
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [collectionsQueries.collection.Key],
+        queryKey: [collectionsQueries.collections.Key],
       });
 
       toast.success(
@@ -115,7 +115,7 @@ export function AddCollectionFormPage({
     hasNextPage,
     isFetchingNextPage,
   } = useInfiniteQuery({
-    queryKey: [collectionsQueries.collection.Key, searchQuery],
+    queryKey: [collectionsQueries.collections.Key, searchQuery],
     queryFn: ({ pageParam = 1 }) => {
       const params = {
         page: pageParam,
@@ -126,20 +126,20 @@ export function AddCollectionFormPage({
     },
     getNextPageParam: (lastPage, allPages) => {
       const currentPage = allPages.length;
-      const returnedItems = lastPage.data?.playlists?.length || 0;
+      const returnedItems = lastPage.data?.records?.length || 0;
       if (returnedItems === 10) {
         return currentPage + 1;
       }
       return undefined;
     },
-    enabled: isSearchFocused && !isSubmitting,
+    enabled: isSearchFocused && !isSubmitting && searchQuery.trim() !== '',
     initialPageParam: 1,
   });
 
   const filteredPlaylists = useMemo<Playlist[]>(() => {
     if (!playlistData?.pages) return [];
 
-    return playlistData.pages.flatMap((page) => page.data?.playlists || []);
+    return playlistData.pages.flatMap((page) => page.data?.records || []);
   }, [playlistData]);
 
   useEffect(() => {
@@ -225,9 +225,9 @@ export function AddCollectionFormPage({
       setIsSearchFocused(false);
 
       const collectionData = {
-        title: collectionNameField.value.trim(),
+        name: collectionNameField.value.trim(),
         description: collectionDescriptionField.value?.trim() || '',
-        type: typeField.value,
+        status: statusField.value,
         playlistId: selectedPlaylists
           .map((playlist) => playlist._id || '')
           .filter(Boolean),
@@ -242,7 +242,7 @@ export function AddCollectionFormPage({
     [
       collectionNameField.value,
       collectionDescriptionField.value,
-      typeField.value,
+      statusField.value,
       selectedPlaylists,
       isEditMode,
       onFormSubmit,
@@ -340,12 +340,8 @@ export function AddCollectionFormPage({
             <div className="flex items-center justify-between rounded-lg border border-gray-200 p-4">
               <span className="text-base font-medium">Mark as Active</span>
               <Switch
-                checked={typeField.value === CollectionType.ACTIVE}
-                onCheckedChange={(checked) =>
-                  typeField.onChange(
-                    checked ? CollectionType.ACTIVE : CollectionType.INACTIVE,
-                  )
-                }
+                checked={statusField.value as boolean}
+                onCheckedChange={(checked) => statusField.onChange(checked)}
                 disabled={isSubmitting}
                 aria-label="Mark as active"
               />
@@ -438,7 +434,7 @@ export function AddCollectionFormPage({
                           </div>
                         </div>
                         <div className="flex items-center gap-2">
-                          {playlist.premium === 1 && (
+                          {playlist.premium && (
                             <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium text-amber-800">
                               Premium
                             </span>
@@ -511,7 +507,7 @@ export function AddCollectionFormPage({
                   </div>
 
                   <div className="ml-2 flex items-center gap-2">
-                    {playlist.premium === 1 && (
+                    {playlist.premium && (
                       <span className="rounded bg-amber-100 px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-amber-800">
                         Premium
                       </span>

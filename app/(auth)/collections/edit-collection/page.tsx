@@ -3,7 +3,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getCollectionById } from '@/api/collection';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Collection, CollectionType } from '@/interfaces/collections';
+import { Collection } from '@/interfaces/collections';
 import { Playlist } from '@/interfaces/playlist';
 import { toast } from '@/components/ui/toast';
 import { updateCollection } from '@/api/collection';
@@ -11,9 +11,9 @@ import { AddCollectionFormPage } from '../_components/collection-form';
 import { useMutation } from '@tanstack/react-query';
 
 interface EditCollectionData {
-  title: string;
+  name: string;
   description: string;
-  type: CollectionType;
+  status: boolean;
   premium: number;
   playlistId: string[];
 }
@@ -32,27 +32,27 @@ export default function EditCollectionPage() {
   });
 
   const rawCollection = collectionData?.data;
-  const playlists = collectionData?.data?.playlists || [];
+  const playlists = collectionData?.data?.collectionPlaylists || [];
 
-  const formattedPlaylists = playlists.map((playlist: Partial<Playlist>) => {
-    return {
-      _id: playlist._id,
-      name: playlist.name || 'Unnamed Playlist',
-      description: playlist.description || '',
-      premium: playlist.premium || 0,
-    } as Playlist;
-  });
+  const formattedPlaylists =
+    playlists
+      .map((collectionPlaylist) => {
+        if (typeof collectionPlaylist.playlistId !== 'string') {
+          return {
+            _id: collectionPlaylist.playlistId._id,
+            name: collectionPlaylist.playlistId.name,
+            description: collectionPlaylist.playlistId.description,
+            premium: collectionPlaylist.playlistId.premium,
+          } as Playlist;
+        }
+      })
+      .filter((playlist): playlist is Playlist => !!playlist) || [];
 
   const formattedCollection: Collection | undefined = rawCollection
     ? ({
         ...rawCollection,
-        type:
-          rawCollection.type === 'active'
-            ? CollectionType.ACTIVE
-            : CollectionType.INACTIVE,
-        playlistId: formattedPlaylists.map(
-          (playlist: Playlist) => playlist._id,
-        ),
+        status: rawCollection.status,
+        playlistId: formattedPlaylists.map((playlist) => playlist?._id),
       } as Collection)
     : undefined;
 
@@ -76,7 +76,7 @@ export default function EditCollectionPage() {
       ...data,
       playlistId: Array.isArray(data.playlistId)
         ? data.playlistId
-        : formattedPlaylists.map((playlist: Playlist) => playlist._id),
+        : formattedPlaylists.map((playlist) => playlist?._id),
     };
 
     updateCollectionMutation(apiData);
@@ -85,6 +85,8 @@ export default function EditCollectionPage() {
   if (isLoading) {
     return <div>Loading collection data...</div>;
   }
+
+  console.log(formattedPlaylists);
 
   return (
     <AddCollectionFormPage

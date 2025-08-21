@@ -1,11 +1,11 @@
 import { axiosInstance } from '@/services/api/api-service';
-import type { Collection, CollectionType } from '@/interfaces/collections';
+import type { Collection } from '@/interfaces/collections';
 import { collectionsQueries } from '../react-query/collections';
 import { ApiResponse, PaginationResponse } from '@/interfaces';
 
 export interface CollectionParam {
   search: string;
-  type: CollectionType;
+  type: boolean;
   premium: number;
   page: number;
 }
@@ -37,7 +37,9 @@ export const createCollection = async (params?: Partial<Collection>) => {
   return data;
 };
 
-export const getCollectionById = async (id: string) => {
+export const getCollectionById = async (
+  id: string,
+): Promise<ApiResponse<Collection>> => {
   const { data } = await axiosInstance.get(
     `${collectionsQueries.collections.endpoint}/${id}`,
   );

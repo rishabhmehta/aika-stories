@@ -1,6 +1,7 @@
 import { axiosInstance } from '@/services/api/api-service';
 import type { Collection, CollectionType } from '@/interfaces/collections';
 import { collectionsQueries } from '../react-query/collections';
+import { ApiResponse, PaginationResponse } from '@/interfaces';
 
 export interface CollectionParam {
   search: string;
@@ -9,9 +10,11 @@ export interface CollectionParam {
   page: number;
 }
 
-export const getCollections = async (params?: Partial<CollectionParam>) => {
+export const getCollections = async (
+  params?: Partial<CollectionParam>,
+): Promise<ApiResponse<PaginationResponse<Collection>>> => {
   const { data } = await axiosInstance.get(
-    collectionsQueries.collection.endpoint,
+    collectionsQueries.collections.endpoint,
     {
       params,
     },
@@ -21,14 +24,14 @@ export const getCollections = async (params?: Partial<CollectionParam>) => {
 
 export const deleteCollection = async (id: string) => {
   const { data } = await axiosInstance.delete(
-    `${collectionsQueries.collection.endpoint}/${id}`,
+    `${collectionsQueries.collections.endpoint}/${id}`,
   );
   return data;
 };
 
 export const createCollection = async (params?: Partial<Collection>) => {
   const { data } = await axiosInstance.post(
-    collectionsQueries.collection.endpoint,
+    collectionsQueries.collections.endpoint,
     params,
   );
   return data;
@@ -36,7 +39,7 @@ export const createCollection = async (params?: Partial<Collection>) => {
 
 export const getCollectionById = async (id: string) => {
   const { data } = await axiosInstance.get(
-    `${collectionsQueries.collection.endpoint}/${id}`,
+    `${collectionsQueries.collections.endpoint}/${id}`,
   );
   return data;
 };
@@ -46,7 +49,7 @@ export const updateCollection = async (
   params?: Partial<Collection>,
 ) => {
   const { data } = await axiosInstance.patch(
-    `${collectionsQueries.collection.endpoint}/${id}`,
+    `${collectionsQueries.collections.endpoint}/${id}`,
     params,
   );
   return data;

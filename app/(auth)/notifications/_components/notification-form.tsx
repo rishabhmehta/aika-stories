@@ -345,7 +345,7 @@ export function AddNotificationFormPage({
     let scheduleTimeObj: { date: string; time: string } | undefined;
 
     if (
-      data.deliveryType === 'scheduled' &&
+      data.deliveryType === 'SCHEDULED' &&
       data.scheduleDate &&
       data.scheduleTimeHour &&
       data.scheduleTimeMinute &&
@@ -529,11 +529,9 @@ export function AddNotificationFormPage({
                   id="delivery-immediate"
                   type="radio"
                   name={deliveryType.name}
-                  value="immediate"
+                  value="IMMEDIATE"
                   checked={deliveryType.value === 'IMMEDIATE'}
-                  onChange={(e) =>
-                    deliveryType.onChange(e.target.value as DeliveryType)
-                  }
+                  onChange={() => deliveryType.onChange('IMMEDIATE')}
                   className="h-4 w-4 border-gray-300 text-black focus:ring-black"
                 />
                 <span className="ml-2 text-sm text-gray-700">
@@ -549,11 +547,9 @@ export function AddNotificationFormPage({
                   id="delivery-scheduled"
                   type="radio"
                   name={deliveryType.name}
-                  value="scheduled"
+                  value="SCHEDULED"
                   checked={deliveryType.value === 'SCHEDULED'}
-                  onChange={(e) =>
-                    deliveryType.onChange(e.target.value as DeliveryType)
-                  }
+                  onChange={() => deliveryType.onChange('SCHEDULED')}
                   className="h-4 w-4 border-gray-300 text-black focus:ring-black"
                 />
                 <span className="ml-2 text-sm text-gray-700">

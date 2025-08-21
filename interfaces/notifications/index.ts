@@ -9,7 +9,7 @@ export interface NotificationsParams {
 export type SentTo =
   | 'ALL_USERS'
   | 'TRIAL_USERS'
-  | 'INACTIVE_USERS'
+  | 'IN_ACTIVE_USERS'
   | 'FREE_USERS'
   | 'PAID_USERS';
 

@@ -17,7 +17,7 @@ export const FREQUENCY_UNITS = [
 export const targetAudienceOptions = [
   { value: 'ALL_USERS', label: 'All Users' },
   { value: 'TRIAL_USERS', label: 'Trial Users' },
-  { value: 'INACTIVE_USERS', label: 'InActive Users' },
+  { value: 'IN_ACTIVE_USERS', label: 'InActive Users' },
   { value: 'FREE_USERS', label: 'Free Users' },
   { value: 'PAID_USERS', label: 'Paid Users' },
 ];

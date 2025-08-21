@@ -24,13 +24,12 @@ export function FrequencyField({
   onCustomFrequencyClick: () => void;
   error?: string;
 }) {
-  console.log('FrequencyField rendered with value:', value);
   const frequencyOptions = [
     { value: 'ONCE', label: 'Once' },
     { value: 'DAILY', label: 'Daily' },
     { value: 'WEEKLY', label: 'Once a Week' },
     { value: 'MONTHLY', label: 'Once a Month' },
-    { value: 'CUSTOM', label: 'Custom...' },
+    // { value: 'CUSTOM', label: 'Custom...' },
   ];
 
   const handleFrequencyChange = (newType: string) => {

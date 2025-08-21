@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Crown } from 'lucide-react';
+import { audioQueries } from '@/api/react-query/audios';
 // import { FaStar } from 'react-icons/fa';
 // import { formatDuration } from '@/utils/formatted-duration';
 
@@ -31,7 +32,7 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
       } else {
         toast.success('Marked as premium successfully');
       }
-      queryClient.invalidateQueries({ queryKey: ['contents'] });
+      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
     },
     onError: (error) => {
       toast.failed(
@@ -67,7 +68,7 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
     contentId,
     onSuccess: () => {
       toast.success('Deleted successfully');
-      queryClient.invalidateQueries({ queryKey: ['contents'] });
+      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
     },
     onError: (error) => {
       toast.failed(error.message ?? 'Failed to delete');

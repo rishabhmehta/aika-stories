@@ -115,8 +115,8 @@ export function AllNotifications() {
   const { filters: selectedFilters, updateFilter } = useFilters({
     initialFilters: {
       search: '',
-      deliveryType: 'all',
-      notificationType: 'all',
+      deliveryType: '',
+      notificationType: '',
     },
   });
 
@@ -176,11 +176,10 @@ export function AllNotifications() {
       icon: ListFilter,
       placeholder: 'Notification Type',
       options: [
-        { value: 'all', label: 'All Types' },
-        { value: 'reminder', label: 'Reminder' },
-        { value: 'subscriptionAlert', label: 'Subscription Alert' },
-        { value: 'newContentAlert', label: 'New Content Alert' },
-        { value: 'promotional', label: 'Promotional' },
+        { value: 'REMINDER', label: 'Reminder' },
+        { value: 'SUBSCRIPTION_ALERT', label: 'Subscription Alert' },
+        { value: 'NEW_CONTENT_ALERT', label: 'New Content Alert' },
+        { value: 'PROMOTIONAL', label: 'Promotional' },
       ],
     },
     {
@@ -188,9 +187,8 @@ export function AllNotifications() {
       icon: CircleDashed,
       placeholder: 'Status',
       options: [
-        { value: 'all', label: 'All' },
-        { value: 'immediate', label: 'Sent' },
-        { value: 'scheduled', label: 'Scheduled' },
+        { value: 'IMMEDIATE', label: 'Sent' },
+        { value: 'SCHEDULED', label: 'Scheduled' },
       ],
     },
   ];

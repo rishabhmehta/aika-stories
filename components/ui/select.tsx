@@ -167,7 +167,7 @@ function SelectScrollDownButton({
 }
 
 interface CustomSelectProps {
-  options: { label: string; value: string }[];
+  options: { label: string; value: string | boolean }[];
   placeholder?: string;
   value?: string;
   onChange: (value: string) => void;
@@ -201,8 +201,8 @@ const CustomSelect = ({
       <SelectContent className="drop-shadow-dropdown rounded-md border-1">
         {options.map((option) => (
           <SelectItem
-            key={option.value}
-            value={option.value}
+            key={String(option.value)}
+            value={String(option.value)}
             className={
               (cn(''),
               className,

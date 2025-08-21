@@ -34,30 +34,15 @@ export function AllPlaylists() {
   const { filters: selectedFilters, updateFilter } = useFilters({
     initialFilters: {
       search: '',
-      status: 'all',
-      planType: 'all',
+      status: '',
+      premium: '',
     },
   });
 
   const { data, isLoading } = useQuery({
     queryKey: [playlistQueries.playlists.key, currentPage, selectedFilters],
     queryFn: () => {
-      const params: Record<string, number | string> = {
-        page: currentPage,
-        limit: 10,
-      };
-
-      if (selectedFilters?.search) {
-        params.name = String(selectedFilters.search);
-      }
-      if (selectedFilters?.status && selectedFilters.status !== 'all') {
-        params.status = Number(selectedFilters.status);
-      }
-      if (selectedFilters?.planType && selectedFilters.planType !== 'all') {
-        params.premium = selectedFilters.planType === 'plan' ? 1 : 0;
-      }
-
-      return getPlaylists(params);
+      return getPlaylists(selectedFilters);
     },
   });
 
@@ -85,19 +70,17 @@ export function AllPlaylists() {
       icon: CircleDashed,
       placeholder: 'Status',
       options: [
-        { value: 'all', label: 'All' },
-        { value: '1', label: 'Active' },
-        { value: '0', label: 'Inactive' },
+        { value: true, label: 'Active' },
+        { value: false, label: 'Inactive' },
       ],
     },
     {
-      id: 'planType',
+      id: 'premium',
       icon: CreditCard,
       placeholder: 'Subscription',
       options: [
-        { value: 'all', label: 'All' },
-        { value: 'free', label: 'Free' },
-        { value: 'plan', label: 'Premium' },
+        { value: false, label: 'Free' },
+        { value: true, label: 'Premium' },
       ],
     },
   ];
@@ -171,7 +154,7 @@ export function AllPlaylists() {
       accessorKey: 'premium',
       header: 'Subscription',
       cell: ({ row }) => {
-        const value = row.getValue('premium') === 1 ? 'premium' : 'free';
+        const value = row.getValue('premium') ? 'premium' : 'free';
         return (
           <Badge className="flex items-center gap-1 capitalize" variant={value}>
             {value === 'premium' && <Crown className="h-4 w-4" />}
@@ -184,7 +167,7 @@ export function AllPlaylists() {
       accessorKey: 'status',
       header: 'Status',
       cell: ({ row }) => {
-        const value = row.getValue('status') === 1 ? 'active' : 'inactive';
+        const value = row.getValue('status') ? 'active' : 'inactive';
         return (
           <Badge className="capitalize" variant={value}>
             {value}

@@ -1,5 +1,8 @@
 import { AudioData } from '../audios';
 
+interface Audios {
+  audioId: AudioData;
+}
 export interface Playlist {
   _id: string;
   name: string;
@@ -26,7 +29,7 @@ export interface Playlist {
     url: string;
     addedBy: string;
   };
-  audios: AudioData[];
+  audios: Audios[];
 }
 
 export interface PostPlaylistRequest {

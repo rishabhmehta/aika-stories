@@ -42,7 +42,9 @@ export const updatePlaylistById = async (
   return data;
 };
 
-export const getPlaylistById = async (playlistId: string | number) => {
+export const getPlaylistById = async (
+  playlistId: string | number,
+): Promise<ApiResponse<Playlist>> => {
   const { data } = await axiosInstance.get(
     playlistQueries.getPlaylistById(playlistId).endpoint,
   );

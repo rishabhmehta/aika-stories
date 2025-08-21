@@ -192,7 +192,9 @@ export function AddPlaylistFormPage({
 
   useEffect(() => {
     if (isEditMode && defaultValues?.audios) {
-      setSelectedSessions(defaultValues.audios);
+      const formattedSessions =
+        defaultValues.audios?.map((audio) => audio.audioId) || [];
+      setSelectedSessions(formattedSessions);
     }
   }, [isEditMode, defaultValues?.audios]);
 

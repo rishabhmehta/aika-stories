@@ -3,9 +3,13 @@ import { notificationsQueries } from '../react-query/notifications';
 import {
   NotificationFormPayload,
   NotificationsParams,
+  Notification as AppNotification,
 } from '@/interfaces/notifications';
+import { ApiResponse, PaginationResponse } from '@/interfaces';
 
-export const getNotifications = async (params?: NotificationsParams) => {
+export const getNotifications = async (
+  params?: NotificationsParams,
+): Promise<ApiResponse<PaginationResponse<AppNotification>>> => {
   const { data } = await axiosInstance.get(
     notificationsQueries.getNotifications.endpoint,
     {

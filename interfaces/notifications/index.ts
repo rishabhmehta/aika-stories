@@ -2,8 +2,8 @@ export interface NotificationsParams {
   search?: string;
   page?: number;
   limit?: number;
-  type?: string;
-  deliveryType?: string;
+  type?: NotificationType;
+  deliveryType?: DeliveryType;
 }
 
 export type SentTo =
@@ -24,9 +24,15 @@ export type DeliveryType = 'immediate' | 'scheduled';
 export type Frequency = 'once' | 'daily' | 'weekly' | 'monthly' | 'yearly';
 
 export type RepeatEnd = 'never' | 'after' | 'onDate';
+
 export interface ScheduleTime {
-  date: string;
-  time: string;
+  date: string; // ISO string
+  time: string; // "HH:mm"
+}
+
+export interface CustomFrequency {
+  customFrequency?: string;
+  customTime?: string;
 }
 
 export interface NotificationFormPayload {
@@ -36,14 +42,12 @@ export interface NotificationFormPayload {
   type: NotificationType;
   deliveryType: DeliveryType;
   scheduleDate?: string;
-  scheduleTime?: ScheduleTime;
+  scheduleTime?: ScheduleTime | null;
   frequency: Frequency;
-  customFrequency: {
-    customFrequency?: string;
-  };
+  customFrequency?: CustomFrequency | null;
   repeatUnit?: 'day' | 'week' | 'month' | 'year';
   repeatOn?: string[];
-  repeatEnd?: string | null;
+  repeatEnd?: RepeatEnd | null;
   repeatOnDate?: string | null;
   repeatAfter?: number | null;
   createdAt?: string;
@@ -60,12 +64,20 @@ export interface Notification {
   status: number;
   createdAt: string;
   updatedAt: string;
-  scheduleTime?: ScheduleTime;
+  scheduleTime?: ScheduleTime | null;
   frequency?: Frequency;
+  customFrequency?: CustomFrequency | null;
   repeatOn?: string[];
-  repeatEnd?: string | null;
+  repeatEnd?: RepeatEnd | null;
   repeatOnDate?: string | null;
   repeatAfter?: number | null;
+  repeatCount?: number;
+  isDeleted?: boolean;
+  deletedAt?: string | null;
+  addedBy?: string;
+  updatedBy?: string;
+  deletedBy?: string;
+  __v?: number;
 }
 
 export interface FrequencyConfig {
@@ -76,10 +88,8 @@ export interface FrequencyConfig {
   repeatOnDate?: string | null;
   endDate?: Date | null;
   endType?: 'never' | 'on' | 'after';
-  repeatEnd?: string | null;
+  repeatEnd?: RepeatEnd | null;
   occurrences?: number;
   repeatAfter?: number | null;
-  customFrequency?: {
-    customFrequency?: string;
-  };
+  customFrequency?: CustomFrequency | null;
 }

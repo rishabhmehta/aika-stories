@@ -27,7 +27,7 @@ export const getCollections = async (
 
 export const deleteCollection = async (id: string) => {
   const { data } = await axiosInstance.delete(
-    `${collectionsQueries.collections.endpoint}/${id}`,
+    `${collectionsQueries.collections.endpoint}/soft/${id}`,
   );
   return data;
 };

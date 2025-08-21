@@ -21,7 +21,7 @@ export const CollectionActions = ({
     },
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [collectionsQueries.collection.Key],
+        queryKey: [collectionsQueries.collections.Key],
       });
       toast.success('Collection deleted successfully');
     },

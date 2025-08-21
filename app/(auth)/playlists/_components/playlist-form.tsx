@@ -117,7 +117,7 @@ export function AddPlaylistFormPage({
     required: false,
   });
 
-  const { mutate: addPlaylist, isPending } = useMutation({
+  const { mutateAsync: addPlaylist, isPending } = useMutation({
     mutationKey: [playlistQueries.playlists.key],
     mutationFn: postPlaylist,
     onSuccess: () => {
@@ -135,7 +135,7 @@ export function AddPlaylistFormPage({
     },
   });
 
-  const { mutate: updatePlaylist } = useMutation({
+  const { mutateAsync: updatePlaylist } = useMutation({
     mutationKey: [playlistQueries.playlists.key],
     mutationFn: (payload: PostPlaylistRequest) =>
       updatePlaylistById(defaultValues?._id as string, payload),
@@ -242,7 +242,7 @@ export function AddPlaylistFormPage({
       setIsSubmitting(true);
       setIsSearchFocused(false);
 
-      let finalImageId: string | undefined;
+      let finalImageId = defaultValues?.playlistCoverImage?._id || '';
 
       if (coverImagesField.value[0] instanceof File) {
         try {
@@ -257,26 +257,24 @@ export function AddPlaylistFormPage({
           toast.failed('Failed to upload image');
           return;
         }
-      } else if (defaultValues?.playlistCoverImage) {
-        finalImageId = defaultValues.playlistCoverImage._id;
-
-        const playlistData: PostPlaylistRequest = {
-          name: playlistNameField.value.trim(),
-          description: playlistDescriptionField.value?.trim() || '',
-          recommended: recommendedField.value,
-          featured: featuredField.value,
-          premium: premiumField.value || false,
-          audioIds: selectedSessions.map((audio) => audio._id),
-          addedByType: 'ADMIN', // TODO: implement user roles
-          playlistCoverImageId: finalImageId,
-        };
-
-        if (isEditMode && onFormSubmit) {
-          updatePlaylist(playlistData);
-        } else {
-          addPlaylist(playlistData);
-        }
       }
+      const playlistData: PostPlaylistRequest = {
+        name: playlistNameField.value.trim(),
+        description: playlistDescriptionField.value?.trim() || '',
+        recommended: recommendedField.value,
+        featured: featuredField.value,
+        premium: premiumField.value || false,
+        audioIds: selectedSessions.map((audio) => audio._id),
+        addedByType: 'ADMIN', // TODO: implement user roles
+        playlistCoverImageId: finalImageId,
+      };
+
+      if (isEditMode) {
+        await updatePlaylist(playlistData);
+      } else {
+        await addPlaylist(playlistData);
+      }
+      onFormSubmit?.();
     },
     [
       playlistNameField.value,

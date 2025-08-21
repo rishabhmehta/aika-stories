@@ -20,13 +20,9 @@ export const postPlaylist = async (params: PostPlaylistRequest) => {
   return data;
 };
 
-export const deletePlaylist = async (
-  playlistId: string | number,
-  params?: Partial<Playlist>,
-) => {
+export const deletePlaylist = async (playlistId: string | number) => {
   const { data } = await axiosInstance.delete(
     playlistQueries.deletePlaylist(playlistId).endpoint,
-    { data: params },
   );
   return data;
 };

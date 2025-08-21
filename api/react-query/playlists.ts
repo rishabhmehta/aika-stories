@@ -21,7 +21,7 @@ export const playlistQueries = {
 
   deletePlaylist: (playlistId: string | number) => ({
     key: 'deletePlaylist',
-    endpoint: `/playlists/${playlistId}`,
+    endpoint: `/playlists/soft/${playlistId}`,
   }),
 
   updatePlaylistById: (playlistId: string | number) => ({

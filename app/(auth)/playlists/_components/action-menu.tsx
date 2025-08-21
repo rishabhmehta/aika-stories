@@ -49,7 +49,7 @@ export const PlaylistActions = ({
 
   const { mutate: deleteMutation } = useMutation({
     mutationFn: () => {
-      return deletePlaylist(playlistId, {});
+      return deletePlaylist(playlistId);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({

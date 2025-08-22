@@ -416,7 +416,7 @@ export function AddPlaylistFormPage({
         </div>
 
         <div className="w-full rounded-lg bg-gray-100 p-4 sm:p-6 lg:w-2/5">
-          <h3 className="mb-4 text-lg font-semibold">Add Sessions</h3>
+          <h3 className="mb-4 text-lg font-semibold">Add Audiobooks</h3>
 
           <div className="relative mb-4">
             <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
@@ -448,15 +448,15 @@ export function AddPlaylistFormPage({
 
               {isLoading ? (
                 <div className="py-4 text-center text-gray-500">
-                  Loading sessions...
+                  Loading audiobooks...
                 </div>
               ) : audioError ? (
                 <div className="py-4 text-center text-red-500">
-                  Error loading sessions
+                  Error loading audiobooks
                 </div>
               ) : filteredSessions.length === 0 ? (
                 <div className="py-4 text-center text-gray-500">
-                  No sessions found
+                  No audiobooks found
                 </div>
               ) : (
                 <div className="max-h-60 space-y-2 overflow-y-auto">
@@ -545,11 +545,11 @@ export function AddPlaylistFormPage({
 
           <div className="mb-3 flex items-center justify-between">
             <h4 className="text-sm font-medium text-gray-700">
-              Selected Sessions
+              Selected Audiobooks
             </h4>
             {selectedSessions.length > 0 && (
               <span className="text-xs text-gray-500">
-                {selectedSessions.length} session
+                {selectedSessions.length} audiobook
                 {selectedSessions.length !== 1 ? 's' : ''} selected
               </span>
             )}
@@ -558,9 +558,9 @@ export function AddPlaylistFormPage({
           <div className="space-y-2">
             {selectedSessions.length === 0 ? (
               <div className="rounded-md border border-dashed border-gray-300 py-6 text-center text-gray-500">
-                <p className="text-sm">No sessions selected</p>
+                <p className="text-sm">No audiobooks selected</p>
                 <p className="mt-1 text-xs">
-                  Search and click sessions to add them
+                  Search and click audiobooks to add them
                 </p>
               </div>
             ) : (

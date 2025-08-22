@@ -57,7 +57,7 @@ const AudiobookForm = ({
 
   const playlist = register({
     name: 'playlist',
-    initialValue: defaultValues?.playlistId?._id ?? '',
+    initialValue: defaultValues?.playlist?._id ?? '',
     required: false,
     validate: (value) => {
       if (!value) {
@@ -93,7 +93,7 @@ const AudiobookForm = ({
 
   const category = register({
     name: 'category',
-    initialValue: defaultValues?.categoryId?._id ?? '',
+    initialValue: defaultValues?.category?._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {
@@ -105,7 +105,7 @@ const AudiobookForm = ({
 
   const language = register({
     name: 'language',
-    initialValue: defaultValues?.languageId?._id ?? '',
+    initialValue: defaultValues?.language?._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {

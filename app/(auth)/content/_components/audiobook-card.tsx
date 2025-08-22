@@ -123,7 +123,7 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
     },
   ];
 
-  const category = audiobook.categoryId;
+  const category = audiobook.category;
 
   return (
     <Card className="drop-shadow-card border-card gap-4 p-4">

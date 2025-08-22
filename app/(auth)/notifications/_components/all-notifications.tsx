@@ -122,7 +122,7 @@ export function AllNotifications() {
 
   const { data, isLoading } = useQuery({
     queryKey: [
-      notificationsQueries.getNotifications.Key,
+      notificationsQueries.notifications.Key,
       currentPage,
       selectedFilters,
     ],

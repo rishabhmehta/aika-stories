@@ -17,7 +17,7 @@ export const NotificationsActions = ({
     mutationFn: () => deleteNotification(notificationId),
     onSuccess: () => {
       queryClient.invalidateQueries({
-        queryKey: [notificationsQueries.getNotifications.Key],
+        queryKey: [notificationsQueries.notifications.Key],
       });
       toast.success('Notification deleted successfully');
     },

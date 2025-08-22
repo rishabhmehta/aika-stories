@@ -29,12 +29,12 @@ export default function EditCollectionPage() {
   const formattedPlaylists =
     playlists
       .map((collectionPlaylist) => {
-        if (typeof collectionPlaylist.playlistId !== 'string') {
+        if (typeof collectionPlaylist.playlist !== 'string') {
           return {
-            _id: collectionPlaylist.playlistId._id,
-            name: collectionPlaylist.playlistId.name,
-            description: collectionPlaylist.playlistId.description,
-            premium: collectionPlaylist.playlistId.premium,
+            _id: collectionPlaylist.playlist._id,
+            name: collectionPlaylist.playlist.name,
+            description: collectionPlaylist.playlist.description,
+            premium: collectionPlaylist.playlist.premium,
           } as Playlist;
         }
       })

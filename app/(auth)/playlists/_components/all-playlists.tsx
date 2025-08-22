@@ -129,7 +129,7 @@ export function AllPlaylists() {
       header: 'No. of Sessions',
       cell: ({ row }) => {
         const playlist = row.original as Playlist;
-        const audioCount = playlist.audios.length ?? 0;
+        const audioCount = playlist?.audioCount || 0;
         return (
           <span className="inline-block h-5 w-24 rounded-md bg-gray-200 text-center font-normal">
             {audioCount} Sessions

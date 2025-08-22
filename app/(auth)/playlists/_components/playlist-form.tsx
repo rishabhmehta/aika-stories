@@ -189,12 +189,14 @@ export function AddPlaylistFormPage({
   }, [fetchNextPage, hasNextPage, isFetchingNextPage, isSearchFocused]);
 
   useEffect(() => {
-    if (isEditMode && defaultValues?.audios) {
+    if (isEditMode && defaultValues?.audioPlaylist) {
       const formattedSessions =
-        defaultValues.audios?.map((audio) => audio.audioId) || [];
+        defaultValues.audioPlaylist
+          ?.map((audioPlaylist) => audioPlaylist.audio)
+          .filter((audio) => !!audio) || [];
       setSelectedSessions(formattedSessions);
     }
-  }, [isEditMode, defaultValues?.audios]);
+  }, [isEditMode, defaultValues?.audioPlaylist]);
 
   const filteredSessions = useMemo<AudioData[]>(() => {
     if (!sessionsData?.pages) return [];
@@ -495,9 +497,9 @@ export function AddPlaylistFormPage({
                             >
                               {audio.title}
                             </p>
-                            {audio.categoryId?.title && (
+                            {audio.category?.title && (
                               <p className="text-xs text-gray-500">
-                                {audio.categoryId.title}
+                                {audio.category.title}
                               </p>
                             )}
                           </div>
@@ -574,7 +576,7 @@ export function AddPlaylistFormPage({
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <p className="truncate text-sm font-medium text-gray-900">
-                          {audio.title}
+                          {audio?.title}
                         </p>
                         {/* {audio.audioFile && (
                           <>
@@ -585,9 +587,9 @@ export function AddPlaylistFormPage({
                           </>
                         )} */}
                       </div>
-                      {audio.categoryId?.title && (
+                      {audio.category?.title && (
                         <p className="truncate text-xs text-gray-500">
-                          {audio.categoryId.title}
+                          {audio.category.title}
                         </p>
                       )}
                     </div>

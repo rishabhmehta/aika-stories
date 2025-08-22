@@ -13,7 +13,6 @@ import { AudioPlayer } from '@/components/ui/audio-player';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { generateSignedUrl } from '@/api/files';
 import { getPlaylistById } from '@/api/playlists';
-import { AudioData } from '@/interfaces/audios';
 import { playlistQueries } from '@/api/playlists/playlists';
 
 export default function ViewPlaylistDialog({
@@ -40,10 +39,11 @@ export default function ViewPlaylistDialog({
 
   const playlist = apiResponse?.data;
 
-  const audios = playlist?.audios || [];
+  const audioPlaylist = playlist?.audioPlaylist || [];
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const audioFiles = audios.map((audio: any) => audio?.audioId) as AudioData[];
+  const audioFiles = audioPlaylist
+    .map((audioPlaylist) => audioPlaylist.audio)
+    .filter((audio) => !!audio);
 
   console.log('Audio files:', audioFiles);
 
@@ -177,7 +177,7 @@ export default function ViewPlaylistDialog({
 
               <div className="flex items-center gap-2">
                 <Badge variant="session">
-                  {playlist.audios.length} Sessions
+                  {playlist.audioPlaylist.length} Sessions
                 </Badge>
                 <Badge variant={playlist.status ? 'published' : 'draft'}>
                   {playlist.status ? 'Published' : 'Draft'}
@@ -207,13 +207,13 @@ export default function ViewPlaylistDialog({
                           </Avatar>
                           <div>
                             <h2 className="text-primary text-xs font-bold">
-                              {audio.title}
+                              {audio?.title}
                             </h2>
                             <p className="text-grayscale-500 text-xs font-medium">
-                              {audio.description}
+                              {audio?.description}
                             </p>
                             <p className="text-grayscale-400 text-xs">
-                              {audio.artistId?.title}
+                              {audio?.artistId?.title}
                             </p>
                           </div>
                         </div>

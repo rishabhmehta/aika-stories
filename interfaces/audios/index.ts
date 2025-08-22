@@ -6,10 +6,10 @@ export interface AudioData {
   title: string;
   description: string;
   tags: AudioTags | string[];
-  categoryId: Category;
+  category: Category;
   artistId: Artist;
-  languageId: Language;
-  playlistId: Playlist;
+  language: Language;
+  playlist: Playlist;
   totalDuration: number;
   premium: boolean;
   metaTags?: MetaTags;

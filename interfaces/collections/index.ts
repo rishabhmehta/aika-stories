@@ -25,12 +25,11 @@ export interface Collection {
 export interface CollectionPlaylist {
   _id: string;
   collectionId: string;
-  playlistId: Playlist | string;
+  playlist: Playlist;
   addedBy: string;
   __v: number;
   createdAt: string;
   updatedAt: string;
-  playlist: Playlist;
   id: string;
 }
 

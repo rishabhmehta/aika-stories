@@ -346,7 +346,6 @@ const sampleAppUsers: AppUserData[] = [
 export default function AdminUsersTablePage() {
   const router = useRouter();
 
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [selectedSubscription, setSelectedSubscription] =
     useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('all');

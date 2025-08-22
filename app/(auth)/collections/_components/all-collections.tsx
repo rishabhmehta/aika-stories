@@ -21,6 +21,7 @@ import Link from 'next/link';
 
 export const columns: ColumnDef<Collection>[] = [
   {
+    size: 40,
     id: 'select',
     header: ({ table }) => (
       <Checkbox
@@ -43,12 +44,15 @@ export const columns: ColumnDef<Collection>[] = [
     ),
   },
   {
+    maxSize: 300,
     accessorKey: 'name',
     header: 'Collection Name',
     cell: ({ row }) => {
       return (
         <div className="flex items-center gap-2">
-          <span className="capitalize">{row.getValue('name')}</span>
+          <span className="overflow-hidden overflow-ellipsis capitalize">
+            {row.getValue('name')}
+          </span>
         </div>
       );
     },

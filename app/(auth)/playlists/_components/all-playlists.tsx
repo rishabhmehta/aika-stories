@@ -87,6 +87,7 @@ export function AllPlaylists() {
 
   const columns: ColumnDef<Playlist>[] = [
     {
+      size: 40,
       id: 'select',
       header: ({ table }) => (
         <Checkbox
@@ -109,6 +110,7 @@ export function AllPlaylists() {
       ),
     },
     {
+      maxSize: 300,
       accessorKey: 'name',
       header: 'Playlist Name',
       cell: ({ row }) => {
@@ -118,7 +120,9 @@ export function AllPlaylists() {
             {playlist.featured && (
               <Star className="h-4 w-4 text-yellow-500" fill="currentColor" />
             )}
-            <span className="capitalize">{row.getValue('name')}</span>
+            <span className="overflow-hidden overflow-ellipsis capitalize">
+              {row.getValue('name')}
+            </span>
             {playlist.recommended && <SunMoon className="h-4 w-4" />}
           </div>
         );

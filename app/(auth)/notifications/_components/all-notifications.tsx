@@ -24,6 +24,7 @@ import Link from 'next/link';
 export const columns: ColumnDef<Notification>[] = [
   {
     id: 'select',
+    size: 40,
     header: ({ table }) => (
       <Checkbox
         checked={
@@ -45,10 +46,13 @@ export const columns: ColumnDef<Notification>[] = [
     enableHiding: false,
   },
   {
+    maxSize: 300,
     accessorKey: 'title',
     header: 'Notification Title',
     cell: ({ row }) => (
-      <div className="capitalize">{row.getValue('title')}</div>
+      <div className="overflow-hidden overflow-ellipsis capitalize">
+        {row.getValue('title')}
+      </div>
     ),
   },
   {

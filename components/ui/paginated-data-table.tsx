@@ -61,6 +61,8 @@ function PaginatedDataTable<TData>({
     ...(onPageChange ? {} : { getPaginationRowModel: getPaginationRowModel() }),
     getSortedRowModel: getSortedRowModel(),
     onRowSelectionChange,
+    // Default columns should fit content unless an explicit size is provided in ColumnDef
+    defaultColumn: { maxSize: 600, minSize: 20 },
     state: {
       rowSelection,
     },
@@ -114,7 +116,14 @@ function PaginatedDataTable<TData>({
                 {table.getHeaderGroups().map((headerGroup) => (
                   <TableRow key={headerGroup.id}>
                     {headerGroup.headers.map((header) => (
-                      <TableHead key={header.id}>
+                      <TableHead
+                        key={header.id}
+                        style={{
+                          width: header.column.columnDef.size,
+                          minWidth: header.column.columnDef.minSize,
+                          maxWidth: header.column.columnDef.maxSize,
+                        }}
+                      >
                         {header.isPlaceholder
                           ? null
                           : flexRender(
@@ -138,7 +147,14 @@ function PaginatedDataTable<TData>({
                       data-state={row.getIsSelected() && 'selected'}
                     >
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
+                        <TableCell
+                          key={cell.id}
+                          style={{
+                            width: cell.column.columnDef.size,
+                            minWidth: cell.column.columnDef.minSize,
+                            maxWidth: cell.column.columnDef.maxSize,
+                          }}
+                        >
                           {flexRender(
                             cell.column.columnDef.cell,
                             cell.getContext(),

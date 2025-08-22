@@ -1,7 +1,7 @@
 import { fetchAudios } from '@/api/audios';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import type { FilterValue } from '../_components/content-filters';
-import { audioQueries } from '@/api/react-query/audios';
+import { audioQueries } from '@/api/audios/audios';
 
 type FiltersState = Record<string, FilterValue>;
 

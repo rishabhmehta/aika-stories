@@ -1,6 +1,6 @@
 import { axiosInstance } from '@/services/api/api-service';
 import { LoginResponse, ProfileResponse } from '@/interfaces/auth';
-import { authQueries } from '../react-query/auth';
+import { authQueries } from './auth';
 
 export const login = async (
   email: string,
@@ -27,7 +27,7 @@ export const fetchProfile = async (
   userId: string,
 ): Promise<ProfileResponse> => {
   const response = await axiosInstance.get<ProfileResponse>(
-    `/profile/${userId}`,
+    authQueries.getProfileById(userId).endpoint,
   );
   return response.data;
 };

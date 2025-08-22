@@ -1,14 +1,14 @@
 export const userQueries = {
   user: {
     Key: 'user',
-    endpoint: `/users`,
+    endpoint: `/admin/users`,
   },
   userChatHistory: {
     Key: 'userChatHistory',
-    endpoint: `user-ai-conversation`,
+    endpoint: `/admin/user-ai-conversation`,
   },
   admin: {
     Key: 'adminUser',
-    endpoint: `/subadmins`,
+    endpoint: `/admin/subadmins`,
   },
 };

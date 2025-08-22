@@ -24,7 +24,7 @@ import MainLayout from '@/components/layout/main-layout';
 import { Select } from '@/components/ui/select';
 import { PlaylistActions } from './action-menu';
 import Link from 'next/link';
-import { playlistQueries } from '@/api/react-query/playlists';
+import { playlistQueries } from '@/api/playlists/playlists';
 import ViewPlaylistDialog from './view-playlist-dialog';
 
 export function AllPlaylists() {

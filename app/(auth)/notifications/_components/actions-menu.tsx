@@ -1,5 +1,5 @@
 import { deleteNotification } from '@/api/notifications';
-import { notificationsQueries } from '@/api/react-query/notifications';
+import { notificationsQueries } from '@/api/notifications/notifications';
 import ActionMenu from '@/components/ui/action-menu';
 import { toast } from '@/components/ui/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

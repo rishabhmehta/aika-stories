@@ -7,12 +7,13 @@ import {
   AdminFetchedResponse,
 } from '@/interfaces/admin';
 import { ApiResponse } from '@/interfaces';
+import { adminQueries } from './admin';
 
 export const createAdmin = async (
   adminData: Omit<Admin, '_id' | 'createdAt' | 'updatedAt' | '__v'>,
 ): Promise<ApiResponse<AdminCreatedResponse>> => {
   const response = await axiosInstance.post<ApiResponse<AdminCreatedResponse>>(
-    '/admin',
+    adminQueries.admin.endpoint,
     adminData,
   );
   return response.data;
@@ -23,7 +24,7 @@ export const deleteAdmin = async (
 ): Promise<ApiResponse<AdminDeletedResponse>> => {
   const response = await axiosInstance.delete<
     ApiResponse<AdminDeletedResponse>
-  >(`/admin/${adminId}`);
+  >(adminQueries.adminById(adminId).endpoint);
   return response.data;
 };
 
@@ -32,7 +33,7 @@ export const updateAdmin = async (
   adminData: Partial<Omit<Admin, '_id' | 'createdAt' | 'updatedAt' | '__v'>>,
 ): Promise<ApiResponse<AdminUpdatedResponse>> => {
   const response = await axiosInstance.put<ApiResponse<AdminUpdatedResponse>>(
-    `/admin/${adminId}`,
+    adminQueries.adminById(adminId).endpoint,
     adminData,
   );
   return response.data;
@@ -43,7 +44,13 @@ export const fetchAdmins = async (
   limit: number,
 ): Promise<ApiResponse<AdminFetchedResponse>> => {
   const response = await axiosInstance.get<ApiResponse<AdminFetchedResponse>>(
-    `/admin?page=${page}&limit=${limit}`,
+    adminQueries.admin.endpoint,
+    {
+      params: {
+        page,
+        limit,
+      },
+    },
   );
   return response.data;
 };
@@ -52,7 +59,7 @@ export const fetchAdminById = async (
   adminId: string,
 ): Promise<ApiResponse<AdminFetchedResponse>> => {
   const response = await axiosInstance.get<ApiResponse<AdminFetchedResponse>>(
-    `/admin/${adminId}`,
+    adminQueries.adminById(adminId).endpoint,
   );
   return response.data;
 };

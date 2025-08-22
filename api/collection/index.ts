@@ -3,7 +3,7 @@ import type {
   Collection,
   CreateCollectionPayload,
 } from '@/interfaces/collections';
-import { collectionsQueries } from '../react-query/collections';
+import { collectionsQueries } from './collections';
 import { ApiResponse, PaginationResponse } from '@/interfaces';
 
 export interface CollectionParam {
@@ -27,7 +27,7 @@ export const getCollections = async (
 
 export const deleteCollection = async (id: string) => {
   const { data } = await axiosInstance.delete(
-    `${collectionsQueries.collections.endpoint}/soft/${id}`,
+    collectionsQueries.deleteCollection(id, true).endpoint,
   );
   return data;
 };
@@ -44,7 +44,7 @@ export const getCollectionById = async (
   id: string,
 ): Promise<ApiResponse<Collection>> => {
   const { data } = await axiosInstance.get(
-    `${collectionsQueries.collections.endpoint}/${id}`,
+    collectionsQueries.collectionById(id).endpoint,
   );
   return data;
 };
@@ -54,7 +54,7 @@ export const updateCollection = async (
   params?: Partial<CreateCollectionPayload>,
 ) => {
   const { data } = await axiosInstance.patch(
-    `${collectionsQueries.collections.endpoint}/${id}`,
+    collectionsQueries.collectionById(id).endpoint,
     params,
   );
   return data;

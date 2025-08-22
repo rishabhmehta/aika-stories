@@ -23,7 +23,7 @@ import { FieldGroup } from '@/components/common/field-group';
 import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 import { CreateCollectionPayload } from '@/interfaces/collections';
 import { getPlaylists } from '@/api/playlists';
-import { collectionsQueries } from '@/api/react-query/collections';
+import { collectionsQueries } from '@/api/collection/collections';
 
 interface AddCollectionPageProps {
   onFormSubmit?: (data: CreateCollectionPayload) => void;

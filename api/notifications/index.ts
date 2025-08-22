@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/services/api/api-service';
-import { notificationsQueries } from '../react-query/notifications';
+import { notificationsQueries } from './notifications';
 import {
   NotificationFormPayload,
   NotificationsParams,
@@ -11,7 +11,7 @@ export const getNotifications = async (
   params?: NotificationsParams,
 ): Promise<ApiResponse<PaginationResponse<AppNotification>>> => {
   const { data } = await axiosInstance.get(
-    notificationsQueries.getNotifications.endpoint,
+    notificationsQueries.notifications.endpoint,
     {
       params,
     },
@@ -21,7 +21,7 @@ export const getNotifications = async (
 
 export const createNotification = async (payload: NotificationFormPayload) => {
   const { data } = await axiosInstance.post(
-    notificationsQueries.getNotifications.endpoint,
+    notificationsQueries.notifications.endpoint,
     payload,
   );
   return data;
@@ -29,7 +29,7 @@ export const createNotification = async (payload: NotificationFormPayload) => {
 
 export const getNotificationsById = async (id: string) => {
   const { data } = await axiosInstance.get(
-    `${notificationsQueries.getNotifications.endpoint}/${id}`,
+    notificationsQueries.notificationById(id).endpoint,
   );
   return data;
 };
@@ -39,7 +39,7 @@ export const updateNotification = async (
   payload: NotificationFormPayload,
 ) => {
   const { data } = await axiosInstance.patch(
-    `${notificationsQueries.getNotifications.endpoint}/${id}`,
+    notificationsQueries.notificationById(id).endpoint,
     payload,
   );
   return data;
@@ -47,7 +47,7 @@ export const updateNotification = async (
 
 export const deleteNotification = async (id: string) => {
   const { data } = await axiosInstance.delete(
-    `${notificationsQueries.getNotifications.endpoint}/${id}`,
+    notificationsQueries.notificationById(id).endpoint,
   );
   return data;
 };

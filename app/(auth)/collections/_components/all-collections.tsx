@@ -16,7 +16,7 @@ import { useState } from 'react';
 import MainLayout from '@/components/layout/main-layout';
 import { Select } from '@/components/ui/select';
 import { CollectionActions } from './action-menu';
-import { collectionsQueries } from '@/api/react-query/collections';
+import { collectionsQueries } from '@/api/collection/collections';
 import Link from 'next/link';
 
 export const columns: ColumnDef<Collection>[] = [

@@ -17,7 +17,7 @@ import { Playlist, PostPlaylistRequest } from '@/interfaces/playlist';
 import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 // import { formatDuration } from '@/utils/formatted-duration';
 import { CoverImageUploader } from './cover-image-uploader';
-import { playlistQueries } from '@/api/react-query/playlists';
+import { playlistQueries } from '@/api/playlists/playlists';
 import { FieldGroup } from '@/components/common/field-group';
 import { uploadFile } from '@/api/files';
 import { useContentData } from '../../content/_hooks/use-content-data';

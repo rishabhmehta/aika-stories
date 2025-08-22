@@ -17,7 +17,7 @@ import { CircleDashed, ListFilter } from 'lucide-react';
 import { useFilters } from '@/hooks/use-filters';
 import { NotificationsActions } from './actions-menu';
 import { formatSentTo } from '@/utils/notification-utils';
-import { notificationsQueries } from '@/api/react-query/notifications';
+import { notificationsQueries } from '@/api/notifications/notifications';
 import { typeStyles } from '@/constants';
 import Link from 'next/link';
 

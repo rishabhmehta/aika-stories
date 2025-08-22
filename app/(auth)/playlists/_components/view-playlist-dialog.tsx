@@ -14,7 +14,7 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 import { generateSignedUrl } from '@/api/files';
 import { getPlaylistById } from '@/api/playlists';
 import { AudioData } from '@/interfaces/audios';
-import { playlistQueries } from '@/api/react-query/playlists';
+import { playlistQueries } from '@/api/playlists/playlists';
 
 export default function ViewPlaylistDialog({
   open,

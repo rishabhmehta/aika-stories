@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/services/api/api-service';
-import { dashboardQueries } from '../react-query/dashboard';
+import { dashboardQueries } from './dashboard';
 import type { DashboardParams, DashboardData } from '@/interfaces/dashboard';
 import type { ApiResponse } from '@/interfaces';
 
@@ -15,7 +15,10 @@ export const getDashboardData = async (
   params: DashboardParams,
 ): Promise<ApiResponse<DashboardData>> => {
   const response = await axiosInstance.get(
-    dashboardQueries.dashboard.endpoint + buildDashboardQuery(params),
+    dashboardQueries.dashboard.endpoint,
+    {
+      params: buildDashboardQuery(params),
+    },
   );
   return response.data;
 };

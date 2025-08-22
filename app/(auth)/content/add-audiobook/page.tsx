@@ -6,7 +6,7 @@ import { createAudio } from '@/api/audios';
 import { toast } from '@/components/ui/toast';
 import { CreateAudioRequest } from '@/interfaces/audios';
 import { useRouter } from 'next/navigation';
-import { audioQueries } from '@/api/react-query/audios';
+import { audioQueries } from '@/api/audios/audios';
 
 export default function Page() {
   const router = useRouter();

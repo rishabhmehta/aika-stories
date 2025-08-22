@@ -1,5 +1,5 @@
 import { deleteCollection } from '@/api/collection';
-import { collectionsQueries } from '@/api/react-query/collections';
+import { collectionsQueries } from '@/api/collection/collections';
 import ActionMenu from '@/components/ui/action-menu';
 import { toast } from '@/components/ui/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

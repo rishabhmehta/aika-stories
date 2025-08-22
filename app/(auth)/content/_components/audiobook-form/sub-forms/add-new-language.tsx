@@ -4,7 +4,7 @@ import { Label } from '@/components/ui/label';
 import { cn } from '@/lib/utils';
 import { useCreateForm } from '@/contexts/form-context';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createLanguage } from '@/api/language';
+import { createLanguage } from '@/api/languages';
 import { toast } from '@/components/ui/toast';
 
 export function AddNewLanguage({

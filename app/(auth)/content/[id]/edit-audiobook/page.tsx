@@ -9,7 +9,7 @@ import { CreateAudioRequest } from '@/interfaces/audios';
 import { toast } from '@/components/ui/toast';
 import useUpdateContent from '../../_hooks/use-update-audiobook';
 import useDeleteContent from '../../_hooks/use-delete-audiobook';
-import { audioQueries } from '@/api/react-query/audios';
+import { audioQueries } from '@/api/audios/audios';
 
 const Page = () => {
   const params = useParams();

@@ -13,4 +13,9 @@ export const authQueries = {
     Key: 'logout',
     endpoint: `/auth/logout`,
   },
+
+  getProfileById: (userId: string) => ({
+    Key: 'fetch-profile',
+    endpoint: `/auth/profile/${userId}`,
+  }),
 };

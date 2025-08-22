@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/services/api/api-service';
-import { userQueries } from '../react-query/users';
+import { userQueries } from './users';
 import {
   AdminUser,
   AppUser,

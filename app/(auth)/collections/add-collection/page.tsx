@@ -7,7 +7,7 @@ import { toast } from '@/components/ui/toast';
 import { AddCollectionFormPage } from '../_components/collection-form';
 import { CreateCollectionPayload } from '@/interfaces/collections';
 import { createCollection } from '@/api/collection';
-import { collectionsQueries } from '@/api/react-query/collections';
+import { collectionsQueries } from '@/api/collection/collections';
 
 export default function AddCollectionPage() {
   const router = useRouter();

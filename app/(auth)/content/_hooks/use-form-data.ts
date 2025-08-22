@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { getPlaylists } from '@/api/playlists';
 import { fetchArtists } from '@/api/artists';
 import { fetchCategories } from '@/api/categories';
-import { fetchLanguages } from '@/api/language';
+import { fetchLanguages } from '@/api/languages';
 
 export const useFormData = () => {
   const { data: playlistsData } = useQuery({

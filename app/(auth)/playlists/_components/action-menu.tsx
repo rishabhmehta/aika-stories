@@ -1,5 +1,5 @@
 import { deletePlaylist, updatePlaylistById } from '@/api/playlists';
-import { playlistQueries } from '@/api/react-query/playlists';
+import { playlistQueries } from '@/api/playlists/playlists';
 import ActionMenu from '@/components/ui/action-menu';
 import { toast } from '@/components/ui/toast';
 import { useMutation, useQueryClient } from '@tanstack/react-query';

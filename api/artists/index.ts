@@ -5,12 +5,13 @@ import {
   ArtistUpdateResponse,
   ArtistsFetchResponse,
 } from '@/interfaces/artist';
+import { artistQueries } from './artist';
 
 export const createArtist = async (artist: {
   title: string;
 }): Promise<ArtistCreateResponse> => {
   const response = await axiosInstance.post<ArtistCreateResponse>(
-    '/artists',
+    artistQueries.artist.endpoint,
     artist,
   );
   return response.data;
@@ -21,7 +22,7 @@ export const updateArtist = async (
   artist: { title: string },
 ): Promise<ArtistUpdateResponse> => {
   const response = await axiosInstance.put<ArtistUpdateResponse>(
-    `/artists/${id}`,
+    artistQueries.artistById(id).endpoint,
     artist,
   );
   return response.data;
@@ -32,26 +33,29 @@ export const fetchArtists = async (
   limit: number = 10,
 ): Promise<ArtistsFetchResponse> => {
   const response = await axiosInstance.get<ArtistsFetchResponse>(
-    `/artists?page=${page}&limit=${limit}`,
+    artistQueries.artist.endpoint,
+    { params: { page, limit } },
   );
   return response.data;
 };
 
 export const deleteArtistHard = async (id: string): Promise<ArtistResponse> => {
   const response = await axiosInstance.delete<ArtistResponse>(
-    `/artists/hard/${id}`,
+    artistQueries.deleteArtist(id, false).endpoint,
   );
   return response.data;
 };
 
 export const deleteArtistSoft = async (id: string): Promise<ArtistResponse> => {
   const response = await axiosInstance.delete<ArtistResponse>(
-    `/artists/soft/${id}`,
+    artistQueries.deleteArtist(id, true).endpoint,
   );
   return response.data;
 };
 
 export const fetchArtistById = async (id: string): Promise<ArtistResponse> => {
-  const response = await axiosInstance.get<ArtistResponse>(`/artists/${id}`);
+  const response = await axiosInstance.get<ArtistResponse>(
+    artistQueries.artistById(id).endpoint,
+  );
   return response.data;
 };

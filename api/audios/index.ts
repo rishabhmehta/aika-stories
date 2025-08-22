@@ -7,12 +7,13 @@ import {
 } from '@/interfaces/audios';
 import { ApiResponse } from '@/interfaces';
 import { FiltersState } from '@/hooks/use-filters';
+import { audioQueries } from './audios';
 
 export const createAudio = async (
   audioData: CreateAudioRequest,
 ): Promise<ApiResponse<AudioData>> => {
   const response = await axiosInstance.post<ApiResponse<AudioData>>(
-    '/audios',
+    audioQueries.audio.endpoint,
     audioData,
   );
   return response.data;
@@ -23,7 +24,7 @@ export const updateAudio = async (
   audioData: Partial<CreateAudioRequest>,
 ): Promise<ApiResponse<AudioData>> => {
   const response = await axiosInstance.patch<ApiResponse<AudioData>>(
-    `/audios/${audioId}`,
+    audioQueries.audioById(audioId).endpoint,
     audioData,
   );
   return response.data;
@@ -35,7 +36,7 @@ export const fetchAudios = async (
   filters: FiltersState,
 ): Promise<ApiResponse<AudioFetchResponse>> => {
   const response = await axiosInstance.get<ApiResponse<AudioFetchResponse>>(
-    `/audios`,
+    audioQueries.audio.endpoint,
     { params: { ...filters, page, limit } },
   );
   return response.data;
@@ -45,7 +46,7 @@ export const fetchAudioById = async (
   audioId: string,
 ): Promise<ApiResponse<AudioData>> => {
   const response = await axiosInstance.get<ApiResponse<AudioData>>(
-    `/audios/${audioId}`,
+    audioQueries.audioById(audioId).endpoint,
   );
   return response.data;
 };
@@ -55,6 +56,6 @@ export const softDeleteAudio = async (
 ): Promise<ApiResponse<AudioSoftDeleteResponse>> => {
   const response = await axiosInstance.delete<
     ApiResponse<AudioSoftDeleteResponse>
-  >(`/audios/soft/${audioId}`);
+  >(audioQueries.deleteAudio(audioId).endpoint);
   return response.data;
 };

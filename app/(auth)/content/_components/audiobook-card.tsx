@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Crown } from 'lucide-react';
-import { audioQueries } from '@/api/react-query/audios';
+import { audioQueries } from '@/api/audios/audios';
 // import { FaStar } from 'react-icons/fa';
 // import { formatDuration } from '@/utils/formatted-duration';
 

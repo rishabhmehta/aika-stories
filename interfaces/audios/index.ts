@@ -7,7 +7,7 @@ export interface AudioData {
   description: string;
   tags: AudioTags | string[];
   category: Category;
-  artistId: Artist;
+  artist: Artist;
   language: Language;
   playlist: Playlist;
   totalDuration: number;

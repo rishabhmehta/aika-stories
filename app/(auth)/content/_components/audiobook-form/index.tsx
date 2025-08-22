@@ -81,7 +81,7 @@ const AudiobookForm = ({
 
   const artistName = register({
     name: 'artistName',
-    initialValue: defaultValues?.artistId?._id ?? '',
+    initialValue: defaultValues?.artist?._id ?? '',
     required: true,
     validate: (value) => {
       if (!value) {

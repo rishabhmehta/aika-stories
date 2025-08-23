@@ -11,6 +11,7 @@ import { Admin, AdminUpdateRequest } from '@/interfaces/admin';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { updateAdmin } from '@/api/admin';
 import { adminQueries } from '@/api/admin/admin';
+import { toast } from '@/components/ui/toast';
 
 type EditAdminUserDialogProps = {
   userData: { data: Admin };
@@ -30,11 +31,11 @@ const EditAdminUserDialog = ({
     onSuccess: () => {
       onOpenChange(false);
       queryClient.invalidateQueries({ queryKey: [adminQueries.admin.key] });
+      toast.success('Admin user updated successfully');
     },
   });
 
   const handleFormSubmit = (data: AdminUpdateRequest) => {
-    onOpenChange(false);
     updateAdminMutation.mutate(data);
   };
 

@@ -29,14 +29,20 @@ import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
 import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { adminQueries } from '@/api/admin/admin';
 import { Admin, USER_TYPE, uniqueRoles, UserType } from '@/interfaces/admin';
-import { fetchAdmins } from '@/api/admin';
+import { deleteAdmin, fetchAdmins } from '@/api/admin';
 import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { formatSentTo } from '@/utils/notification-utils';
 import { useFilters } from '@/hooks/use-filters';
+import { toast } from '@/components/ui/toast';
 
 export default function UsersTablePage() {
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
@@ -45,6 +51,8 @@ export default function UsersTablePage() {
   const [selectedAdminUser, setSelectedAdminUser] = useState<Admin | null>(
     null,
   );
+
+  const queryClient = useQueryClient();
   const { filters, updateFilter } = useFilters({
     initialFilters: {
       search: '',
@@ -66,6 +74,18 @@ export default function UsersTablePage() {
   const totalCount = adminsData?.data?.total || 0;
   const hasNextPage = filters.page * 1 < (adminsData?.data?.lastPage || 1);
   const hasPreviousPage = filters.page > 1;
+
+  const deleteAdminUserMutation = useMutation({
+    mutationFn: deleteAdmin,
+    onSuccess: () => {
+      // Invalidate and refetch
+      queryClient.invalidateQueries({
+        queryKey: [adminQueries.admin.key],
+      });
+
+      toast.success('Admin user deleted successfully');
+    },
+  });
 
   // Define the columns
   const columns: ColumnDef<Admin>[] = [
@@ -167,7 +187,13 @@ export default function UsersTablePage() {
                 <Edit className="mr-2 h-4 w-4" />
                 Edit
               </DropdownMenuItem>
-              <DropdownMenuItem className="cursor-pointer text-red-600 focus:text-red-600">
+              <DropdownMenuItem
+                className="cursor-pointer text-red-600 focus:text-red-600"
+                onClick={() => {
+                  const userId = row.original._id;
+                  deleteAdminUserMutation.mutate(userId);
+                }}
+              >
                 <Trash2 className="mr-2 h-4 w-4" />
                 Delete User
               </DropdownMenuItem>

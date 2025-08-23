@@ -1,0 +1,67 @@
+name: Build and Deploy Next.js to GCP
+
+on:
+  push:
+    branches:
+      - staging
+
+env:
+  PROJECT_ID: aika-stories-fe-dev
+  REGION: asia-south1
+  REPO_NAME: aika-stories-fe-staging
+  IMAGE_NAME: aika-stories-fe-staging-image
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up gcloud CLI
+        uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: ${{ env.PROJECT_ID }}
+          service_account_key: ${{ secrets.GCP_SA_KEY }}
+          export_default_credentials: true
+
+      - name: Configure Docker
+        run: gcloud auth configure-docker ${{ env.REGION }}-docker.pkg.dev --quiet
+
+      - name: Build Docker image
+        run: |
+          docker build -t ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }} .
+
+      - name: Push Docker image
+        run: |
+          docker push ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Deploy on Compute Engine
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.GCE_HOST }}
+          username: ${{ secrets.GCE_USER }}
+          key: ${{ secrets.GCE_SSH_KEY }}
+          script: |
+            cd /home/${{ secrets.GCE_USER }}
+
+            echo "📦 Preparing env directory..."
+            mkdir -p /home/${{ secrets.GCE_USER }}/aika-stories-fe
+
+            echo "📝 Writing .env file..."
+            cat > /home/${{ secrets.GCE_USER }}/aika-stories-fe/.env << EOL
+            NEXT_PUBLIC_URL=${{ secrets.NEXT_PUBLIC_URL }}
+            EOL
+
+            echo "🐳 Pulling latest image..."
+            docker pull ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+            echo "🧹 Cleaning old container..."
+            docker stop aika-stories-fe || true
+            docker rm aika-stories-fe || true
+
+            echo "🚀 Running frontend container..."
+            docker run -d --name aika-stories-fe -p 3000:3000 \
+              --env-file /home/${{ secrets.GCE_USER }}/aika-stories-fe/.env \
+              ${{ env.REGION }}-docker.pkg.dev/${{ env.PROJECT_ID }}/${{ env.REPO_NAME }}/${{ env.IMAGE_NAME }}:${{ github.sha }}

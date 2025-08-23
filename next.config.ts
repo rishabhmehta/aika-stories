@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
   images: {
     domains: ['storage.googleapis.com'],
   },
+  output: 'standalone',
 };
 
 export default nextConfig;

@@ -11,6 +11,7 @@ import { adminQueries } from '@/api/admin/admin';
 import { createAdmin } from '@/api/admin';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { AdminCreateRequest } from '@/interfaces/admin';
+import { toast } from '@/components/ui/toast';
 
 type AddAdminUserDialogProps = {
   open: boolean;
@@ -28,10 +29,10 @@ const AddAdminUserDialog = ({
     onSuccess: () => {
       onOpenChange(false);
       queryClient.invalidateQueries({ queryKey: [adminQueries.admin.key] });
+      toast.success('Admin user created successfully');
     },
   });
   const handleFormSubmit = (data: AdminCreateRequest) => {
-    onOpenChange(false);
     addAdminMutation.mutate(data);
   };
 

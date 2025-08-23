@@ -57,7 +57,7 @@ jobs:
 
             echo "📝 Writing .env file..."
             cat > /home/${{ secrets.GCE_USER }}/aika-stories-fe/.env << EOL
-            NEXT_PUBLIC_URL=${{ secrets.NEXT_PUBLIC_URL }}
+            NEXT_PUBLIC_API_URL=${{ secrets.NEXT_PUBLIC_API_URL }}
             EOL
 
             echo "🐳 Pulling latest image..."

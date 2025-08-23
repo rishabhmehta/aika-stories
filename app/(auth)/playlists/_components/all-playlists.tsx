@@ -130,7 +130,7 @@ export function AllPlaylists() {
     },
     {
       id: 'sessions',
-      header: 'No. of Sessions',
+      header: 'No. of Audiobooks',
       cell: ({ row }) => {
         const playlist = row.original as Playlist;
         const audioCount = playlist?.audioCount || 0;

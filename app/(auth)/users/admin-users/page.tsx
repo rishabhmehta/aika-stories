@@ -55,19 +55,14 @@ export default function UsersTablePage() {
       search: '',
       userType: '',
       page: 1,
+      limit: 1,
     },
   });
 
   const { data: adminsData, isLoading } = useQuery({
     queryKey: [adminQueries.admin.key, filters],
     queryFn: () => {
-      const params = {
-        page: filters.page ? Number(filters.page) : 1,
-        limit: 1,
-        ...(filters.search && { search: String(filters.search) }),
-        ...(filters.userType && { userType: String(filters.userType) }),
-      };
-      return fetchAdmins(params);
+      return fetchAdmins(filters);
     },
     placeholderData: keepPreviousData,
   });
@@ -75,10 +70,9 @@ export default function UsersTablePage() {
   console.log(adminsData);
 
   const adminUsers = adminsData?.data?.records;
-  const totalCount = adminUsers?.length || 0;
-  const hasNextPage =
-    Number(filters.page) * 1 < (adminsData?.data?.lastPage || 1);
-  const hasPreviousPage = Number(filters.page) > 1;
+  const totalCount = adminsData?.data?.total || 0;
+  const hasNextPage = filters.page * 1 < (adminsData?.data?.lastPage || 1);
+  const hasPreviousPage = filters.page > 1;
 
   // Define the columns
   const columns: ColumnDef<Admin>[] = [
@@ -201,7 +195,7 @@ export default function UsersTablePage() {
           <div className="flex items-center gap-2">
             <Search
               placeholder="Search..."
-              value={String(filters.search)}
+              value={filters.search}
               onChange={(e) => updateFilter('search', e.target.value)}
             />
             <Button
@@ -224,7 +218,7 @@ export default function UsersTablePage() {
             ]}
             placeholder="All Roles"
             icon={Shield}
-            value={String(filters.userType) || 'all'}
+            value={filters.userType || 'all'}
             onChange={(value) => updateFilter('userType', value)}
             className="w-48"
           />
@@ -244,6 +238,7 @@ export default function UsersTablePage() {
             onPageChange={(page) => {
               updateFilter('page', page);
             }}
+            pageSize={filters.limit}
           />
         </div>
         {selectedAdminUser && (

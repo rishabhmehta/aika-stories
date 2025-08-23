@@ -174,7 +174,12 @@ export function AllNotifications() {
     });
   };
 
-  const filters = [
+  const filters: {
+    id: keyof typeof selectedFilters;
+    icon: React.ElementType;
+    placeholder: string;
+    options: { value: string; label: string }[];
+  }[] = [
     {
       id: 'notificationType',
       icon: ListFilter,
@@ -223,7 +228,7 @@ export function AllNotifications() {
             return (
               <Select
                 key={filter.id}
-                value={String(selectedFilters[filter.id] ?? 'all')}
+                value={selectedFilters[filter.id] || 'all'}
                 onChange={(value: string) =>
                   handleFilterChange(filter.id, value)
                 }

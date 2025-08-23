@@ -64,7 +64,12 @@ export function AllPlaylists() {
     });
   };
 
-  const filters = [
+  const filters: {
+    id: keyof typeof selectedFilters;
+    icon: React.ElementType;
+    placeholder: string;
+    options: { value: boolean; label: string }[];
+  }[] = [
     {
       id: 'status',
       icon: CircleDashed,
@@ -227,7 +232,7 @@ export function AllPlaylists() {
             return (
               <Select
                 key={filter.id}
-                value={selectedFilters[filter.id] as string}
+                value={selectedFilters[filter.id] || ''}
                 onChange={(value: string) =>
                   handleFilterChange(filter.id, value)
                 }

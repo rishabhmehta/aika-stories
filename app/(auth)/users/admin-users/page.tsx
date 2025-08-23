@@ -9,7 +9,6 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { useRouter } from 'next/navigation';
 import { Search } from '@/components/ui/search';
 import {
   MoreVertical,
@@ -30,6 +29,7 @@ import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
 import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import type { AdminUser } from '@/interfaces/users';
+import AddAdminUserDialog from './_components/add-admin-user-dialog';
 
 // Define the user data type
 interface User {
@@ -342,11 +342,10 @@ const sampleUsers: User[] = [
 ];
 
 export default function UsersTablePage() {
-  const router = useRouter();
-
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [selectedAdminUser, setSelectedAdminUser] = useState<AdminUser | null>(
     null,
   );
@@ -489,7 +488,7 @@ export default function UsersTablePage() {
             <Search placeholder="Search..." value={''} onChange={() => {}} />
             <Button
               className="rounded-full font-bold"
-              onClick={() => router.push('/users/admin-users/add-new-admin')}
+              onClick={() => setAddDialogOpen(true)}
             >
               <PlusIcon />
               <p className="hidden sm:block">Add New Admin</p>
@@ -548,6 +547,19 @@ export default function UsersTablePage() {
             }}
           />
         )}
+
+        <AddAdminUserDialog
+          open={addDialogOpen}
+          onOpenChange={(open) => {
+            setAddDialogOpen(open);
+          }}
+          onFormSubmit={(data) => {
+            // Handle the add form submission here
+            console.log('Add form submitted:', data);
+            // TODO: Implement API call to add user
+            // You can add your API call logic here
+          }}
+        />
       </div>
     </div>
   );

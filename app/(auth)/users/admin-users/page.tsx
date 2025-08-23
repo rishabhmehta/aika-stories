@@ -232,14 +232,12 @@ export default function UsersTablePage() {
         <div className="mb-6">
           <Select
             options={[
-              { label: 'All Roles', value: 'all' },
               ...uniqueRoles.map((role) => ({ label: role, value: role })),
             ]}
             placeholder="All Roles"
             icon={Shield}
-            value={filters.userType || 'all'}
+            value={filters.userType}
             onChange={(value) => updateFilter('userType', value)}
-            className="w-48"
           />
         </div>
 

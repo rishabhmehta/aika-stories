@@ -228,14 +228,13 @@ export function AllNotifications() {
             return (
               <Select
                 key={filter.id}
-                value={selectedFilters[filter.id] || 'all'}
+                value={selectedFilters[filter.id]}
                 onChange={(value: string) =>
                   handleFilterChange(filter.id, value)
                 }
                 options={filter.options}
                 icon={Icon}
                 placeholder={filter.placeholder}
-                className="bg-muted text-muted-foreground hover:bg-muted/80 w-full sm:w-auto"
               />
             );
           })}

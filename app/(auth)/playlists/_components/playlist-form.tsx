@@ -438,7 +438,7 @@ export function AddPlaylistFormPage({
           {isSearchFocused && !isSubmitting && (
             <div className="mb-6 space-y-3">
               <h4 className="text-sm font-medium text-gray-700">
-                {searchQuery ? 'Search Results' : 'Available Sessions'}
+                {searchQuery ? 'Search Results' : 'Available Audiobooks'}
                 {filteredSessions.length > 0 && (
                   <span className="ml-2 text-xs text-gray-500">
                     ({filteredSessions.length} loaded)

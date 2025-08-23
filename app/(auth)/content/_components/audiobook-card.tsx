@@ -150,7 +150,7 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
         <h2 className="text-base font-bold text-black">{audiobook.title}</h2>
       </CardTitle>
       <CardContent className="flex flex-row gap-2 px-0">
-        {/* <Badge variant="session">{audiobook?.sessions} Sessions</Badge> */}
+        {/* <Badge variant="session">{audiobook?.sessions} Audiobooks</Badge> */}
         {/* <Badge variant="time">
           {formatDuration(Number(audiobook.audioFile.duration) * 1000)}
         </Badge> */}

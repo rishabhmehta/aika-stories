@@ -177,7 +177,7 @@ export default function ViewPlaylistDialog({
 
               <div className="flex items-center gap-2">
                 <Badge variant="session">
-                  {playlist.audioPlaylist.length} Sessions
+                  {playlist.audioPlaylist.length} Audiobooks
                 </Badge>
                 <Badge variant={playlist.status ? 'published' : 'draft'}>
                   {playlist.status ? 'Published' : 'Draft'}

@@ -136,7 +136,7 @@ export function AllPlaylists() {
         const audioCount = playlist?.audioCount || 0;
         return (
           <span className="inline-block h-5 w-24 rounded-md bg-gray-200 text-center font-normal">
-            {audioCount} Sessions
+            {audioCount} Audiobooks
           </span>
         );
       },

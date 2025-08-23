@@ -55,7 +55,7 @@ export default function UsersTablePage() {
       search: '',
       userType: '',
       page: 1,
-      limit: 1,
+      limit: 10,
     },
   });
 

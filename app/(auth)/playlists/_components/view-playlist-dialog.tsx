@@ -213,7 +213,7 @@ export default function ViewPlaylistDialog({
                               {audio?.description}
                             </p>
                             <p className="text-grayscale-400 text-xs">
-                              {audio?.artistId?.title}
+                              {audio?.artist?.title}
                             </p>
                           </div>
                         </div>

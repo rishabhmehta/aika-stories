@@ -128,7 +128,7 @@ export function AllPlaylists() {
             <span className="overflow-hidden overflow-ellipsis capitalize">
               {row.getValue('name')}
             </span>
-            {playlist.recommended && <SunMoon className="h-4 w-4" />}
+            {playlist.recommended && <SunMoon className="size-4 min-w-4" />}
           </div>
         );
       },

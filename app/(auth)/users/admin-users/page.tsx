@@ -29,13 +29,14 @@ import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
 import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminQueries } from '@/api/admin/admin';
 import { Admin, USER_TYPE, UserType } from '@/interfaces/admin';
 import { fetchAdmins } from '@/api/admin';
 import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { formatSentTo } from '@/utils/notification-utils';
+import { useFilters } from '@/hooks/use-filters';
 
 const uniqueRoles: UserType[] = [];
 for (const role of Object.values(USER_TYPE)) {
@@ -43,37 +44,41 @@ for (const role of Object.values(USER_TYPE)) {
 }
 
 export default function UsersTablePage() {
-  const [selectedRole, setSelectedRole] = useState<string>('all');
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [selectedAdminUser, setSelectedAdminUser] = useState<Admin | null>(
     null,
   );
-
-  // Handle row selection change
-  // const handleRowSelectionChange: OnChangeFn<RowSelectionState> = (
-  //   selection,
-  // ) => {
-  //   if (typeof selection === 'function') {
-  //     setRowSelection(selection(rowSelection));
-  //   } else {
-  //     setRowSelection(selection);
-  //   }
-  // };
-
-  const { data: adminUsers } = useQuery({
-    queryKey: [adminQueries.admin.key],
-    queryFn: () => fetchAdmins(),
+  const { filters, updateFilter } = useFilters({
+    initialFilters: {
+      search: '',
+      userType: '',
+      page: 1,
+    },
   });
 
-  // Filter data based on selected role
-  const filteredUsers =
-    selectedRole === 'all'
-      ? adminUsers?.data.records
-      : adminUsers?.data.records.filter(
-          (user) => user.userType === selectedRole,
-        );
+  const { data: adminsData, isLoading } = useQuery({
+    queryKey: [adminQueries.admin.key, filters],
+    queryFn: () => {
+      const params = {
+        page: filters.page ? Number(filters.page) : 1,
+        limit: 1,
+        ...(filters.search && { search: String(filters.search) }),
+        ...(filters.userType && { userType: String(filters.userType) }),
+      };
+      return fetchAdmins(params);
+    },
+    placeholderData: keepPreviousData,
+  });
+
+  console.log(adminsData);
+
+  const adminUsers = adminsData?.data?.records;
+  const totalCount = adminUsers?.length || 0;
+  const hasNextPage =
+    Number(filters.page) * 1 < (adminsData?.data?.lastPage || 1);
+  const hasPreviousPage = Number(filters.page) > 1;
 
   // Define the columns
   const columns: ColumnDef<Admin>[] = [
@@ -194,7 +199,11 @@ export default function UsersTablePage() {
         <div className="flex grow items-center justify-between">
           <h1 className="hidden sm:block">Admin Users</h1>
           <div className="flex items-center gap-2">
-            <Search placeholder="Search..." value={''} onChange={() => {}} />
+            <Search
+              placeholder="Search..."
+              value={String(filters.search)}
+              onChange={(e) => updateFilter('search', e.target.value)}
+            />
             <Button
               className="rounded-full font-bold"
               onClick={() => setAddDialogOpen(true)}
@@ -215,8 +224,8 @@ export default function UsersTablePage() {
             ]}
             placeholder="All Roles"
             icon={Shield}
-            value={selectedRole}
-            onChange={setSelectedRole}
+            value={String(filters.userType) || 'all'}
+            onChange={(value) => updateFilter('userType', value)}
             className="w-48"
           />
         </div>
@@ -224,10 +233,17 @@ export default function UsersTablePage() {
         <div className="rounded-lg">
           <PaginatedDataTable
             columns={columns}
-            data={filteredUsers || []}
-            totalCount={filteredUsers?.length || 0}
+            data={adminUsers || []}
+            totalCount={totalCount || 0}
+            isLoading={isLoading}
             // rowSelection={rowSelection}
             // onRowSelectionChange={handleRowSelectionChange}
+            hasNextPage={hasNextPage}
+            hasPreviousPage={hasPreviousPage}
+            currentPage={Number(filters.page) || 1}
+            onPageChange={(page) => {
+              updateFilter('page', page);
+            }}
           />
         </div>
         {selectedAdminUser && (

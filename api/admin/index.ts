@@ -39,17 +39,16 @@ export const updateAdmin = async (
   return response.data;
 };
 
-export const fetchAdmins = async (
-  page: number = 1,
-  limit: number = 10,
-): Promise<ApiResponse<AdminFetchedResponse>> => {
+export const fetchAdmins = async (params: {
+  page?: number;
+  limit?: number;
+  search?: string;
+  role?: string;
+}): Promise<ApiResponse<AdminFetchedResponse>> => {
   const response = await axiosInstance.get<ApiResponse<AdminFetchedResponse>>(
     adminQueries.admin.endpoint,
     {
-      params: {
-        page,
-        limit,
-      },
+      params,
     },
   );
   return response.data;

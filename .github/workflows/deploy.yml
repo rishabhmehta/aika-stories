@@ -6,7 +6,7 @@ on:
       - staging
 
 env:
-  PROJECT_ID: aika-stories-fe-dev
+  PROJECT_ID: aika-stories
   REGION: asia-south1
   REPO_NAME: aika-stories-fe-staging
   IMAGE_NAME: aika-stories-fe-staging-image

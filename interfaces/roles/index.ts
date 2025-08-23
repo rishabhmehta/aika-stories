@@ -1,9 +1,9 @@
-import { Permission } from './../auth';
+// import { Permission } from './../auth';
 
 export interface ModulePermission {
   title: string;
   key: string;
-  permissions: (keyof Permission)[];
+  // permissions: (keyof Permission)[];
   _id: string;
 }
 

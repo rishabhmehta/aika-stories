@@ -17,7 +17,7 @@ export type Module =
   | 'notifications'
   | 'users';
 
-type Action = 'view' | 'create' | 'update' | 'delete';
+// type Action = 'view' | 'create' | 'update' | 'delete';
 
 export const PERMISSION_STORAGE_KEY = 'user_permissions';
 
@@ -26,8 +26,8 @@ interface PermissionContextType {
   isLoading: boolean;
   isError: boolean;
   error: Error | null;
-  hasPermission: (module: Module, action: Action) => boolean;
-  isModuleAccessible: (module: Module) => boolean;
+  // hasPermission: (module: Module, action: Action) => boolean;
+  // isModuleAccessible: (module: Module) => boolean;
   // isSuperAdmin: boolean;
   clearPermissions: () => void;
 }
@@ -89,23 +89,23 @@ export const PermissionProvider: React.FC<PermissionProviderProps> = ({
     }
   }, [permissionData]);
 
-  const hasPermission = (module: Module, action: Action): boolean => {
-    if (!permissionData) return false;
+  // const hasPermission = (module: Module, action: Action): boolean => {
+  //   if (!permissionData) return false;
 
-    // Super admins have all permissions
-    // if (permissionData.isSuperAdmin) return true;
+  //   // Super admins have all permissions
+  //   // if (permissionData.isSuperAdmin) return true;
 
-    return (
-      permissionData.data.admin.globalPermissions
-        .find((globalPermission) => globalPermission.key === module)
-        ?.permissions.some((permission) => permission === action) || false
-    );
-  };
+  //   // return (
+  //   //   permissionData.data.admin.globalPermissions
+  //   //     .find((globalPermission) => globalPermission.key === module)
+  //   //     ?.permissions.some((permission) => permission === action) || false
+  //   // );
+  // };
 
-  // Check if a module is accessible (has at least VIEW permission)
-  const isModuleAccessible = (module: Module): boolean => {
-    return hasPermission(module, 'view');
-  };
+  // // Check if a module is accessible (has at least VIEW permission)
+  // const isModuleAccessible = (module: Module): boolean => {
+  //   return hasPermission(module, 'view');
+  // };
 
   // const isSuperAdmin = permissionData?.isSuperAdmin || false;
 
@@ -122,8 +122,8 @@ export const PermissionProvider: React.FC<PermissionProviderProps> = ({
         isLoading,
         isError,
         error,
-        hasPermission,
-        isModuleAccessible,
+        // hasPermission,
+        // isModuleAccessible,
         // isSuperAdmin,
         clearPermissions,
       }}

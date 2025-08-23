@@ -7,22 +7,32 @@ import {
 } from '@/components/ui/dialog';
 import React from 'react';
 import { AdminUserForm } from './admin-user-form';
-import { UpdateAdminUserRequest } from '@/interfaces/users';
+import { adminQueries } from '@/api/admin/admin';
+import { createAdmin } from '@/api/admin';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { AdminCreateRequest } from '@/interfaces/admin';
 
 type AddAdminUserDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onFormSubmit?: (data: UpdateAdminUserRequest) => void;
 };
 
 const AddAdminUserDialog = ({
   open,
   onOpenChange,
-  onFormSubmit,
 }: AddAdminUserDialogProps) => {
-  const handleFormSubmit = (data: UpdateAdminUserRequest) => {
-    onFormSubmit?.(data);
+  const queryClient = useQueryClient();
+
+  const addAdminMutation = useMutation({
+    mutationFn: (data: AdminCreateRequest) => createAdmin(data),
+    onSuccess: () => {
+      onOpenChange(false);
+      queryClient.invalidateQueries({ queryKey: [adminQueries.admin.key] });
+    },
+  });
+  const handleFormSubmit = (data: AdminCreateRequest) => {
     onOpenChange(false);
+    addAdminMutation.mutate(data);
   };
 
   return (

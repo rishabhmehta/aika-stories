@@ -31,17 +31,12 @@ import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminQueries } from '@/api/admin/admin';
-import { Admin, USER_TYPE, UserType } from '@/interfaces/admin';
+import { Admin, USER_TYPE, uniqueRoles, UserType } from '@/interfaces/admin';
 import { fetchAdmins } from '@/api/admin';
 import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { formatSentTo } from '@/utils/notification-utils';
 import { useFilters } from '@/hooks/use-filters';
-
-const uniqueRoles: UserType[] = [];
-for (const role of Object.values(USER_TYPE)) {
-  uniqueRoles.push(role);
-}
 
 export default function UsersTablePage() {
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
@@ -66,8 +61,6 @@ export default function UsersTablePage() {
     },
     placeholderData: keepPreviousData,
   });
-
-  console.log(adminsData);
 
   const adminUsers = adminsData?.data?.records;
   const totalCount = adminsData?.data?.total || 0;
@@ -259,12 +252,6 @@ export default function UsersTablePage() {
               if (!open) setSelectedAdminUser(null);
             }}
             userData={{ data: selectedAdminUser }}
-            onFormSubmit={(data) => {
-              // Handle the edit form submission here
-              console.log('Edit form submitted:', data);
-              // TODO: Implement API call to update user
-              // You can add your API call logic here
-            }}
           />
         )}
 
@@ -272,12 +259,6 @@ export default function UsersTablePage() {
           open={addDialogOpen}
           onOpenChange={(open) => {
             setAddDialogOpen(open);
-          }}
-          onFormSubmit={(data) => {
-            // Handle the add form submission here
-            console.log('Add form submitted:', data);
-            // TODO: Implement API call to add user
-            // You can add your API call logic here
           }}
         />
       </MainLayout>

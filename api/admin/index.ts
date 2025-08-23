@@ -1,16 +1,17 @@
 import { axiosInstance } from '@/services/api/api-service';
 import {
-  Admin,
   AdminCreatedResponse,
   AdminDeletedResponse,
   AdminUpdatedResponse,
   AdminFetchedResponse,
+  AdminUpdateRequest,
+  AdminCreateRequest,
 } from '@/interfaces/admin';
 import { ApiResponse } from '@/interfaces';
 import { adminQueries } from './admin';
 
 export const createAdmin = async (
-  adminData: Omit<Admin, '_id' | 'createdAt' | 'updatedAt' | '__v'>,
+  adminData: AdminCreateRequest,
 ): Promise<ApiResponse<AdminCreatedResponse>> => {
   const response = await axiosInstance.post<ApiResponse<AdminCreatedResponse>>(
     adminQueries.admin.endpoint,
@@ -30,9 +31,9 @@ export const deleteAdmin = async (
 
 export const updateAdmin = async (
   adminId: string,
-  adminData: Partial<Omit<Admin, '_id' | 'createdAt' | 'updatedAt' | '__v'>>,
+  adminData: AdminUpdateRequest,
 ): Promise<ApiResponse<AdminUpdatedResponse>> => {
-  const response = await axiosInstance.put<ApiResponse<AdminUpdatedResponse>>(
+  const response = await axiosInstance.patch<ApiResponse<AdminUpdatedResponse>>(
     adminQueries.adminById(adminId).endpoint,
     adminData,
   );

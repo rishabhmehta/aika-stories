@@ -5,6 +5,8 @@ export const USER_TYPE = {
   ADMIN: 'ADMIN',
 } as const;
 
+export const uniqueRoles: UserType[] = Object.values(USER_TYPE);
+
 export type UserType = (typeof USER_TYPE)[keyof typeof USER_TYPE];
 
 export interface Admin {
@@ -31,6 +33,15 @@ export interface AdminCreatedResponse {
 export interface AdminDeletedResponse {
   data: boolean;
 }
+
+export type AdminCreateRequest = Pick<
+  Admin,
+  'name' | 'email' | 'phone' | 'userType' | 'password'
+>;
+
+export type AdminUpdateRequest = Partial<
+  Pick<Admin, 'name' | 'email' | 'phone' | 'userType' | 'password'>
+>;
 
 export interface AdminUpdatedResponse {
   data: Admin;

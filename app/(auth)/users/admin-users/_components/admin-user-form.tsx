@@ -2,26 +2,48 @@
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { Select } from '@/components/ui/select';
 import { useEffect, useState } from 'react';
-import { Admin } from '@/interfaces/admin';
+import {
+  Admin,
+  AdminCreateRequest,
+  AdminUpdateRequest,
+  uniqueRoles,
+} from '@/interfaces/admin';
+import { USER_TYPE } from '@/interfaces/admin';
+import type { UserType } from '@/interfaces/admin';
 
-type AdminUserFormProps = {
-  mode: 'add' | 'view' | 'edit';
-  user?: Admin | undefined;
-  onFormSubmit?: (data: unknown) => void;
-  onCancel?: () => void;
-};
+type AdminUserFormProps =
+  | {
+      mode: 'add';
+      onFormSubmit: (data: AdminCreateRequest) => void;
+      onCancel?: () => void;
+    }
+  | {
+      mode: 'edit';
+      user: Admin;
+      onFormSubmit: (data: AdminUpdateRequest) => void;
+      onCancel?: () => void;
+    }
+  | {
+      mode: 'view';
+      user: Admin;
+      onCancel?: () => void;
+    };
 
-export function AdminUserForm({
-  mode,
-  user,
-  onFormSubmit,
-  onCancel,
-}: AdminUserFormProps) {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phoneNumber: '',
+export function AdminUserForm(props: AdminUserFormProps) {
+  const { mode, onCancel } = props;
+  const user = 'user' in props && props.user ? props.user : undefined;
+  const [formData, setFormData] = useState<{
+    name: string;
+    email: string;
+    phoneNumber: string;
+    userType: UserType;
+  }>({
+    name: user?.name ?? '',
+    email: user?.email ?? '',
+    phoneNumber: user?.phone ?? '',
+    userType: user?.userType ?? USER_TYPE.ADMIN,
   });
 
   useEffect(() => {
@@ -30,6 +52,7 @@ export function AdminUserForm({
         name: user.name,
         email: user.email,
         phoneNumber: user.phone,
+        userType: user.userType,
       });
     }
   }, [mode, user]);
@@ -38,18 +61,21 @@ export function AdminUserForm({
     e.preventDefault();
     if (mode === 'view') return;
     if (mode === 'add') {
-      onFormSubmit?.({
+      props.onFormSubmit?.({
         name: formData.name,
         email: formData.email,
         phone: formData.phoneNumber,
         password: '12345678', // TODO: Add password field
+        userType: formData.userType,
       });
     }
     if (mode === 'edit') {
-      onFormSubmit?.({
+      props.onFormSubmit?.({
         name: formData.name,
         email: formData.email,
         phone: formData.phoneNumber,
+        userType: formData.userType,
+        // TODO: Add password field
       });
     }
   };
@@ -101,6 +127,20 @@ export function AdminUserForm({
           onChange={handleChange}
           placeholder="Enter phone number"
           required
+          disabled={mode === 'view'}
+          maxLength={13}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <Label htmlFor="userType">User type</Label>
+        <Select
+          options={uniqueRoles.map((role) => ({ label: role, value: role }))}
+          value={formData.userType}
+          onChange={(v) =>
+            setFormData((prev) => ({ ...prev, userType: v as UserType }))
+          }
+          placeholder="Select user type"
           disabled={mode === 'view'}
         />
       </div>

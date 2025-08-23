@@ -1,10 +1,10 @@
 export const adminQueries = {
   admin: {
     key: 'admin',
-    endpoint: `/admin`,
+    endpoint: `/admin/user`,
   },
   adminById: (adminId: string) => ({
     key: 'admin',
-    endpoint: `/admin/${adminId}`,
+    endpoint: `/admin/user/${adminId}`,
   }),
 };

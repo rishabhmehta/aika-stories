@@ -3,18 +3,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { useEffect, useState } from 'react';
-import {
-  AdminUser,
-  CreateAdminUserRequest,
-  UpdateAdminUserRequest,
-} from '@/interfaces/users';
+import { Admin } from '@/interfaces/admin';
 
 type AdminUserFormProps = {
   mode: 'add' | 'view' | 'edit';
-  user?: AdminUser | undefined;
-  onFormSubmit?: (
-    data: CreateAdminUserRequest | UpdateAdminUserRequest,
-  ) => void;
+  user?: Admin | undefined;
+  onFormSubmit?: (data: unknown) => void;
   onCancel?: () => void;
 };
 
@@ -49,14 +43,14 @@ export function AdminUserForm({
         email: formData.email,
         phone: formData.phoneNumber,
         password: '12345678', // TODO: Add password field
-      } as CreateAdminUserRequest);
+      });
     }
     if (mode === 'edit') {
       onFormSubmit?.({
         name: formData.name,
         email: formData.email,
         phone: formData.phoneNumber,
-      } as UpdateAdminUserRequest);
+      });
     }
   };
 

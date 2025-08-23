@@ -7,10 +7,10 @@ import {
 } from '@/components/ui/dialog';
 import React from 'react';
 import { AdminUserForm } from './admin-user-form';
-import { AdminUser } from '@/interfaces/users';
+import { Admin } from '@/interfaces/admin';
 
 type ViewAdminUserDialogProps = {
-  userData: { data: AdminUser };
+  userData: { data: Admin };
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };

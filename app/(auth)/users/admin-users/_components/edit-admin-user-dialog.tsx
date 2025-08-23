@@ -7,13 +7,13 @@ import {
 } from '@/components/ui/dialog';
 import React from 'react';
 import { AdminUserForm } from './admin-user-form';
-import { AdminUser, UpdateAdminUserRequest } from '@/interfaces/users';
+import { Admin } from '@/interfaces/admin';
 
 type EditAdminUserDialogProps = {
-  userData: { data: AdminUser };
+  userData: { data: Admin };
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onFormSubmit?: (data: UpdateAdminUserRequest) => void;
+  onFormSubmit?: (data: unknown) => void;
 };
 
 const EditAdminUserDialog = ({
@@ -22,7 +22,7 @@ const EditAdminUserDialog = ({
   onOpenChange,
   onFormSubmit,
 }: EditAdminUserDialogProps) => {
-  const handleFormSubmit = (data: UpdateAdminUserRequest) => {
+  const handleFormSubmit = (data: unknown) => {
     onFormSubmit?.(data);
     onOpenChange(false);
   };

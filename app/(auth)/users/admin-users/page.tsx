@@ -28,325 +28,23 @@ import TopBar from '@/components/common/top-bar';
 import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
 import EditAdminUserDialog from './_components/edit-admin-user-dialog';
-import type { AdminUser } from '@/interfaces/users';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
+import { useQuery } from '@tanstack/react-query';
+import { adminQueries } from '@/api/admin/admin';
+import { Admin, USER_TYPE, UserType } from '@/interfaces/admin';
+import { fetchAdmins } from '@/api/admin';
 
-// Define the user data type
-interface User {
-  id: string;
-  username: string;
-  email: string;
-  role: string;
-  phone: string;
-  joinedOn: string;
+const uniqueRoles: UserType[] = [];
+for (const role of Object.values(USER_TYPE)) {
+  uniqueRoles.push(role);
 }
-
-// Sample data
-const sampleUsers: User[] = [
-  {
-    id: '1',
-    username: 'john_doe',
-    email: 'john.doe@example.com',
-    role: 'Admin',
-    phone: '+1 (555) 123-4567',
-    joinedOn: '2024-01-15',
-  },
-  {
-    id: '2',
-    username: 'jane_smith',
-    email: 'jane.smith@example.com',
-    role: 'User',
-    phone: '+1 (555) 987-6543',
-    joinedOn: '2024-02-20',
-  },
-  {
-    id: '3',
-    username: 'bob_wilson',
-    email: 'bob.wilson@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 456-7890',
-    joinedOn: '2024-03-10',
-  },
-  {
-    id: '4',
-    username: 'alice_brown',
-    email: 'alice.brown@example.com',
-    role: 'User',
-    phone: '+1 (555) 321-0987',
-    joinedOn: '2024-04-05',
-  },
-  {
-    id: '5',
-    username: 'mike_johnson',
-    email: 'mike.johnson@example.com',
-    role: 'User',
-    phone: '+1 (555) 654-3210',
-    joinedOn: '2024-05-12',
-  },
-  {
-    id: '6',
-    username: 'sarah_davis',
-    email: 'sarah.davis@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 789-0123',
-    joinedOn: '2024-06-18',
-  },
-  {
-    id: '7',
-    username: 'tom_lee',
-    email: 'tom.lee@example.com',
-    role: 'User',
-    phone: '+1 (555) 234-5678',
-    joinedOn: '2024-07-22',
-  },
-  {
-    id: '8',
-    username: 'emma_wilson',
-    email: 'emma.wilson@example.com',
-    role: 'Admin',
-    phone: '+1 (555) 345-6789',
-    joinedOn: '2024-08-30',
-  },
-  {
-    id: '9',
-    username: 'david_clark',
-    email: 'david.clark@example.com',
-    role: 'User',
-    phone: '+1 (555) 456-7890',
-    joinedOn: '2024-09-05',
-  },
-  {
-    id: '10',
-    username: 'lisa_rodriguez',
-    email: 'lisa.rodriguez@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 567-8901',
-    joinedOn: '2024-10-15',
-  },
-  {
-    id: '11',
-    username: 'james_martin',
-    email: 'james.martin@example.com',
-    role: 'User',
-    phone: '+1 (555) 678-9012',
-    joinedOn: '2024-11-20',
-  },
-  {
-    id: '12',
-    username: 'anna_taylor',
-    email: 'anna.taylor@example.com',
-    role: 'User',
-    phone: '+1 (555) 789-0123',
-    joinedOn: '2024-12-01',
-  },
-  {
-    id: '13',
-    username: 'robert_garcia',
-    email: 'robert.garcia@example.com',
-    role: 'Admin',
-    phone: '+1 (555) 890-1234',
-    joinedOn: '2025-01-10',
-  },
-  {
-    id: '14',
-    username: 'maria_rodriguez',
-    email: 'maria.rodriguez@example.com',
-    role: 'User',
-    phone: '+1 (555) 901-2345',
-    joinedOn: '2025-02-15',
-  },
-  {
-    id: '15',
-    username: 'kevin_brown',
-    email: 'kevin.brown@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 012-3456',
-    joinedOn: '2025-03-20',
-  },
-  {
-    id: '16',
-    username: 'jennifer_lee',
-    email: 'jennifer.lee@example.com',
-    role: 'User',
-    phone: '+1 (555) 123-4567',
-    joinedOn: '2025-04-25',
-  },
-  {
-    id: '17',
-    username: 'christopher_martinez',
-    email: 'christopher.martinez@example.com',
-    role: 'User',
-    phone: '+1 (555) 234-5678',
-    joinedOn: '2025-05-30',
-  },
-  {
-    id: '18',
-    username: 'amanda_white',
-    email: 'amanda.white@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 345-6789',
-    joinedOn: '2025-06-05',
-  },
-  {
-    id: '19',
-    username: 'daniel_thompson',
-    email: 'daniel.thompson@example.com',
-    role: 'User',
-    phone: '+1 (555) 456-7890',
-    joinedOn: '2025-07-10',
-  },
-  {
-    id: '20',
-    username: 'rebecca_anderson',
-    email: 'rebecca.anderson@example.com',
-    role: 'Admin',
-    phone: '+1 (555) 567-8901',
-    joinedOn: '2025-08-15',
-  },
-  {
-    id: '21',
-    username: 'steven_jackson',
-    email: 'steven.jackson@example.com',
-    role: 'User',
-    phone: '+1 (555) 678-9012',
-    joinedOn: '2025-09-20',
-  },
-  {
-    id: '22',
-    username: 'michelle_harris',
-    email: 'michelle.harris@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 789-0123',
-    joinedOn: '2025-10-25',
-  },
-  {
-    id: '23',
-    username: 'jason_martin',
-    email: 'jason.martin@example.com',
-    role: 'User',
-    phone: '+1 (555) 890-1234',
-    joinedOn: '2025-11-30',
-  },
-  {
-    id: '24',
-    username: 'stephanie_robinson',
-    email: 'stephanie.robinson@example.com',
-    role: 'User',
-    phone: '+1 (555) 901-2345',
-    joinedOn: '2025-12-05',
-  },
-  {
-    id: '25',
-    username: 'ryan_lewis',
-    email: 'ryan.lewis@example.com',
-    role: 'Admin',
-    phone: '+1 (555) 012-3456',
-    joinedOn: '2026-01-10',
-  },
-  {
-    id: '26',
-    username: 'nicole_walker',
-    email: 'nicole.walker@example.com',
-    role: 'User',
-    phone: '+1 (555) 123-4567',
-    joinedOn: '2026-02-15',
-  },
-  {
-    id: '27',
-    username: 'andrew_hall',
-    email: 'andrew.hall@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 234-5678',
-    joinedOn: '2026-03-20',
-  },
-  {
-    id: '28',
-    username: 'rachel_young',
-    email: 'rachel.young@example.com',
-    role: 'User',
-    phone: '+1 (555) 345-6789',
-    joinedOn: '2026-04-25',
-  },
-  {
-    id: '29',
-    username: 'tyler_king',
-    email: 'tyler.king@example.com',
-    role: 'User',
-    phone: '+1 (555) 456-7890',
-    joinedOn: '2026-05-30',
-  },
-  {
-    id: '30',
-    username: 'hannah_wright',
-    email: 'hannah.wright@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 567-8901',
-    joinedOn: '2026-06-05',
-  },
-  {
-    id: '31',
-    username: 'brandon_lopez',
-    email: 'brandon.lopez@example.com',
-    role: 'User',
-    phone: '+1 (555) 678-9012',
-    joinedOn: '2026-07-10',
-  },
-  {
-    id: '32',
-    username: 'ashley_hill',
-    email: 'ashley.hill@example.com',
-    role: 'User',
-    phone: '+1 (555) 789-0123',
-    joinedOn: '2026-08-15',
-  },
-  {
-    id: '33',
-    username: 'matthew_green',
-    email: 'matthew.green@example.com',
-    role: 'Admin',
-    phone: '+1 (555) 890-1234',
-    joinedOn: '2026-09-20',
-  },
-  {
-    id: '34',
-    username: 'olivia_adams',
-    email: 'olivia.adams@example.com',
-    role: 'User',
-    phone: '+1 (555) 901-2345',
-    joinedOn: '2026-10-25',
-  },
-  {
-    id: '35',
-    username: 'nathan_baker',
-    email: 'nathan.baker@example.com',
-    role: 'Moderator',
-    phone: '+1 (555) 012-3456',
-    joinedOn: '2026-11-30',
-  },
-  {
-    id: '36',
-    username: 'sophia_carter',
-    email: 'sophia.carter@example.com',
-    role: 'User',
-    phone: '+1 (555) 123-4567',
-    joinedOn: '2026-12-05',
-  },
-  {
-    id: '37',
-    username: 'ethan_mitchell',
-    email: 'ethan.mitchell@example.com',
-    role: 'User',
-    phone: '+1 (555) 234-5678',
-    joinedOn: '2027-01-10',
-  },
-];
 
 export default function UsersTablePage() {
   const [selectedRole, setSelectedRole] = useState<string>('all');
   const [viewDialogOpen, setViewDialogOpen] = useState(false);
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
-  const [selectedAdminUser, setSelectedAdminUser] = useState<AdminUser | null>(
+  const [selectedAdminUser, setSelectedAdminUser] = useState<Admin | null>(
     null,
   );
 
@@ -361,18 +59,23 @@ export default function UsersTablePage() {
   //   }
   // };
 
-  // Get unique roles for the filter
-  const uniqueRoles = Array.from(new Set(sampleUsers.map((user) => user.role)));
+  const { data: adminUsers } = useQuery({
+    queryKey: [adminQueries.admin.key],
+    queryFn: () => fetchAdmins(),
+  });
 
   // Filter data based on selected role
   const filteredUsers =
     selectedRole === 'all'
-      ? sampleUsers
-      : sampleUsers.filter((user) => user.role === selectedRole);
+      ? adminUsers?.data.records
+      : adminUsers?.data.records.filter(
+          (user) => user.userType === selectedRole,
+        );
 
   // Define the columns
-  const columns: ColumnDef<User>[] = [
+  const columns: ColumnDef<Admin>[] = [
     {
+      size: 40,
       id: 'select',
       header: ({ table }) => (
         <Checkbox
@@ -397,15 +100,15 @@ export default function UsersTablePage() {
       enableHiding: false,
     },
     {
-      accessorKey: 'username',
-      header: 'Username',
+      accessorKey: 'name',
+      header: 'Name',
     },
     {
       accessorKey: 'email',
       header: 'Email',
     },
     {
-      accessorKey: 'role',
+      accessorKey: 'userType',
       header: 'Role',
     },
     {
@@ -413,7 +116,7 @@ export default function UsersTablePage() {
       header: 'Phone',
     },
     {
-      accessorKey: 'joinedOn',
+      accessorKey: 'createdAt',
       header: 'Joined On',
     },
     {
@@ -432,15 +135,7 @@ export default function UsersTablePage() {
               <DropdownMenuItem
                 onClick={() => {
                   const u = row.original;
-                  // map sample User -> AdminUser shape expected by AdminUserForm
-                  const mapped: AdminUser = {
-                    _id: u.id,
-                    name: u.username,
-                    email: u.email,
-                    phone: u.phone,
-                    joinedOn: new Date(u.joinedOn),
-                  };
-                  setSelectedAdminUser(mapped);
+                  setSelectedAdminUser(u);
                   setViewDialogOpen(true);
                 }}
               >
@@ -450,15 +145,7 @@ export default function UsersTablePage() {
               <DropdownMenuItem
                 onClick={() => {
                   const u = row.original;
-                  // map sample User -> AdminUser shape expected by AdminUserForm
-                  const mapped: AdminUser = {
-                    _id: u.id,
-                    name: u.username,
-                    email: u.email,
-                    phone: u.phone,
-                    joinedOn: new Date(u.joinedOn),
-                  };
-                  setSelectedAdminUser(mapped);
+                  setSelectedAdminUser(u);
                   setEditDialogOpen(true);
                 }}
                 className="cursor-pointer"
@@ -515,8 +202,8 @@ export default function UsersTablePage() {
         <div className="rounded-lg">
           <PaginatedDataTable
             columns={columns}
-            data={filteredUsers}
-            totalCount={filteredUsers.length}
+            data={filteredUsers || []}
+            totalCount={filteredUsers?.length || 0}
             // rowSelection={rowSelection}
             // onRowSelectionChange={handleRowSelectionChange}
           />

@@ -1,8 +1,15 @@
 import { PaginationResponse } from '..';
 
+export const USER_TYPE = {
+  CONTENT_MANAGER: 'CONTENT_MANAGER',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type UserType = (typeof USER_TYPE)[keyof typeof USER_TYPE];
+
 export interface Admin {
   _id: string;
-  userType: string;
+  userType: UserType;
   name: string;
   email: string;
   phone: string;
@@ -29,4 +36,4 @@ export interface AdminUpdatedResponse {
   data: Admin;
 }
 
-export type AdminFetchedResponse = PaginationResponse<Admin[]>;
+export type AdminFetchedResponse = PaginationResponse<Admin>;

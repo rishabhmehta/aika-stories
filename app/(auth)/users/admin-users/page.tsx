@@ -34,6 +34,8 @@ import { adminQueries } from '@/api/admin/admin';
 import { Admin, USER_TYPE, UserType } from '@/interfaces/admin';
 import { fetchAdmins } from '@/api/admin';
 import MainLayout from '@/components/layout/main-layout';
+import { Badge } from '@/components/ui/badge';
+import { formatSentTo } from '@/utils/notification-utils';
 
 const uniqueRoles: UserType[] = [];
 for (const role of Object.values(USER_TYPE)) {
@@ -111,6 +113,14 @@ export default function UsersTablePage() {
     {
       accessorKey: 'userType',
       header: 'Role',
+      cell: ({ row }) => {
+        const userType = row.getValue('userType') as UserType;
+        return (
+          <Badge variant={userType === USER_TYPE.ADMIN ? 'morning' : 'role'}>
+            {formatSentTo(userType.toLowerCase())}
+          </Badge>
+        );
+      },
     },
     {
       accessorKey: 'phone',
@@ -119,6 +129,17 @@ export default function UsersTablePage() {
     {
       accessorKey: 'createdAt',
       header: 'Joined On',
+      cell: ({ row }) => {
+        return (
+          <div>
+            {new Date(row.getValue('createdAt')).toLocaleDateString('en-IN', {
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+            })}
+          </div>
+        );
+      },
     },
     {
       id: 'actions',

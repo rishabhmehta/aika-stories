@@ -40,7 +40,7 @@ export interface PostPlaylistRequest {
   premium: boolean;
   recommended: boolean;
   featured: boolean;
-  addedByType: string;
+  addedByType?: string;
   playlistCoverImageId: string;
   audioIds: string[];
 }

@@ -133,7 +133,6 @@ export function AddNewPlaylist({
       addPlaylist({
         name: playlistNameField.value,
         description: playlistDescriptionField.value || '',
-        addedByType: 'ADMIN', // TODO: admin as well as content managers can add playlists
         featured: false,
         recommended: false,
         premium: false,

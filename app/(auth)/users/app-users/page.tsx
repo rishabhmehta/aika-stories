@@ -32,6 +32,7 @@ import { Badge } from '@/components/ui/badge';
 import ViewAppUserDialog from './_components/view-app-user-dialog';
 import EditAppUserDialog from './_components/edit-app-user-dialog';
 import type { AppUser } from '@/interfaces/users';
+import MainLayout from '@/components/layout/main-layout';
 
 // Define the app user data type
 interface AppUserData {
@@ -385,6 +386,7 @@ export default function AdminUsersTablePage() {
   // Define the columns
   const columns: ColumnDef<AppUserData>[] = [
     {
+      size: 40,
       id: 'select',
       header: ({ table }) => (
         <Checkbox
@@ -516,7 +518,7 @@ export default function AdminUsersTablePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <>
       <TopBar>
         <div className="flex grow items-center justify-between">
           <h1 className="hidden sm:block">App Users</h1>
@@ -534,7 +536,7 @@ export default function AdminUsersTablePage() {
       </TopBar>
 
       {/* Content */}
-      <div className="px-6 py-8">
+      <MainLayout className="items-start justify-start space-y-4">
         <div className="mb-6">
           <div className="flex items-center space-x-4">
             <Select
@@ -604,7 +606,7 @@ export default function AdminUsersTablePage() {
             }}
           />
         )}
-      </div>
-    </div>
+      </MainLayout>
+    </>
   );
 }

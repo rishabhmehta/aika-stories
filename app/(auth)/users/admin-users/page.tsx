@@ -33,6 +33,7 @@ import { useQuery } from '@tanstack/react-query';
 import { adminQueries } from '@/api/admin/admin';
 import { Admin, USER_TYPE, UserType } from '@/interfaces/admin';
 import { fetchAdmins } from '@/api/admin';
+import MainLayout from '@/components/layout/main-layout';
 
 const uniqueRoles: UserType[] = [];
 for (const role of Object.values(USER_TYPE)) {
@@ -167,7 +168,7 @@ export default function UsersTablePage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <>
       <TopBar>
         <div className="flex grow items-center justify-between">
           <h1 className="hidden sm:block">Admin Users</h1>
@@ -184,7 +185,7 @@ export default function UsersTablePage() {
         </div>
       </TopBar>
       {/* Content */}
-      <div className="px-6 py-8">
+      <MainLayout className="items-start justify-start space-y-4">
         <div className="mb-6">
           <Select
             options={[
@@ -247,7 +248,7 @@ export default function UsersTablePage() {
             // You can add your API call logic here
           }}
         />
-      </div>
-    </div>
+      </MainLayout>
+    </>
   );
 }

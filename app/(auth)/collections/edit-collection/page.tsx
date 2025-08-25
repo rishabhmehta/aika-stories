@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useCollectionById } from '../_hooks/use-collection-by-id';
+import { useCollectionById } from '../../../../hooks/queries/use-collections';
 import { Collection, CreateCollectionPayload } from '@/interfaces/collections';
 import { Playlist } from '@/interfaces/playlist';
 import { toast } from '@/components/ui/toast';

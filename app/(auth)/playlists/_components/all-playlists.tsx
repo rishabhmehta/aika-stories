@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Playlist } from '@/interfaces/playlist';
 import { ColumnDef } from '@tanstack/react-table';
-import { usePlaylists as usePlaylistsList } from '../_hooks/use-playlists';
+import { usePlaylists } from '@/hooks/queries/use-playlists';
 import {
   CircleDashed,
   Crown,
@@ -38,7 +38,7 @@ export function AllPlaylists() {
   });
 
   const params = { ...selectedFilters, page: currentPage, limit: 10 };
-  const { data, isLoading } = usePlaylistsList(params);
+  const { data, isLoading } = usePlaylists(params);
 
   const playlists = data?.data.records || [];
   const totalPages = data?.data?.total || 1;

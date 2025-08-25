@@ -6,10 +6,12 @@ import AudiobookForm from '../../_components/audiobook-form/index';
 import { useQueryClient } from '@tanstack/react-query';
 import { CreateAudioRequest } from '@/interfaces/audios';
 import { toast } from '@/components/ui/toast';
-import useUpdateContent from '../../_hooks/use-update-audiobook';
-import useDeleteContent from '../../_hooks/use-delete-audiobook';
+import {
+  useSoftDeleteAudio,
+  useUpdateAudio,
+} from '@/hooks/mutations/use-audios';
 import { audioQueries } from '@/api/audios/audios';
-import { useContentById } from '../../_hooks/use-content-by-id';
+import { useContentById } from '../../../../../hooks/queries/use-audios';
 
 const Page = () => {
   const params = useParams();
@@ -22,8 +24,7 @@ const Page = () => {
 
   const queryClient = useQueryClient();
 
-  const { mutateAsync: editContent } = useUpdateContent({
-    contentId,
+  const { mutateAsync: editContent } = useUpdateAudio(contentId, {
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: [audioQueries.audio.Key],
@@ -40,11 +41,9 @@ const Page = () => {
     await editContent(data);
   };
 
-  const { deleteContent } = useDeleteContent({
-    contentId,
+  const { mutate: deleteContent } = useSoftDeleteAudio(contentId, {
     onSuccess: () => {
       toast.success('Deleted successfully');
-      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
       router.push('/content');
     },
     onError: (error) => {

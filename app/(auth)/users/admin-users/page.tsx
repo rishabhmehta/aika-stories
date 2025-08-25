@@ -31,7 +31,7 @@ import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
 import { Admin, USER_TYPE, uniqueRoles, UserType } from '@/interfaces/admin';
 import { useDeleteAdmin } from '@/hooks/mutations/use-admins';
-import { useAdminUsers } from '../_hooks/use-admin-users';
+import { useAdminUsers } from '../../../../hooks/queries/use-admins';
 import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { formatSentTo } from '@/utils/notification-utils';

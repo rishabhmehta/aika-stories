@@ -7,7 +7,7 @@ import { LocalStorageService } from '@/services/local-storage-service';
 import {
   usePermissions,
   PERMISSION_STORAGE_KEY as PERM_KEY,
-} from '@/hooks/use-permissions';
+} from '@/hooks/auth/use-permissions';
 
 export type Module =
   | 'categories'

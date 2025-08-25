@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getCollections } from '@/api/collection';
+import { getCollections, getCollectionById } from '@/api/collection';
 import { collectionsQueries } from '@/api/collection/collections';
 
 type Filters = Record<string, unknown>;
@@ -13,6 +13,21 @@ export const useCollections = (filters: Filters, enabled: boolean = true) => {
     queryKey: [collectionsQueries.collections.Key, filters],
     queryFn: () => getCollections(filters),
     enabled,
+  });
+};
+
+/**
+ * useCollectionById
+ * Fetch a single collection by id.
+ */
+export const useCollectionById = (id?: string, enabled: boolean = true) => {
+  return useQuery({
+    queryKey: [
+      collectionsQueries.collectionById?.(id as string)?.Key ?? 'collections',
+      id,
+    ],
+    queryFn: () => getCollectionById(id as string),
+    enabled: enabled && !!id,
   });
 };
 

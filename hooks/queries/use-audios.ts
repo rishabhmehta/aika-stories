@@ -1,9 +1,10 @@
-import { fetchAudios } from '@/api/audios';
-import { useInfiniteQuery } from '@tanstack/react-query';
-import type { FilterValue } from '../_components/content-filters';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { fetchAudios, fetchAudioById } from '@/api/audios';
 import { audioQueries } from '@/api/audios/audios';
+import type { FilterValue } from '../../app/(auth)/content/_components/content-filters';
 
-type FiltersState = Record<string, FilterValue>;
+// Keep existing names to avoid refactors across the app
+export type FiltersState = Record<string, FilterValue>;
 
 export const useContentData = (
   selectedFilters: FiltersState,
@@ -29,3 +30,14 @@ export const useContentData = (
     enabled,
   });
 };
+
+export const useContentById = (id?: string, enabled: boolean = true) => {
+  return useQuery({
+    queryKey: [audioQueries.audioById(id as string).Key, id],
+    queryFn: () => fetchAudioById(id as string),
+    enabled: enabled && !!id,
+    refetchOnWindowFocus: false,
+  });
+};
+
+export default useContentData;

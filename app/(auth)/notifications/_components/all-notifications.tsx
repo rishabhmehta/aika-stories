@@ -11,7 +11,7 @@ import { Select } from '@/components/ui/select';
 import MainLayout from '@/components/layout/main-layout';
 import { Notification } from '@/interfaces/notifications';
 import { ColumnDef } from '@tanstack/react-table';
-import { useNotifications } from '../_hooks/use-notifications';
+import { useNotifications } from '../../../../hooks/queries/use-notifications';
 import { CircleDashed, ListFilter } from 'lucide-react';
 import { useFilters } from '@/hooks/use-filters';
 import { NotificationsActions } from './actions-menu';

@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation';
 // import { Avatar, AvatarImage } from '@/components/ui/avatar';
 // import { AudioPlayer } from '@/components/ui/audio-player';
-import { useContentById } from '../_hooks/use-content-by-id';
+import { useContentById } from '../../../../hooks/queries/use-audios';
 // import { getPresignedUrl } from '@/api/upload';
 import AudiobookForm from '../_components/audiobook-form/index';
 

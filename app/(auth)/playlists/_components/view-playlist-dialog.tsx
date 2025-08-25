@@ -12,7 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { AudioPlayer } from '@/components/ui/audio-player';
 import { useQueries } from '@tanstack/react-query';
 import { generateSignedUrl } from '@/api/files';
-import { usePlaylistById } from '../_hooks/use-playlist-by-id';
+import { usePlaylistById } from '../../../../hooks/queries/use-playlists';
 
 export default function ViewPlaylistDialog({
   open,

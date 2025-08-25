@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collection } from '@/interfaces/collections';
 import { ColumnDef } from '@tanstack/react-table';
-import { useCollections } from '../_hooks/use-collections';
+import { useCollections } from '../../../../hooks/queries/use-collections';
 import { CircleDashed } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useFilters } from '@/hooks/use-filters';

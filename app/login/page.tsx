@@ -12,9 +12,9 @@ import { Label } from '@/components/ui/label';
 // removed unused LocalStorageService & toast after refactor
 // import Image from 'next/image';
 // import Logo from '@/public/saarthi.svg';
-import { useRedirectIfAuth } from '@/hooks/use-redirect-if-auth';
+import { useRedirectIfAuth } from '@/hooks/auth/use-redirect-if-auth';
 import { LoginRequest } from '@/interfaces/auth';
-import { useLogin } from '@/hooks/use-login';
+import { useLogin } from '@/hooks/mutations/use-login';
 import { getClientDevice } from '@/utils/client-device';
 
 export default function LoginPage() {

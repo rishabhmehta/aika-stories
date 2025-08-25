@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import useCategories from '@/hooks/use-categories';
-import usePlaylists from '@/hooks/use-playlists';
-import useArtists from '@/hooks/use-artists';
-import useLanguages from '@/hooks/use-languages';
+import useCategories from '@/hooks/queries/use-categories';
+import usePlaylists from '@/hooks/queries/use-playlists';
+import useArtists from '@/hooks/queries/use-artists';
+import useLanguages from '@/hooks/queries/use-languages';
 
 export const useFormData = () => {
   const { data: playlistsData } = usePlaylists();

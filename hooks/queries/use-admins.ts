@@ -1,5 +1,5 @@
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
-import { fetchAdmins } from '@/api/admin';
+import { fetchAdmins, fetchAdminById } from '@/api/admin';
 import { adminQueries } from '@/api/admin/admin';
 
 type Filters = Record<string, unknown>;
@@ -10,6 +10,14 @@ export const useAdminUsers = (filters: Filters, enabled: boolean = true) => {
     queryFn: () => fetchAdmins(filters),
     placeholderData: keepPreviousData,
     enabled,
+  });
+};
+
+export const useAdminById = (id?: string, enabled: boolean = true) => {
+  return useQuery({
+    queryKey: [adminQueries.admin.key, id],
+    queryFn: () => fetchAdminById(id as string),
+    enabled: enabled && !!id,
   });
 };
 

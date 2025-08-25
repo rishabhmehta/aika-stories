@@ -2,8 +2,10 @@ import { toast } from '@/components/ui/toast';
 import { AudioData } from '@/interfaces/audios';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import useUpdateContent from '../_hooks/use-update-audiobook';
-import useDeleteContent from '../_hooks/use-delete-audiobook';
+import {
+  useUpdateAudio,
+  useSoftDeleteAudio,
+} from '@/hooks/mutations/use-audios';
 import ActionMenu from '@/components/ui/action-menu';
 import {
   Card,
@@ -24,8 +26,7 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
   const queryClient = useQueryClient();
   const contentId = audiobook._id;
 
-  const { mutate: markAsPremium } = useUpdateContent({
-    contentId,
+  const { mutate: markAsPremium } = useUpdateAudio(contentId, {
     onSuccess: () => {
       if (audiobook.premium) {
         toast.success('Marked as free successfully');
@@ -64,8 +65,7 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
   //   },
   // });
 
-  const { deleteContent } = useDeleteContent({
-    contentId,
+  const { mutate: deleteContent } = useSoftDeleteAudio(contentId, {
     onSuccess: () => {
       toast.success('Deleted successfully');
       queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });

@@ -22,9 +22,9 @@ import { useMutation } from '@tanstack/react-query';
 import { LocalStorageService } from '@/services/local-storage-service';
 import { toast } from '@/components/ui/toast';
 import { updateAdmin } from '@/api/admin';
-import { useAdminById } from '@/hooks/use-admin-by-id';
+import { useAdminById } from '@/hooks/queries/use-admins';
 // import { useAuth } from '@/contexts/auth-context';
-import { useLogout } from '@/hooks/use-logout';
+import { useLogout } from '@/hooks/mutations/use-logout';
 
 interface ProfileFormData extends BaseFormData {
   name: string;

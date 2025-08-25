@@ -4,7 +4,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { toast } from '@/components/ui/toast';
 import { AddNotificationFormPage } from '../_components/notification-form';
 import { NotificationFormPayload } from '@/interfaces/notifications';
-import { useNotificationById } from '../_hooks/use-notification-by-id';
+import { useNotificationById } from '../../../../hooks/queries/use-notifications';
 import { useUpdateNotification } from '@/hooks/mutations/use-notifications';
 
 export default function EditNotificationPage() {

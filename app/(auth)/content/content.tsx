@@ -10,11 +10,11 @@ import { PlusIcon, Shapes } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useFilters } from '@/hooks/use-filters';
 import { useMemo } from 'react';
-import { useCategories } from '@/hooks/use-categories';
+import { useCategories } from '@/hooks/queries/use-categories';
 import CardSkeleton from '@/components/ui/skeletons/card-skeleton';
 import ContentFilters from './_components/content-filters';
-import { useContentData } from './_hooks/use-content-data';
-import { useIntersectionObserver } from './_hooks/use-intersection-observer';
+import { useContentData } from '../../../hooks/queries/use-audios';
+import { useIntersectionObserver } from '../../../hooks/use-intersection-observer';
 import ContentList from './_components/content-list';
 
 const Content = () => {

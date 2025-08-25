@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { usePlaylistById } from '../_hooks/use-playlist-by-id';
+import { usePlaylistById } from '../../../../hooks/queries/use-playlists';
 import { AddPlaylistFormPage } from '../_components/playlist-form';
 
 export default function EditPlaylistPage() {

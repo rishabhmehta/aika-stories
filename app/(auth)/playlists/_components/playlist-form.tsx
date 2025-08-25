@@ -22,7 +22,7 @@ import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 import { CoverImageUploader } from './cover-image-uploader';
 import { FieldGroup } from '@/components/common/field-group';
 import { uploadFile } from '@/api/files';
-import { useContentData } from '../../content/_hooks/use-content-data';
+import { useContentData } from '../../../../hooks/queries/use-audios';
 import { AudioData } from '@/interfaces/audios';
 
 interface AddPlaylistPageProps {

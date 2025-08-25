@@ -1,30 +1,14 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getPlaylists } from '@/api/playlists';
-import { fetchArtists } from '@/api/artists';
-import { fetchCategories } from '@/api/categories';
-import { fetchLanguages } from '@/api/languages';
+import useCategories from '@/hooks/use-categories';
+import usePlaylists from '@/hooks/use-playlists';
+import useArtists from '@/hooks/use-artists';
+import useLanguages from '@/hooks/use-languages';
 
 export const useFormData = () => {
-  const { data: playlistsData } = useQuery({
-    queryKey: ['playlists'],
-    queryFn: () => getPlaylists(),
-  });
-
-  const { data: artistsData } = useQuery({
-    queryKey: ['artists'],
-    queryFn: () => fetchArtists(),
-  });
-
-  const { data: categoriesData } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => fetchCategories(),
-  });
-
-  const { data: languagesData } = useQuery({
-    queryKey: ['languages'],
-    queryFn: () => fetchLanguages(),
-  });
+  const { data: playlistsData } = usePlaylists();
+  const { data: artistsData } = useArtists();
+  const { data: categoriesData } = useCategories();
+  const { data: languagesData } = useLanguages();
 
   const playlistOptions = useMemo(
     () => playlistsData?.data.records ?? [],

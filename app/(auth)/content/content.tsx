@@ -1,17 +1,16 @@
 'use client';
-
-import { fetchCategories } from '@/api/categories';
 import TopBar from '@/components/common/top-bar';
 import MainLayout from '@/components/layout/main-layout';
 import { Button } from '@/components/ui/button';
 import { Search } from '@/components/ui/search';
 import { AudioData, AudioFetchResponse } from '@/interfaces/audios';
-import { useQuery } from '@tanstack/react-query';
+// import { useQuery } from '@tanstack/react-query';
 import { PlusIcon, Shapes } from 'lucide-react';
 
 import { useRouter } from 'next/navigation';
 import { useFilters } from '@/hooks/use-filters';
 import { useMemo } from 'react';
+import { useCategories } from '@/hooks/use-categories';
 import CardSkeleton from '@/components/ui/skeletons/card-skeleton';
 import ContentFilters from './_components/content-filters';
 import { useContentData } from './_hooks/use-content-data';
@@ -21,10 +20,7 @@ import ContentList from './_components/content-list';
 const Content = () => {
   const router = useRouter();
 
-  const { data: categoriesData } = useQuery({
-    queryKey: ['categories'],
-    queryFn: () => fetchCategories(1, 100),
-  });
+  const { data: categoriesData } = useCategories(1, 100);
 
   const categoryOptions = useMemo(
     () => categoriesData?.data.records ?? [],

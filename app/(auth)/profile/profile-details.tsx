@@ -17,13 +17,13 @@ import { Input } from '@/components/ui/input';
 import { useCreateForm, BaseFormData } from '@/contexts/form-context';
 import { compose, isEmail, isPhoneNumber, minLength } from '@/validation';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { logout } from '@/api/auth';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 // import { uploadFile } from '@/api/files';
 import { LocalStorageService } from '@/services/local-storage-service';
 import { toast } from '@/components/ui/toast';
 import { fetchAdminById, updateAdmin } from '@/api/admin';
-import { useAuth } from '@/contexts/auth-context';
+// import { useAuth } from '@/contexts/auth-context';
+import { useLogout } from '@/hooks/use-logout';
 
 interface ProfileFormData extends BaseFormData {
   name: string;
@@ -51,7 +51,7 @@ interface ProfileFormData extends BaseFormData {
 // };
 
 const ProfileDetails = () => {
-  const router = useRouter();
+  // const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const userId = LocalStorageService.get('userId');
 
@@ -60,7 +60,7 @@ const ProfileDetails = () => {
   // const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   // const [isDeletingImage, setIsDeletingImage] = useState(false);
-  const { onLogout } = useAuth();
+  const { mutate: triggerLogout, isPending: isLoggingOut } = useLogout();
 
   const { data: userData } = useQuery({
     queryKey: ['admin-user', userId],
@@ -68,14 +68,7 @@ const ProfileDetails = () => {
     enabled: !!userId,
   });
 
-  const logoutMutation = useMutation({
-    mutationFn: () =>
-      logout({ device: LocalStorageService.get('device') || '' }),
-    onSuccess: () => {
-      onLogout();
-      router.push('/login');
-    },
-  });
+  // logout handled by useLogout hook
 
   // const uploadImageMutation = useMutation<
   //   UploadFileResponse,
@@ -281,7 +274,7 @@ const ProfileDetails = () => {
   };
 
   const handleLogout = async () => {
-    logoutMutation.mutate();
+    triggerLogout();
   };
 
   // const getCurrentAvatarUrl = () => {
@@ -471,8 +464,12 @@ const ProfileDetails = () => {
         <Card className="shadow-none">
           <CardContent className="flex items-center justify-between">
             <span className="font-semibold">Logout</span>
-            <Button variant="destructive" onClick={handleLogout}>
-              Logout
+            <Button
+              variant="destructive"
+              onClick={handleLogout}
+              disabled={isLoggingOut}
+            >
+              {isLoggingOut ? 'Logging out...' : 'Logout'}
             </Button>
           </CardContent>
         </Card>

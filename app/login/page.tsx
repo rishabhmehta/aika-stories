@@ -1,6 +1,4 @@
 'use client';
-
-import { useRouter } from 'next/navigation';
 import {
   Card,
   CardContent,
@@ -11,51 +9,26 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
-import { LocalStorageService } from '@/services/local-storage-service';
-import { toast } from '@/components/ui/toast';
+// removed unused LocalStorageService & toast after refactor
 // import Image from 'next/image';
 // import Logo from '@/public/saarthi.svg';
 import { useRedirectIfAuth } from '@/hooks/use-redirect-if-auth';
-import { useMutation } from '@tanstack/react-query';
-import { authQueries } from '@/api/auth/auth';
-import { login } from '@/api/auth';
 import { LoginRequest } from '@/interfaces/auth';
-import { useAuth } from '@/contexts/auth-context';
+import { useLogin } from '@/hooks/use-login';
+import { getClientDevice } from '@/utils/client-device';
 
 export default function LoginPage() {
-  const router = useRouter();
   useRedirectIfAuth();
-  const { onLogin } = useAuth();
-
-  const { mutate: loginUser, isPending: isSubmitting } = useMutation({
-    mutationKey: [authQueries.login.Key],
-    mutationFn: (data: LoginRequest) => login(data),
-    onSuccess(data) {
-      onLogin(data);
-      toast.success('Login successful');
-      router.replace('/');
-    },
-    onError() {
-      toast.failed('Login failed');
-    },
-  });
+  const { mutate: loginUser, isPending: isSubmitting } = useLogin();
 
   const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (!LocalStorageService.get<string>('device')) {
-      LocalStorageService.set<string>('device', crypto.randomUUID());
-    }
-    const device = LocalStorageService.get<string>('device');
-
+    const deviceInfo = getClientDevice();
     const payload = {
       email: e.currentTarget.email.value,
       password: e.currentTarget.password.value,
-      device,
-      deviceType: 'WEB',
-      deviceModel: navigator.userAgent,
-      osVersion: navigator.platform,
-      appVersion: navigator.appVersion,
+      ...deviceInfo,
     };
     loginUser(payload as LoginRequest);
   };

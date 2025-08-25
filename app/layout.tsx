@@ -6,6 +6,7 @@ import './design-tokens.css';
 import { ReactQueryProvider } from '@/contexts/react-query-context';
 import { Toaster } from 'sonner';
 import { Suspense } from 'react';
+import { AuthProvider } from '@/contexts/auth-context';
 
 export const metadata: Metadata = {
   title: 'Aika Stories',
@@ -21,10 +22,12 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased" suppressHydrationWarning>
-        <ReactQueryProvider>
-          <Suspense fallback={<h1>Loading...</h1>}>{children}</Suspense>
-        </ReactQueryProvider>
-        <Toaster />
+        <AuthProvider>
+          <ReactQueryProvider>
+            <Suspense fallback={<h1>Loading...</h1>}>{children}</Suspense>
+          </ReactQueryProvider>
+          <Toaster />
+        </AuthProvider>
       </body>
     </html>
   );

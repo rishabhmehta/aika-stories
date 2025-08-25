@@ -1,6 +1,21 @@
 import { ApiResponse } from '..';
 
 export type LoginResponse = ApiResponse<LoginData>;
+export type LoginRequest = {
+  email: string;
+  password: string;
+  device?: string;
+  deviceType?: string;
+  deviceModel?: string;
+  osVersion?: string;
+  appVersion?: string;
+};
+
+export type LogoutRequest = {
+  device: string;
+};
+
+export type LogoutResponse = ApiResponse<unknown>;
 
 export interface LoginData {
   accessToken: string;

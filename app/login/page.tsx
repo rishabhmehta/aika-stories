@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Card,
@@ -13,67 +12,53 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { LocalStorageService } from '@/services/local-storage-service';
-import { PERMISSION_STORAGE_KEY } from '@/contexts/permission-context';
-import { loginAction } from './action';
 import { toast } from '@/components/ui/toast';
 // import Image from 'next/image';
 // import Logo from '@/public/saarthi.svg';
-import Loading from '@/components/ui/loading';
+import { useRedirectIfAuth } from '@/hooks/use-redirect-if-auth';
+import { useMutation } from '@tanstack/react-query';
+import { authQueries } from '@/api/auth/auth';
+import { login } from '@/api/auth';
+import { LoginRequest } from '@/interfaces/auth';
+import { useAuth } from '@/contexts/auth-context';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  useRedirectIfAuth();
+  const { onLogin } = useAuth();
 
-  useEffect(() => {
-    const userPermissions = LocalStorageService.get(PERMISSION_STORAGE_KEY);
-    if (userPermissions) {
-      router.push('/');
-    }
-    setIsLoading(false);
-  }, [router]);
+  const { mutate: loginUser, isPending: isSubmitting } = useMutation({
+    mutationKey: [authQueries.login.Key],
+    mutationFn: (data: LoginRequest) => login(data),
+    onSuccess(data) {
+      onLogin(data);
+      toast.success('Login successful');
+      router.replace('/');
+    },
+    onError() {
+      toast.failed('Login failed');
+    },
+  });
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  const onSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (isSubmitting) return;
-    try {
-      setIsSubmitting(true);
-      const formData = new FormData(e.currentTarget);
-      const device =
-        LocalStorageService.get<string>('device') || crypto.randomUUID();
-      formData.append('device', device); // Add device info if needed
-      formData.append('deviceType', 'WEB');
-      const response = await loginAction(undefined, formData);
 
-      if (response?.success && response.data) {
-        // LocalStorageService.set(
-        //   PERMISSION_STORAGE_KEY,
-        //   response.data.user.globalPermissions,
-        // );
-        LocalStorageService.set('device', device);
-        LocalStorageService.set('token', response.data.accessToken);
-        LocalStorageService.set('refreshToken', response.data.refreshToken);
-        LocalStorageService.set('userId', response.data.user.id);
-        toast.success('Login successful', response.message);
-        router.replace('/');
-        return;
-      }
-
-      toast.failed('Login failed', 'Please enter correct email and password');
-    } catch {
-      toast.failed('Login failed', 'Something went wrong. Please try again.');
-    } finally {
-      setIsSubmitting(false);
+    if (!LocalStorageService.get<string>('device')) {
+      LocalStorageService.set<string>('device', crypto.randomUUID());
     }
-  }
+    const device = LocalStorageService.get<string>('device');
 
-  if (isLoading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        <Loading />
-      </div>
-    );
-  }
+    const payload = {
+      email: e.currentTarget.email.value,
+      password: e.currentTarget.password.value,
+      device,
+      deviceType: 'WEB',
+      deviceModel: navigator.userAgent,
+      osVersion: navigator.platform,
+      appVersion: navigator.appVersion,
+    };
+    loginUser(payload as LoginRequest);
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center">

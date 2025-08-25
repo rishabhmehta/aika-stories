@@ -90,11 +90,11 @@ export const columns: ColumnDef<Notification>[] = [
   },
   {
     accessorKey: 'deliveryType',
-    header: 'Status',
+    header: 'Delivery Type',
     cell: ({ row }) => {
       const deliveryType = row.getValue('deliveryType') as string;
       const variant = deliveryType === 'scheduled' ? 'inactive' : 'active';
-      const label = deliveryType === 'scheduled' ? 'Scheduled' : 'Sent';
+      const label = formatSentTo(deliveryType.toLowerCase());
       return (
         <Badge variant={variant} className="capitalize">
           {label}
@@ -180,10 +180,10 @@ export function AllNotifications() {
     {
       id: 'deliveryType',
       icon: CircleDashed,
-      placeholder: 'Status',
+      placeholder: 'Delivery Type',
       options: [
-        { value: 'IMMEDIATE', label: 'Sent' },
-        { value: 'SCHEDULED', label: 'Scheduled' },
+        { value: 'IMMEDIATE', label: 'Immediate' },
+        { value: 'SCHEDULED', label: 'Scheduleds' },
       ],
     },
   ];

@@ -10,10 +10,9 @@ import {
 import { Avatar, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { AudioPlayer } from '@/components/ui/audio-player';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { generateSignedUrl } from '@/api/files';
-import { getPlaylistById } from '@/api/playlists';
-import { playlistQueries } from '@/api/playlists/playlists';
+import { usePlaylistById } from '../_hooks/use-playlist-by-id';
 
 export default function ViewPlaylistDialog({
   open,
@@ -27,15 +26,7 @@ export default function ViewPlaylistDialog({
   const audioRefs = useRef<Map<number, HTMLAudioElement>>(new Map());
   const currentlyPlayingRef = useRef<number | null>(null);
 
-  const {
-    data: apiResponse,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: [playlistQueries.playlists.key, playlistId],
-    queryFn: () => getPlaylistById(playlistId),
-    enabled: !!playlistId,
-  });
+  const { data: apiResponse, isLoading, error } = usePlaylistById(playlistId);
 
   const playlist = apiResponse?.data;
 

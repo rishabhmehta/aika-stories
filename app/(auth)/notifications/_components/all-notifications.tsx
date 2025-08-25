@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import TopBar from '@/components/common/top-bar';
 import PaginatedDataTable from '@/components/ui/paginated-data-table';
 import { Button } from '@/components/ui/button';
@@ -12,12 +11,11 @@ import { Select } from '@/components/ui/select';
 import MainLayout from '@/components/layout/main-layout';
 import { Notification } from '@/interfaces/notifications';
 import { ColumnDef } from '@tanstack/react-table';
-import { getNotifications } from '@/api/notifications';
+import { useNotifications } from '../_hooks/use-notifications';
 import { CircleDashed, ListFilter } from 'lucide-react';
 import { useFilters } from '@/hooks/use-filters';
 import { NotificationsActions } from './actions-menu';
 import { formatSentTo } from '@/utils/notification-utils';
-import { notificationsQueries } from '@/api/notifications/notifications';
 import { typeStyles } from '@/constants';
 import Link from 'next/link';
 
@@ -124,37 +122,25 @@ export function AllNotifications() {
     },
   });
 
-  const { data, isLoading } = useQuery({
-    queryKey: [
-      notificationsQueries.notifications.Key,
-      currentPage,
-      selectedFilters,
-    ],
-    queryFn: () => {
-      const params: Record<string, number | string> = {
-        page: currentPage,
-        limit: 10,
-      };
+  const params: Record<string, number | string> = {
+    page: currentPage,
+    limit: 10,
+  };
 
-      if (selectedFilters?.search) {
-        params.search = String(selectedFilters.search);
-      }
-      if (
-        selectedFilters?.deliveryType &&
-        selectedFilters.deliveryType !== 'all'
-      ) {
-        params.deliveryType = String(selectedFilters.deliveryType);
-      }
-      if (
-        selectedFilters?.notificationType &&
-        selectedFilters.notificationType !== 'all'
-      ) {
-        params.type = String(selectedFilters.notificationType);
-      }
+  if (selectedFilters?.search) {
+    params.search = String(selectedFilters.search);
+  }
+  if (selectedFilters?.deliveryType && selectedFilters.deliveryType !== 'all') {
+    params.deliveryType = String(selectedFilters.deliveryType);
+  }
+  if (
+    selectedFilters?.notificationType &&
+    selectedFilters.notificationType !== 'all'
+  ) {
+    params.type = String(selectedFilters.notificationType);
+  }
 
-      return getNotifications(params);
-    },
-  });
+  const { data, isLoading } = useNotifications(params);
 
   const notifications = data?.data?.records || [];
   const totalPages = data?.data?.total || 1;

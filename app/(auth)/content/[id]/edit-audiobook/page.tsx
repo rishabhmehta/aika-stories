@@ -3,25 +3,20 @@
 import { useParams, useRouter } from 'next/navigation';
 import React from 'react';
 import AudiobookForm from '../../_components/audiobook-form/index';
-import { fetchAudioById } from '@/api/audios';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueryClient } from '@tanstack/react-query';
 import { CreateAudioRequest } from '@/interfaces/audios';
 import { toast } from '@/components/ui/toast';
 import useUpdateContent from '../../_hooks/use-update-audiobook';
 import useDeleteContent from '../../_hooks/use-delete-audiobook';
 import { audioQueries } from '@/api/audios/audios';
+import { useContentById } from '../../_hooks/use-content-by-id';
 
 const Page = () => {
   const params = useParams();
   const router = useRouter();
   const contentId = params.id as string;
 
-  const { data: contentData, isLoading } = useQuery({
-    queryKey: ['content', contentId],
-    queryFn: () => fetchAudioById(contentId),
-    enabled: !!contentId,
-    refetchOnWindowFocus: false,
-  });
+  const { data: contentData, isLoading } = useContentById(contentId);
 
   const content = contentData?.data || undefined;
 

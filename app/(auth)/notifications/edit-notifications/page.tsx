@@ -1,11 +1,10 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
 import { AddNotificationFormPage } from '../_components/notification-form';
 import { NotificationFormPayload } from '@/interfaces/notifications';
-import { getNotificationsById } from '@/api/notifications';
+import { useNotificationById } from '../_hooks/use-notification-by-id';
 import { useUpdateNotification } from '@/hooks/mutations/use-notifications';
 
 export default function EditNotificationPage() {
@@ -14,11 +13,9 @@ export default function EditNotificationPage() {
 
   const notificationId = searchParams.get('id');
 
-  const { data: notificationData, isLoading } = useQuery({
-    queryKey: ['notifications', notificationId],
-    queryFn: () => getNotificationsById(notificationId as string),
-    enabled: !!notificationId,
-  });
+  const { data: notificationData, isLoading } = useNotificationById(
+    notificationId || undefined,
+  );
 
   const rawNotification = notificationData?.data;
 

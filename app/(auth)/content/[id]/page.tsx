@@ -3,8 +3,7 @@
 import { useParams } from 'next/navigation';
 // import { Avatar, AvatarImage } from '@/components/ui/avatar';
 // import { AudioPlayer } from '@/components/ui/audio-player';
-import { useQuery } from '@tanstack/react-query';
-import { fetchAudioById } from '@/api/audios';
+import { useContentById } from '../_hooks/use-content-by-id';
 // import { getPresignedUrl } from '@/api/upload';
 import AudiobookForm from '../_components/audiobook-form/index';
 
@@ -13,15 +12,7 @@ export default function AudiobookModal() {
 
   const contentId = params.id as string;
 
-  const {
-    data: apiResponse,
-    isLoading,
-    error,
-  } = useQuery({
-    queryKey: ['content', contentId],
-    queryFn: () => fetchAudioById(contentId),
-    enabled: !!contentId,
-  });
+  const { data: apiResponse, isLoading, error } = useContentById(contentId);
 
   const content = apiResponse?.data;
   // const audioFile = content?.audioFile;

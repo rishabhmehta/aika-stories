@@ -1,8 +1,7 @@
 'use client';
 
 import { useSearchParams } from 'next/navigation';
-import { getPlaylistById } from '@/api/playlists';
-import { useQuery } from '@tanstack/react-query';
+import { usePlaylistById } from '../_hooks/use-playlist-by-id';
 import { AddPlaylistFormPage } from '../_components/playlist-form';
 
 export default function EditPlaylistPage() {
@@ -10,11 +9,9 @@ export default function EditPlaylistPage() {
 
   const playlistId = searchParams.get('id');
 
-  const { data: playlistData, isLoading } = useQuery({
-    queryKey: ['playlists', playlistId],
-    queryFn: () => getPlaylistById(playlistId as string),
-    enabled: !!playlistId,
-  });
+  const { data: playlistData, isLoading } = usePlaylistById(
+    playlistId || undefined,
+  );
 
   if (isLoading) {
     return <div>Loading playlist data...</div>;

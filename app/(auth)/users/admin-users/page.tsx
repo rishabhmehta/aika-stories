@@ -29,11 +29,9 @@ import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
 import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
-import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { adminQueries } from '@/api/admin/admin';
 import { Admin, USER_TYPE, uniqueRoles, UserType } from '@/interfaces/admin';
-import { fetchAdmins } from '@/api/admin';
 import { useDeleteAdmin } from '@/hooks/mutations/use-admins';
+import { useAdminUsers } from '../_hooks/use-admin-users';
 import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { formatSentTo } from '@/utils/notification-utils';
@@ -58,13 +56,7 @@ export default function UsersTablePage() {
     },
   });
 
-  const { data: adminsData, isLoading } = useQuery({
-    queryKey: [adminQueries.admin.key, filters],
-    queryFn: () => {
-      return fetchAdmins(filters);
-    },
-    placeholderData: keepPreviousData,
-  });
+  const { data: adminsData, isLoading } = useAdminUsers(filters);
 
   const adminUsers = adminsData?.data?.records;
   const totalCount = adminsData?.data?.total || 0;

@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Playlist } from '@/interfaces/playlist';
 import { ColumnDef } from '@tanstack/react-table';
-import { useQuery } from '@tanstack/react-query';
-import { getPlaylists } from '@/api/playlists';
+import { usePlaylists as usePlaylistsList } from '../_hooks/use-playlists';
 import {
   CircleDashed,
   Crown,
@@ -24,7 +23,6 @@ import MainLayout from '@/components/layout/main-layout';
 import { Select } from '@/components/ui/select';
 import { PlaylistActions } from './action-menu';
 import Link from 'next/link';
-import { playlistQueries } from '@/api/playlists/playlists';
 import ViewPlaylistDialog from './view-playlist-dialog';
 
 export function AllPlaylists() {
@@ -39,12 +37,8 @@ export function AllPlaylists() {
     },
   });
 
-  const { data, isLoading } = useQuery({
-    queryKey: [playlistQueries.playlists.key, currentPage, selectedFilters],
-    queryFn: () => {
-      return getPlaylists(selectedFilters);
-    },
-  });
+  const params = { ...selectedFilters, page: currentPage, limit: 10 };
+  const { data, isLoading } = usePlaylistsList(params);
 
   const playlists = data?.data.records || [];
   const totalPages = data?.data?.total || 1;

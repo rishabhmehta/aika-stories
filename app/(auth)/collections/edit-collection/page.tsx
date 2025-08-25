@@ -1,8 +1,7 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { getCollectionById } from '@/api/collection';
-import { useQuery } from '@tanstack/react-query';
+import { useCollectionById } from '../_hooks/use-collection-by-id';
 import { Collection, CreateCollectionPayload } from '@/interfaces/collections';
 import { Playlist } from '@/interfaces/playlist';
 import { toast } from '@/components/ui/toast';
@@ -16,11 +15,9 @@ export default function EditCollectionPage() {
 
   const collectionId = searchParams.get('id');
 
-  const { data: collectionData, isLoading } = useQuery({
-    queryKey: ['collections', collectionId],
-    queryFn: () => getCollectionById(collectionId as string),
-    enabled: !!collectionId,
-  });
+  const { data: collectionData, isLoading } = useCollectionById(
+    collectionId || undefined,
+  );
 
   const rawCollection = collectionData?.data;
   const playlists = collectionData?.data?.collectionPlaylists || [];

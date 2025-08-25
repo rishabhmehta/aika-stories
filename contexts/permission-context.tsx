@@ -1,10 +1,13 @@
 'use client';
 
 // import { getMyPermissions } from '@/api/admin';
-import { useQuery } from '@tanstack/react-query';
 import React, { createContext, useContext, useEffect } from 'react';
 import type { LoginResponse } from '@/interfaces/auth';
 import { LocalStorageService } from '@/services/local-storage-service';
+import {
+  usePermissions,
+  PERMISSION_STORAGE_KEY as PERM_KEY,
+} from '@/hooks/use-permissions';
 
 export type Module =
   | 'categories'
@@ -57,30 +60,7 @@ export const PermissionProvider: React.FC<PermissionProviderProps> = ({
     isError,
     error,
     refetch,
-  } = useQuery({
-    queryKey: ['permissions'],
-    queryFn: async () => {
-      return LocalStorageService.get<LoginResponse>(PERMISSION_STORAGE_KEY);
-      // Try to get permissions from local storage first
-      // const cachedPermissions = LocalStorageService.get<LoginResponse>(
-      //   PERMISSION_STORAGE_KEY,
-      // );
-
-      // if (cachedPermissions) {
-      //   return cachedPermissions;
-      // }
-
-      // If not in local storage, fetch from API
-      // const permissions = await getPermissions();
-
-      // // Store in local storage for future use
-      // if (permissions) {
-      //   LocalStorageService.set(PERMISSION_STORAGE_KEY, permissions);
-      // }
-
-      // return permissions;
-    },
-  });
+  } = usePermissions();
 
   // Update local storage when permissions data changes
   useEffect(() => {
@@ -111,7 +91,7 @@ export const PermissionProvider: React.FC<PermissionProviderProps> = ({
 
   // Function to clear permissions from local storage (useful for logout)
   const clearPermissions = () => {
-    LocalStorageService.remove(PERMISSION_STORAGE_KEY);
+    LocalStorageService.remove(PERM_KEY);
     refetch();
   };
 

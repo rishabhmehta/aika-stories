@@ -6,8 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Collection } from '@/interfaces/collections';
 import { ColumnDef } from '@tanstack/react-table';
-import { useQuery } from '@tanstack/react-query';
-import { getCollections } from '@/api/collection';
+import { useCollections } from '../_hooks/use-collections';
 import { CircleDashed } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { useFilters } from '@/hooks/use-filters';
@@ -16,7 +15,6 @@ import { useState } from 'react';
 import MainLayout from '@/components/layout/main-layout';
 import { Select } from '@/components/ui/select';
 import { CollectionActions } from './action-menu';
-import { collectionsQueries } from '@/api/collection/collections';
 import Link from 'next/link';
 
 export const columns: ColumnDef<Collection>[] = [
@@ -123,16 +121,12 @@ export function AllCollections() {
     },
   });
 
-  const { data, isLoading } = useQuery({
-    queryKey: [
-      collectionsQueries.collections.Key,
-      currentPage,
-      selectedFilters,
-    ],
-    queryFn: () => {
-      return getCollections(selectedFilters);
-    },
-  });
+  const params = {
+    ...selectedFilters,
+    page: currentPage,
+    limit: 10,
+  } as Record<string, unknown>;
+  const { data, isLoading } = useCollections(params);
 
   const collections = data?.data?.records || [];
   const totalPages = data?.data?.total || 1;

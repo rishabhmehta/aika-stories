@@ -16,12 +16,13 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { useCreateForm, BaseFormData } from '@/contexts/form-context';
 import { compose, isEmail, isPhoneNumber, minLength } from '@/validation';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 // import { useRouter } from 'next/navigation';
 // import { uploadFile } from '@/api/files';
 import { LocalStorageService } from '@/services/local-storage-service';
 import { toast } from '@/components/ui/toast';
-import { fetchAdminById, updateAdmin } from '@/api/admin';
+import { updateAdmin } from '@/api/admin';
+import { useAdminById } from '@/hooks/use-admin-by-id';
 // import { useAuth } from '@/contexts/auth-context';
 import { useLogout } from '@/hooks/use-logout';
 
@@ -62,11 +63,9 @@ const ProfileDetails = () => {
   // const [isDeletingImage, setIsDeletingImage] = useState(false);
   const { mutate: triggerLogout, isPending: isLoggingOut } = useLogout();
 
-  const { data: userData } = useQuery({
-    queryKey: ['admin-user', userId],
-    queryFn: () => fetchAdminById(userId as string),
-    enabled: !!userId,
-  });
+  const { data: userData } = useAdminById(
+    typeof userId === 'string' ? userId : undefined,
+  );
 
   // logout handled by useLogout hook
 

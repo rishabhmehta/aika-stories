@@ -6,6 +6,7 @@ import {
   AdminFetchedResponse,
   AdminUpdateRequest,
   AdminCreateRequest,
+  Admin,
 } from '@/interfaces/admin';
 import { ApiResponse } from '@/interfaces';
 import { adminQueries } from './admin';
@@ -55,10 +56,8 @@ export const fetchAdmins = async (params: {
   return response.data;
 };
 
-export const fetchAdminById = async (
-  adminId: string,
-): Promise<ApiResponse<AdminFetchedResponse>> => {
-  const response = await axiosInstance.get<ApiResponse<AdminFetchedResponse>>(
+export const fetchAdminById = async (adminId: string) => {
+  const response = await axiosInstance.get<ApiResponse<Admin>>(
     adminQueries.adminById(adminId).endpoint,
   );
   return response.data;

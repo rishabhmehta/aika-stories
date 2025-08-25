@@ -1,14 +1,10 @@
 import { axiosInstance } from '@/services/api/api-service';
 import { userQueries } from './users';
 import {
-  AdminUser,
   AppUser,
-  CreateAdminUserRequest,
-  GetAdminUsersResponse,
   GetAppUsersResponse,
   GetConversationsResponse,
   GetUserChatHistoryResponse,
-  UpdateAdminUserRequest,
   UserStatus,
 } from '@/interfaces/users';
 import { ApiResponse } from '@/interfaces';
@@ -118,42 +114,6 @@ export const getUserChatHistory = async (
   return response.data;
 };
 
-export const getAdminUsers = async (
-  params: UserParams,
-): Promise<ApiResponse<GetAdminUsersResponse>> => {
-  const response = await axiosInstance.get(
-    userQueries.admin.endpoint + buildDashboardQuery(params),
-  );
-  return response.data;
-};
-
-export const getAdminUserById = async (
-  id: string,
-): Promise<ApiResponse<AdminUser>> => {
-  const response = await axiosInstance.get(
-    userQueries.admin.endpoint + `/${id}`,
-  );
-  return response.data;
-};
-
-export const createAdminUser = async (
-  data: CreateAdminUserRequest,
-): Promise<ApiResponse<AdminUser>> => {
-  const response = await axiosInstance.post(userQueries.admin.endpoint, data);
-  return response.data;
-};
-
-export const updateAdminUser = async (
-  id: string,
-  data: UpdateAdminUserRequest,
-): Promise<ApiResponse<AdminUser>> => {
-  const response = await axiosInstance.patch(
-    userQueries.admin.endpoint + `/${id}`,
-    data,
-  );
-  return response.data;
-};
-
 export const deleteAdminUser = async (
   id: string,
 ): Promise<ApiResponse<void>> => {
@@ -179,15 +139,6 @@ export const downloadAllUsers = async (): Promise<
 > => {
   const response = await axiosInstance.get(
     userQueries.user.endpoint + '?limit=-1',
-  );
-  return response.data;
-};
-
-export const downloadAllAdminUsers = async (): Promise<
-  ApiResponse<GetAdminUsersResponse>
-> => {
-  const response = await axiosInstance.get(
-    userQueries.admin.endpoint + '?limit=-1',
   );
   return response.data;
 };

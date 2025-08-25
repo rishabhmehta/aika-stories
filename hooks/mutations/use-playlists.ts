@@ -22,7 +22,7 @@ export function useCreatePlaylist(
     mutationKey: [playlistQueries.playlists.key],
     mutationFn: (payload: PostPlaylistRequest) => postPlaylist(payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [playlistQueries.playlists.key] });
+      qc.invalidateQueries({ queryKey: playlistQueries.playlists.key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -44,7 +44,8 @@ export function useUpdatePlaylist(
     mutationFn: (payload: Partial<PostPlaylistRequest>) =>
       updatePlaylistById(id, payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [playlistQueries.playlists.key] });
+      qc.invalidateQueries({ queryKey: playlistQueries.playlists.key });
+      qc.invalidateQueries({ queryKey: playlistQueries.playlistById(id).key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -59,7 +60,7 @@ export function useDeletePlaylist(
   return useMutation({
     mutationFn: (id: string | number) => deletePlaylist(id),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [playlistQueries.playlists.key] });
+      qc.invalidateQueries({ queryKey: playlistQueries.playlists.key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

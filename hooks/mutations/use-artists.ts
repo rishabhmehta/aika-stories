@@ -14,10 +14,9 @@ export function useCreateArtist(
   const qc = useQueryClient();
   const { onSuccess, ...rest } = options || {};
   return useMutation({
-    mutationKey: [artistQueries.artist.Key],
     mutationFn: (payload: { title: string }) => createArtist(payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [artistQueries.artist.Key] });
+      qc.invalidateQueries({ queryKey: artistQueries.artist.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -33,7 +32,8 @@ export function useUpdateArtist(
   return useMutation({
     mutationFn: (payload: { title: string }) => updateArtist(id, payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [artistQueries.artist.Key] });
+      qc.invalidateQueries({ queryKey: artistQueries.artist.Key });
+      qc.invalidateQueries({ queryKey: artistQueries.artistById(id).Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -48,7 +48,7 @@ export function useDeleteArtist(
   return useMutation({
     mutationFn: (id: string) => deleteArtistSoft(id),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [artistQueries.artist.Key] });
+      qc.invalidateQueries({ queryKey: artistQueries.artist.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

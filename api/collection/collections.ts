@@ -1,16 +1,14 @@
 export const collectionsQueries = {
   collections: {
-    Key: 'collections',
+    Key: ['collections'],
     endpoint: `/admin/collections`,
   },
   collectionById: (id: string) => ({
-    Key: 'collection',
+    Key: ['collection', id],
     endpoint: `/admin/collections/${id}`,
   }),
-  deleteCollection: (id: string, soft: boolean) => ({
-    Key: 'collection',
-    endpoint: soft
-      ? `/admin/collections/soft/${id}`
-      : `/admin/collections/hard/${id}`,
+  deleteCollection: (id: string) => ({
+    Key: ['collection', id],
+    endpoint: `/admin/collections/soft/${id}`,
   }),
 };

@@ -1,14 +1,14 @@
 export const artistQueries = {
   artist: {
-    Key: 'artist',
+    Key: ['artists'],
     endpoint: `/admin/artists`,
   },
   artistById: (id: string) => ({
-    Key: 'artist',
+    Key: ['artist', id],
     endpoint: `/admin/artists/${id}`,
   }),
-  deleteArtist: (id: string, soft: boolean) => ({
-    Key: 'artist',
-    endpoint: soft ? `/admin/artists/soft/${id}` : `/admin/artists/hard/${id}`,
+  deleteArtist: (id: string) => ({
+    Key: ['artist', id],
+    endpoint: `/admin/artists/soft/${id}`,
   }),
 };

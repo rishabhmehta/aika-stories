@@ -1,6 +1,6 @@
 export const dashboardQueries = {
   dashboard: {
-    Key: 'dashboard',
+    Key: ['dashboard'],
     endpoint: `/admin/dashboard`,
   },
 };

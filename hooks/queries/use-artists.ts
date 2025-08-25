@@ -12,7 +12,7 @@ export const useArtists = (
   enabled: boolean = true,
 ) => {
   return useQuery({
-    queryKey: [artistQueries.artist.Key, page, limit],
+    queryKey: [...artistQueries.artist.Key, page, limit],
     queryFn: () => fetchArtists(page, limit),
     enabled,
   });

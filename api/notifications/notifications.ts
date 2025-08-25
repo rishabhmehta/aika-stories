@@ -1,10 +1,10 @@
 export const notificationsQueries = {
   notifications: {
-    Key: 'notifications',
+    Key: ['notifications'],
     endpoint: `/admin/custom-notifications`,
   },
   notificationById: (id: string) => ({
-    Key: 'notifications',
+    Key: ['notifications', id],
     endpoint: `/admin/custom-notifications/${id}`,
   }),
 };

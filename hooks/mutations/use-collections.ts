@@ -27,7 +27,7 @@ export function useCreateCollection(
     mutationKey: [collectionsQueries.collections.Key],
     mutationFn: (payload: CreateCollectionPayload) => createCollection(payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [collectionsQueries.collections.Key] });
+      qc.invalidateQueries({ queryKey: collectionsQueries.collections.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -49,7 +49,10 @@ export function useUpdateCollection(
     mutationFn: (data: Partial<CreateCollectionPayload>) =>
       updateCollection(id, data),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [collectionsQueries.collections.Key] });
+      qc.invalidateQueries({ queryKey: collectionsQueries.collections.Key });
+      qc.invalidateQueries({
+        queryKey: collectionsQueries.collectionById(id).Key,
+      });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -65,7 +68,7 @@ export function useDeleteCollection(
   return useMutation({
     mutationFn: () => deleteCollection(id),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [collectionsQueries.collections.Key] });
+      qc.invalidateQueries({ queryKey: collectionsQueries.collections.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

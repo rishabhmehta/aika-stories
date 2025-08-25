@@ -1,14 +1,14 @@
 export const audioQueries = {
   audio: {
-    Key: 'content',
+    Key: ['audios'],
     endpoint: `/admin/audios`,
   },
   audioById: (id: string) => ({
-    Key: 'content',
+    Key: ['audio', id],
     endpoint: `/admin/audios/${id}`,
   }),
   deleteAudio: (id: string) => ({
-    Key: 'content',
+    Key: ['audio', id],
     endpoint: `/admin/audios/soft/${id}`,
   }),
 };

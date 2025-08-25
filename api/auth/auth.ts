@@ -1,21 +1,21 @@
 export const authQueries = {
   login: {
-    Key: 'login',
+    Key: ['login'],
     endpoint: `/admin/auth/login`,
   },
 
   refreshToken: {
-    Key: 'refresh-token',
+    Key: ['refresh-token'],
     endpoint: `/admin/auth/refresh-token`,
   },
 
   logout: {
-    Key: 'logout',
+    Key: ['logout'],
     endpoint: `/admin/auth/logout`,
   },
 
   getProfileById: (userId: string) => ({
-    Key: 'fetch-profile',
+    Key: ['profile', userId],
     endpoint: `/admin/auth/profile/${userId}`,
   }),
 };

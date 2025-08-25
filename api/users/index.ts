@@ -114,15 +114,6 @@ export const getUserChatHistory = async (
   return response.data;
 };
 
-export const deleteAdminUser = async (
-  id: string,
-): Promise<ApiResponse<void>> => {
-  const response = await axiosInstance.delete(
-    userQueries.admin.endpoint + `/${id}`,
-  );
-  return response.data;
-};
-
 export const updateUserStatus = async (
   id: string,
   data: UserStatus,

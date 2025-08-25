@@ -1,16 +1,14 @@
 export const categoryQueries = {
   categories: {
-    Key: 'categories',
+    Key: ['categories'],
     endpoint: `/admin/categories`,
   },
   categoryById: (id: string) => ({
-    Key: 'category',
+    Key: ['category', id],
     endpoint: `/admin/categories/${id}`,
   }),
-  deleteCategory: (id: string, soft: boolean) => ({
-    Key: 'category',
-    endpoint: soft
-      ? `/admin/categories/soft/${id}`
-      : `/admin/categories/hard/${id}`,
+  deleteCategory: (id: string) => ({
+    Key: ['category', id],
+    endpoint: `/admin/categories/soft/${id}`,
   }),
 };

@@ -28,7 +28,7 @@ export function useCreateLanguage(
     mutationFn: (payload: Omit<LanguageRecord, '_id'>) =>
       createLanguage(payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [languageQueries.language.Key] });
+      qc.invalidateQueries({ queryKey: languageQueries.language.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -50,7 +50,8 @@ export function useUpdateLanguage(
     mutationFn: (payload: Partial<Omit<LanguageRecord, 'id'>>) =>
       updateLanguage(id, payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [languageQueries.language.Key] });
+      qc.invalidateQueries({ queryKey: languageQueries.language.Key });
+      qc.invalidateQueries({ queryKey: languageQueries.languageById(id).Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -65,7 +66,7 @@ export function useDeleteLanguage(
   return useMutation({
     mutationFn: (id: string) => deleteLanguage(id),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [languageQueries.language.Key] });
+      qc.invalidateQueries({ queryKey: languageQueries.language.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

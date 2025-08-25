@@ -8,7 +8,7 @@ import { languageQueries } from '@/api/languages/languages';
  */
 export const useLanguages = (enabled: boolean = true) => {
   return useQuery({
-    queryKey: [languageQueries.language.Key],
+    queryKey: [...languageQueries.language.Key],
     queryFn: () => fetchLanguages(),
     enabled,
   });

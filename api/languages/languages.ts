@@ -1,10 +1,10 @@
 export const languageQueries = {
   language: {
-    Key: 'content',
+    Key: ['languages'],
     endpoint: `/admin/language`,
   },
   languageById: (id: string) => ({
-    Key: 'content',
+    Key: ['language', id],
     endpoint: `/admin/language/${id}`,
   }),
 };

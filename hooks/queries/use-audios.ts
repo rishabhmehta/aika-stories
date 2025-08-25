@@ -11,7 +11,7 @@ export const useContentData = (
   enabled: boolean = true,
 ) => {
   return useInfiniteQuery({
-    queryKey: [audioQueries.audio.Key, selectedFilters],
+    queryKey: [...audioQueries.audio.Key, selectedFilters],
     queryFn: async ({ pageParam }) => {
       const response = await fetchAudios(
         pageParam.page,

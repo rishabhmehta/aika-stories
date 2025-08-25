@@ -41,14 +41,14 @@ export const fetchArtists = async (
 
 export const deleteArtistHard = async (id: string): Promise<ArtistResponse> => {
   const response = await axiosInstance.delete<ArtistResponse>(
-    artistQueries.deleteArtist(id, false).endpoint,
+    artistQueries.deleteArtist(id).endpoint,
   );
   return response.data;
 };
 
 export const deleteArtistSoft = async (id: string): Promise<ArtistResponse> => {
   const response = await axiosInstance.delete<ArtistResponse>(
-    artistQueries.deleteArtist(id, true).endpoint,
+    artistQueries.deleteArtist(id).endpoint,
   );
   return response.data;
 };

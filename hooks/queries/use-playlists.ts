@@ -12,7 +12,7 @@ export const usePlaylists = (
   enabled: boolean = true,
 ) => {
   return useQuery({
-    queryKey: [playlistQueries.playlists.key, params],
+    queryKey: [...playlistQueries.playlists.key, params],
     queryFn: () => getPlaylists(params),
     enabled,
   });
@@ -20,7 +20,7 @@ export const usePlaylists = (
 
 export const usePlaylistById = (id?: string, enabled: boolean = true) => {
   return useQuery({
-    queryKey: [playlistQueries.playlistById(id as string).key, id],
+    queryKey: [...playlistQueries.playlistById(id as string).key],
     queryFn: () => getPlaylistById(id as string),
     enabled: enabled && !!id,
   });

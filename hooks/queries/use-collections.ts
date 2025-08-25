@@ -10,7 +10,7 @@ type Filters = Record<string, unknown>;
  */
 export const useCollections = (filters: Filters, enabled: boolean = true) => {
   return useQuery({
-    queryKey: [collectionsQueries.collections.Key, filters],
+    queryKey: [...collectionsQueries.collections.Key, filters],
     queryFn: () => getCollections(filters),
     enabled,
   });
@@ -22,10 +22,7 @@ export const useCollections = (filters: Filters, enabled: boolean = true) => {
  */
 export const useCollectionById = (id?: string, enabled: boolean = true) => {
   return useQuery({
-    queryKey: [
-      collectionsQueries.collectionById?.(id as string)?.Key ?? 'collections',
-      id,
-    ],
+    queryKey: [...collectionsQueries.collectionById?.(id as string)?.Key],
     queryFn: () => getCollectionById(id as string),
     enabled: enabled && !!id,
   });

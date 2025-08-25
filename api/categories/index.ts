@@ -34,7 +34,7 @@ export const deleteCategory = async (
   id: string,
 ): Promise<DeleteCategoryResponse> => {
   const response = await axiosInstance.delete<DeleteCategoryResponse>(
-    categoryQueries.deleteCategory(id, false).endpoint,
+    categoryQueries.deleteCategory(id).endpoint,
   );
   return response.data;
 };

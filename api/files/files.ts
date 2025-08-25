@@ -1,14 +1,14 @@
 export const fileQueries = {
   upload: {
-    Key: 'files',
+    Key: ['files'],
     endpoint: `/admin/files/upload`,
   },
   signedUrl: {
-    Key: 'files',
+    Key: ['signed-urls'],
     endpoint: `/admin/files/signed-url`,
   },
   fileById: (id: string) => ({
-    Key: 'files',
+    Key: ['file', id],
     endpoint: `/admin/files/${id}`,
   }),
 };

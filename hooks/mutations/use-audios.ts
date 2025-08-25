@@ -32,7 +32,7 @@ export function useCreateAudio(
     mutationKey: [audioQueries.audio.Key],
     mutationFn: (data) => createAudio(data),
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
+      queryClient.invalidateQueries({ queryKey: audioQueries.audio.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -54,9 +54,9 @@ export function useUpdateAudio(
     mutationKey: [audioQueries.audioById(audioId).Key, audioId],
     mutationFn: (data) => updateAudio(audioId, data),
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
+      queryClient.invalidateQueries({ queryKey: audioQueries.audio.Key });
       queryClient.invalidateQueries({
-        queryKey: [audioQueries.audioById(audioId).Key, audioId],
+        queryKey: audioQueries.audioById(audioId).Key,
       });
       onSuccess?.(data, variables, context);
     },
@@ -74,7 +74,7 @@ export function useSoftDeleteAudio(
     mutationKey: [audioQueries.deleteAudio(audioId).Key, audioId],
     mutationFn: () => softDeleteAudio(audioId),
     onSuccess: (data, variables, context) => {
-      queryClient.invalidateQueries({ queryKey: [audioQueries.audio.Key] });
+      queryClient.invalidateQueries({ queryKey: audioQueries.audio.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

@@ -14,7 +14,7 @@ export const useCategories = (
   enabled: boolean = true,
 ) => {
   return useQuery({
-    queryKey: [categoryQueries.categories.Key, page, limit],
+    queryKey: [...categoryQueries.categories.Key, page, limit],
     queryFn: () => fetchCategories(page, limit),
     enabled,
   });

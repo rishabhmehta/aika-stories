@@ -28,7 +28,7 @@ export function useCreateCategory(
     mutationFn: (payload: Omit<Category, 'id' | 'createdAt' | 'updatedAt'>) =>
       createCategory(payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [categoryQueries.categories.Key] });
+      qc.invalidateQueries({ queryKey: categoryQueries.categories.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -51,7 +51,8 @@ export function useUpdateCategory(
       payload: Partial<Omit<Category, 'id' | 'createdAt' | 'updatedAt'>>,
     ) => updateCategory(id, payload),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [categoryQueries.categories.Key] });
+      qc.invalidateQueries({ queryKey: categoryQueries.categories.Key });
+      qc.invalidateQueries({ queryKey: categoryQueries.categoryById(id).Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -66,7 +67,7 @@ export function useDeleteCategory(
   return useMutation({
     mutationFn: (id: string) => deleteCategory(id),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [categoryQueries.categories.Key] });
+      qc.invalidateQueries({ queryKey: categoryQueries.categories.Key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

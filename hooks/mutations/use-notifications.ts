@@ -29,7 +29,7 @@ export function useCreateNotification(
       createNotification(payload),
     onSuccess: (data, variables, context) => {
       qc.invalidateQueries({
-        queryKey: [notificationsQueries.notifications.Key],
+        queryKey: notificationsQueries.notifications.Key,
       });
       onSuccess?.(data, variables, context);
     },
@@ -54,10 +54,10 @@ export function useUpdateNotification(
       updateNotification(id, payload),
     onSuccess: (data, variables, context) => {
       qc.invalidateQueries({
-        queryKey: [notificationsQueries.notifications.Key],
+        queryKey: notificationsQueries.notifications.Key,
       });
       qc.invalidateQueries({
-        queryKey: [notificationsQueries.notificationById(id).Key, id],
+        queryKey: notificationsQueries.notificationById(id).Key,
       });
       onSuccess?.(data, variables, context);
     },
@@ -75,7 +75,7 @@ export function useDeleteNotification(
     mutationFn: () => deleteNotification(id),
     onSuccess: (data, variables, context) => {
       qc.invalidateQueries({
-        queryKey: [notificationsQueries.notifications.Key],
+        queryKey: notificationsQueries.notifications.Key,
       });
       onSuccess?.(data, variables, context);
     },

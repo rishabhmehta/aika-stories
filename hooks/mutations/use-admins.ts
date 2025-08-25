@@ -20,7 +20,7 @@ export function useCreateAdmin(
   return useMutation({
     mutationFn: (data: AdminCreateRequest) => createAdmin(data),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [adminQueries.admin.key] });
+      qc.invalidateQueries({ queryKey: adminQueries.admin.key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -36,7 +36,8 @@ export function useUpdateAdmin(
   return useMutation({
     mutationFn: (data: AdminUpdateRequest) => updateAdmin(id, data),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [adminQueries.admin.key] });
+      qc.invalidateQueries({ queryKey: adminQueries.admin.key });
+      qc.invalidateQueries({ queryKey: adminQueries.adminById(id).key });
       onSuccess?.(data, variables, context);
     },
     ...rest,
@@ -51,7 +52,7 @@ export function useDeleteAdmin(
   return useMutation({
     mutationFn: (id: string) => deleteAdmin(id),
     onSuccess: (data, variables, context) => {
-      qc.invalidateQueries({ queryKey: [adminQueries.admin.key] });
+      qc.invalidateQueries({ queryKey: adminQueries.admin.key });
       onSuccess?.(data, variables, context);
     },
     ...rest,

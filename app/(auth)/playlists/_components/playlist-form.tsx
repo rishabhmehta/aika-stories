@@ -8,8 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { postPlaylist, updatePlaylistById } from '@/api/playlists';
+import {} from '@tanstack/react-query';
+import {
+  useCreatePlaylist,
+  useUpdatePlaylist,
+} from '@/hooks/mutations/use-playlists';
 import { toast } from '@/components/ui/toast';
 import { useRouter } from 'next/navigation';
 import { useCreateForm } from '@/contexts/form-context';
@@ -17,7 +20,6 @@ import { Playlist, PostPlaylistRequest } from '@/interfaces/playlist';
 import { BreadcrumbNav } from '@/components/breadcrumb-nav';
 // import { formatDuration } from '@/utils/formatted-duration';
 import { CoverImageUploader } from './cover-image-uploader';
-import { playlistQueries } from '@/api/playlists/playlists';
 import { FieldGroup } from '@/components/common/field-group';
 import { uploadFile } from '@/api/files';
 import { useContentData } from '../../content/_hooks/use-content-data';
@@ -37,7 +39,7 @@ export function AddPlaylistFormPage({
 }: AddPlaylistPageProps) {
   const router = useRouter();
   const { register } = useCreateForm();
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const searchInputRef = useRef<HTMLInputElement>(null);
   const loadMoreRef = useRef<HTMLDivElement>(null);
@@ -117,13 +119,8 @@ export function AddPlaylistFormPage({
     required: false,
   });
 
-  const { mutateAsync: addPlaylist, isPending } = useMutation({
-    mutationKey: [playlistQueries.playlists.key],
-    mutationFn: postPlaylist,
+  const { mutateAsync: addPlaylist, isPending } = useCreatePlaylist({
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [playlistQueries.playlists.key],
-      });
       toast.success(
         `Playlist ${isEditMode ? 'updated' : 'added'} successfully`,
       );
@@ -135,24 +132,21 @@ export function AddPlaylistFormPage({
     },
   });
 
-  const { mutateAsync: updatePlaylist } = useMutation({
-    mutationKey: [playlistQueries.playlists.key],
-    mutationFn: (payload: PostPlaylistRequest) =>
-      updatePlaylistById(defaultValues?._id as string, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [playlistQueries.playlists.key],
-      });
-      toast.success(
-        `Playlist ${isEditMode ? 'updated' : 'added'} successfully`,
-      );
-      router.push('/playlists');
+  const { mutateAsync: updatePlaylist } = useUpdatePlaylist(
+    (defaultValues?._id as string) || '',
+    {
+      onSuccess: () => {
+        toast.success(
+          `Playlist ${isEditMode ? 'updated' : 'added'} successfully`,
+        );
+        router.push('/playlists');
+      },
+      onError: (error: Error) => {
+        setIsSubmitting(false);
+        toast.failed(error?.message || 'Something went wrong');
+      },
     },
-    onError: (error: Error) => {
-      setIsSubmitting(false);
-      toast.failed(error?.message || 'Something went wrong');
-    },
-  });
+  );
 
   const {
     data: sessionsData,

@@ -1,8 +1,9 @@
-import { deletePlaylist, updatePlaylistById } from '@/api/playlists';
-import { playlistQueries } from '@/api/playlists/playlists';
 import ActionMenu from '@/components/ui/action-menu';
 import { toast } from '@/components/ui/toast';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  useDeletePlaylist,
+  useUpdatePlaylist,
+} from '@/hooks/mutations/use-playlists';
 import { useRouter } from 'next/navigation';
 
 export const PlaylistActions = ({
@@ -19,42 +20,12 @@ export const PlaylistActions = ({
 }) => {
   const router = useRouter();
 
-  const queryClient = useQueryClient();
+  const { mutate: toggleFeatured } = useUpdatePlaylist(playlistId);
 
-  const { mutate: toggleFeatured } = useMutation({
-    mutationFn: () => {
-      return updatePlaylistById(playlistId, {
-        featured: !isFeatured,
-      });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [playlistQueries.playlists.key],
-      });
-    },
-  });
+  const { mutate: toggleRecommended } = useUpdatePlaylist(playlistId);
 
-  const { mutate: toggleRecommended } = useMutation({
-    mutationFn: () => {
-      return updatePlaylistById(playlistId, {
-        recommended: isRecommended ? false : true,
-      });
-    },
+  const { mutate: deleteMutation } = useDeletePlaylist({
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [playlistQueries.playlists.key],
-      });
-    },
-  });
-
-  const { mutate: deleteMutation } = useMutation({
-    mutationFn: () => {
-      return deletePlaylist(playlistId);
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [playlistQueries.playlists.key],
-      });
       toast.success('Playlist deleted successfully');
     },
   });
@@ -77,17 +48,18 @@ export const PlaylistActions = ({
     {
       id: 3,
       label: isFeatured ? 'Remove from Featured' : 'Mark as Featured',
-      onClick: () => toggleFeatured(),
+      onClick: () => toggleFeatured({ featured: !isFeatured }),
     },
     {
       id: 4,
       label: isRecommended ? 'Remove from Recommended' : 'Recommend as Routine',
-      onClick: () => toggleRecommended(),
+      onClick: () =>
+        toggleRecommended({ recommended: isRecommended ? false : true }),
     },
     {
       id: 5,
       label: <span className="text-failed">Delete</span>,
-      onClick: () => deleteMutation(),
+      onClick: () => deleteMutation(playlistId),
     },
   ];
 

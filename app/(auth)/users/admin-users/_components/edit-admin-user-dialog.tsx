@@ -8,9 +8,7 @@ import {
 import React from 'react';
 import { AdminUserForm } from './admin-user-form';
 import { Admin, AdminUpdateRequest } from '@/interfaces/admin';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { updateAdmin } from '@/api/admin';
-import { adminQueries } from '@/api/admin/admin';
+import { useUpdateAdmin } from '@/hooks/mutations/use-admins';
 import { toast } from '@/components/ui/toast';
 
 type EditAdminUserDialogProps = {
@@ -24,13 +22,9 @@ const EditAdminUserDialog = ({
   open,
   onOpenChange,
 }: EditAdminUserDialogProps) => {
-  const queryClient = useQueryClient();
-  const updateAdminMutation = useMutation({
-    mutationFn: (data: AdminUpdateRequest) =>
-      updateAdmin(userData.data._id, data),
+  const updateAdminMutation = useUpdateAdmin(userData.data._id, {
     onSuccess: () => {
       onOpenChange(false);
-      queryClient.invalidateQueries({ queryKey: [adminQueries.admin.key] });
       toast.success('Admin user updated successfully');
     },
   });

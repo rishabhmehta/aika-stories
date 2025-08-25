@@ -29,15 +29,11 @@ import { Select } from '@/components/ui/select';
 import ViewAdminUserDialog from './_components/view-admin-user-dialog';
 import EditAdminUserDialog from './_components/edit-admin-user-dialog';
 import AddAdminUserDialog from './_components/add-admin-user-dialog';
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { adminQueries } from '@/api/admin/admin';
 import { Admin, USER_TYPE, uniqueRoles, UserType } from '@/interfaces/admin';
-import { deleteAdmin, fetchAdmins } from '@/api/admin';
+import { fetchAdmins } from '@/api/admin';
+import { useDeleteAdmin } from '@/hooks/mutations/use-admins';
 import MainLayout from '@/components/layout/main-layout';
 import { Badge } from '@/components/ui/badge';
 import { formatSentTo } from '@/utils/notification-utils';
@@ -52,7 +48,7 @@ export default function UsersTablePage() {
     null,
   );
 
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
   const { filters, updateFilter } = useFilters({
     initialFilters: {
       search: '',
@@ -75,14 +71,9 @@ export default function UsersTablePage() {
   const hasNextPage = filters.page * 1 < (adminsData?.data?.lastPage || 1);
   const hasPreviousPage = filters.page > 1;
 
-  const deleteAdminUserMutation = useMutation({
-    mutationFn: deleteAdmin,
+  const deleteAdminUserMutation = useDeleteAdmin({
     onSuccess: () => {
-      // Invalidate and refetch
-      queryClient.invalidateQueries({
-        queryKey: [adminQueries.admin.key],
-      });
-
+      // Invalidate and refetch handled by hook
       toast.success('Admin user deleted successfully');
     },
   });

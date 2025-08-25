@@ -1,5 +1,7 @@
-import { softDeleteAudio } from '@/api/audios';
-import { useMutation } from '@tanstack/react-query';
+import { useSoftDeleteAudio } from '@/hooks/mutations/use-audios';
+import type { UseMutationOptions } from '@tanstack/react-query';
+import type { AudioSoftDeleteResponse } from '@/interfaces/audios';
+import type { ApiResponse } from '@/interfaces';
 
 type UseDeleteContentProps = {
   contentId: string;
@@ -8,10 +10,15 @@ type UseDeleteContentProps = {
 };
 
 const useDeleteContent = ({ contentId, ...rest }: UseDeleteContentProps) => {
-  const { mutate } = useMutation({
-    mutationFn: () => softDeleteAudio(contentId),
-    ...rest,
-  });
+  const { mutate } = useSoftDeleteAudio(
+    contentId,
+    rest as UseMutationOptions<
+      ApiResponse<AudioSoftDeleteResponse>,
+      Error,
+      void,
+      unknown
+    >,
+  );
   return { deleteContent: mutate };
 };
 

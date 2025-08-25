@@ -1,8 +1,6 @@
-import { deleteCollection } from '@/api/collection';
-import { collectionsQueries } from '@/api/collection/collections';
 import ActionMenu from '@/components/ui/action-menu';
 import { toast } from '@/components/ui/toast';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useDeleteCollection } from '@/hooks/mutations/use-collections';
 import { useRouter } from 'next/navigation';
 
 export const CollectionActions = ({
@@ -13,16 +11,8 @@ export const CollectionActions = ({
 }) => {
   const router = useRouter();
 
-  const queryClient = useQueryClient();
-
-  const { mutate: deleteMutation } = useMutation({
-    mutationFn: () => {
-      return deleteCollection(collectionId);
-    },
+  const { mutate: deleteMutation } = useDeleteCollection(collectionId, {
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [collectionsQueries.collections.Key],
-      });
       toast.success('Collection deleted successfully');
     },
     onError: (error: Error) => {

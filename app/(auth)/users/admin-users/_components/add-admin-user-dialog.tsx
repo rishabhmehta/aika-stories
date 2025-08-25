@@ -7,9 +7,7 @@ import {
 } from '@/components/ui/dialog';
 import React from 'react';
 import { AdminUserForm } from './admin-user-form';
-import { adminQueries } from '@/api/admin/admin';
-import { createAdmin } from '@/api/admin';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useCreateAdmin } from '@/hooks/mutations/use-admins';
 import { AdminCreateRequest } from '@/interfaces/admin';
 import { toast } from '@/components/ui/toast';
 
@@ -22,13 +20,9 @@ const AddAdminUserDialog = ({
   open,
   onOpenChange,
 }: AddAdminUserDialogProps) => {
-  const queryClient = useQueryClient();
-
-  const addAdminMutation = useMutation({
-    mutationFn: (data: AdminCreateRequest) => createAdmin(data),
+  const addAdminMutation = useCreateAdmin({
     onSuccess: () => {
       onOpenChange(false);
-      queryClient.invalidateQueries({ queryKey: [adminQueries.admin.key] });
       toast.success('Admin user created successfully');
     },
   });

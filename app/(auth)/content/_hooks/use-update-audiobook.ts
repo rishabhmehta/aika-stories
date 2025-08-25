@@ -1,6 +1,4 @@
-import { updateAudio } from '@/api/audios';
-import { CreateAudioRequest } from '@/interfaces/audios';
-import { useMutation } from '@tanstack/react-query';
+import { useUpdateAudio } from '@/hooks/mutations/use-audios';
 
 type UseUpdateContentProps = {
   contentId: string;
@@ -13,10 +11,7 @@ const useUpdateContent = ({
   onSuccess,
   onError,
 }: UseUpdateContentProps) => {
-  const { mutate, mutateAsync } = useMutation({
-    mutationKey: ['contents', contentId],
-    mutationFn: (data: Partial<CreateAudioRequest>) =>
-      updateAudio(contentId, data),
+  const { mutate, mutateAsync } = useUpdateAudio(contentId, {
     onSuccess,
     onError,
   });

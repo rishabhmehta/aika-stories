@@ -2,18 +2,17 @@
 
 import { useRouter, useSearchParams } from 'next/navigation';
 import { getCollectionById } from '@/api/collection';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Collection, CreateCollectionPayload } from '@/interfaces/collections';
 import { Playlist } from '@/interfaces/playlist';
 import { toast } from '@/components/ui/toast';
-import { updateCollection } from '@/api/collection';
 import { AddCollectionFormPage } from '../_components/collection-form';
-import { useMutation } from '@tanstack/react-query';
+import { useUpdateCollection } from '@/hooks/mutations/use-collections';
 
 export default function EditCollectionPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const collectionId = searchParams.get('id');
 
@@ -48,20 +47,18 @@ export default function EditCollectionPage() {
       } as Collection)
     : undefined;
 
-  const { mutate: updateCollectionMutation } = useMutation({
-    mutationFn: (data: Partial<CreateCollectionPayload>) =>
-      updateCollection(collectionId as string, data),
-    onSuccess: () => {
-      toast.success('Collection updated successfully');
-      router.push('/collections');
-      queryClient.invalidateQueries({
-        queryKey: ['collections', collectionId],
-      });
+  const { mutate: updateCollectionMutation } = useUpdateCollection(
+    collectionId as string,
+    {
+      onSuccess: () => {
+        toast.success('Collection updated successfully');
+        router.push('/collections');
+      },
+      onError: (error: Error) => {
+        toast.failed(error.message ?? 'Failed to update collection');
+      },
     },
-    onError: (error: Error) => {
-      toast.failed(error.message ?? 'Failed to update collection');
-    },
-  });
+  );
 
   const onFormSubmit = (data: Partial<CreateCollectionPayload>) => {
     updateCollectionMutation(data);

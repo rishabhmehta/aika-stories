@@ -1,16 +1,16 @@
 'use client';
 
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { toast } from '@/components/ui/toast';
 import { AddNotificationFormPage } from '../_components/notification-form';
 import { NotificationFormPayload } from '@/interfaces/notifications';
-import { getNotificationsById, updateNotification } from '@/api/notifications';
+import { getNotificationsById } from '@/api/notifications';
+import { useUpdateNotification } from '@/hooks/mutations/use-notifications';
 
 export default function EditNotificationPage() {
   const searchParams = useSearchParams();
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   const notificationId = searchParams.get('id');
 
@@ -41,16 +41,10 @@ export default function EditNotificationPage() {
     : undefined;
 
   const { mutate: updateNotificationMutation, isPending: isUpdating } =
-    useMutation({
-      mutationFn: (data: NotificationFormPayload) =>
-        updateNotification(notificationId as string, data),
+    useUpdateNotification(notificationId as string, {
       onSuccess: () => {
         toast.success('Notification updated successfully');
         router.push('/notifications');
-        queryClient.invalidateQueries({ queryKey: ['notifications'] });
-        queryClient.invalidateQueries({
-          queryKey: ['notifications', notificationId],
-        });
       },
       onError: (error: Error) => {
         toast.failed(error.message ?? 'Failed to update notification');

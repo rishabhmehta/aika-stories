@@ -10,8 +10,8 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreateForm } from '@/contexts/form-context';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { postPlaylist } from '@/api/playlists';
+import { useMutation } from '@tanstack/react-query';
+import { useCreatePlaylist } from '@/hooks/mutations/use-playlists';
 // import { uploadFile } from '@/api/files';
 import { toast } from '@/components/ui/toast';
 import { cn } from '@/lib/utils';
@@ -44,7 +44,7 @@ export function AddNewPlaylist({
   onClose: () => void;
 }) {
   const { register } = useCreateForm();
-  const queryClient = useQueryClient();
+  // const queryClient = useQueryClient();
 
   const playlistNameField = register({
     name: 'playlistName',
@@ -92,13 +92,8 @@ export function AddNewPlaylist({
     retry: false,
   });
 
-  const { mutate: addPlaylist } = useMutation({
-    mutationKey: ['playlists'],
-    mutationFn: postPlaylist,
+  const { mutate: addPlaylist } = useCreatePlaylist({
     onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: ['playlists'],
-      });
       toast.success('Playlist added successfully');
       onClose();
     },

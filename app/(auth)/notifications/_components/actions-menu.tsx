@@ -1,8 +1,6 @@
-import { deleteNotification } from '@/api/notifications';
-import { notificationsQueries } from '@/api/notifications/notifications';
 import ActionMenu from '@/components/ui/action-menu';
 import { toast } from '@/components/ui/toast';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useDeleteNotification } from '@/hooks/mutations/use-notifications';
 import { useRouter } from 'next/navigation';
 
 export const NotificationsActions = ({
@@ -11,20 +9,15 @@ export const NotificationsActions = ({
   notificationId: string;
 }) => {
   const router = useRouter();
-  const queryClient = useQueryClient();
-
-  const { mutate: deleteMutation, isPending: isDeleting } = useMutation({
-    mutationFn: () => deleteNotification(notificationId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({
-        queryKey: [notificationsQueries.notifications.Key],
-      });
-      toast.success('Notification deleted successfully');
-    },
-    onError: (error: Error) => {
-      toast.failed(error?.message || 'Failed to delete Notification');
-    },
-  });
+  const { mutate: deleteMutation, isPending: isDeleting } =
+    useDeleteNotification(notificationId, {
+      onSuccess: () => {
+        toast.success('Notification deleted successfully');
+      },
+      onError: (error: Error) => {
+        toast.failed(error?.message || 'Failed to delete Notification');
+      },
+    });
 
   const menuItems = [
     {

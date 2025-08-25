@@ -12,8 +12,7 @@ import { Label } from '@/components/ui/label';
 // import Image from 'next/image';
 import { cn } from '@/lib/utils';
 import { useCreateForm } from '@/contexts/form-context';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createArtist } from '@/api/artists';
+import { useCreateArtist } from '@/hooks/mutations/use-artists';
 import { toast } from '@/components/ui/toast';
 
 export function AddNewArtist({
@@ -49,17 +48,12 @@ export function AddNewArtist({
   //   },
   // });
 
-  const queryClient = useQueryClient();
-
-  const { mutate: addArtist } = useMutation({
-    mutationKey: ['artists'],
-    mutationFn: createArtist,
+  const { mutate: addArtist } = useCreateArtist({
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['artists'] });
       toast.success('Artist added successfully');
       onClose();
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       toast.failed(error?.message || 'Something went wrong');
     },
   });

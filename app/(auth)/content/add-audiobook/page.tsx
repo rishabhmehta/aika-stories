@@ -12,7 +12,7 @@ export default function Page() {
   const router = useRouter();
   const queryClient = useQueryClient();
 
-  const { mutate: addAudiobook } = useMutation({
+  const { mutateAsync: addAudiobook } = useMutation({
     mutationKey: ['audiobook'],
     mutationFn: (data: CreateAudioRequest) => createAudio(data),
     onSuccess: () => {
@@ -27,8 +27,8 @@ export default function Page() {
     },
   });
 
-  const onFormSubmit = (data: Partial<CreateAudioRequest>) => {
-    addAudiobook(data as CreateAudioRequest);
+  const onFormSubmit = async (data: Partial<CreateAudioRequest>) => {
+    await addAudiobook(data as CreateAudioRequest);
   };
 
   return <AudiobookForm onFormSubmit={onFormSubmit} mode="add" />;

@@ -24,10 +24,11 @@ import {
   type FileUploadRequest,
   type FileUploadResponse,
 } from '@/interfaces/files';
+import { useState } from 'react';
 // import { Badge } from '@/components/ui/badge';
 
 type AddNewAudiobookProps = {
-  onFormSubmit: (data: Partial<CreateAudioRequest>) => void;
+  onFormSubmit?: (data: Partial<CreateAudioRequest>) => Promise<void>;
   deleteContent?: () => void;
   defaultValues?: AudioData;
   mode: 'edit' | 'add' | 'view';
@@ -42,6 +43,7 @@ const AudiobookForm = ({
   const { register } = useCreateForm();
   const { artistOptions, categoryOptions, languageOptions, playlistOptions } =
     useFormData();
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const title = register({
     name: 'title',
@@ -204,6 +206,8 @@ const AudiobookForm = ({
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
       let uploadAudioResponse = {
         id: defaultValues?.audioFile?._id || '',
@@ -264,35 +268,37 @@ const AudiobookForm = ({
           ogFileIds = [...ogFileIds, ...uploaded.map((res) => res.data._id)];
         }
       }
-
-      onFormSubmit({
-        title: title.value,
-        description: description.value,
-        tags: tags.value,
-        artistId: artistName.value,
-        languageId: language.value,
-        categoryId: category.value,
-        playlistId: playlist.value,
-        premium: premium.value,
-        audioFileId: uploadAudioResponse.id,
-        audioCoverImageId: uploadImageResponse.id,
-        totalDuration: 0, // TODO: Calculate total duration
-        ogFileIds,
-        metaTags: {
-          keywords: metaKeywords.value || [],
-          description: metaDescription.value || '',
-        },
-        // file_extension:
-        //   audioFilesField.value[0] instanceof File
-        //     ? audioFilesField.value[0].name.split('.').pop() || ''
-        //     : (defaultValues?.audioFile?.extension ?? ''),
-        // file_duration: uploadAudioResponse.duration, // Now correctly in seconds
-        // playlistId: playlist.value,
-      });
+      if (onFormSubmit)
+        await onFormSubmit({
+          title: title.value,
+          description: description.value,
+          tags: tags.value,
+          artistId: artistName.value,
+          languageId: language.value,
+          categoryId: category.value,
+          playlistId: playlist.value,
+          premium: premium.value,
+          audioFileId: uploadAudioResponse.id,
+          audioCoverImageId: uploadImageResponse.id,
+          totalDuration: 0, // TODO: Calculate total duration
+          ogFileIds,
+          metaTags: {
+            keywords: metaKeywords.value || [],
+            description: metaDescription.value || '',
+          },
+          // file_extension:
+          //   audioFilesField.value[0] instanceof File
+          //     ? audioFilesField.value[0].name.split('.').pop() || ''
+          //     : (defaultValues?.audioFile?.extension ?? ''),
+          // file_duration: uploadAudioResponse.duration, // Now correctly in seconds
+          // playlistId: playlist.value,
+        });
     } catch (error: unknown) {
       console.log(error);
 
       toast.failed((error as Error).message || 'Failed during upload process');
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -313,7 +319,11 @@ const AudiobookForm = ({
                 </Button>
               )}
               {mode !== 'view' && (
-                <Button className="rounded-full" type="submit">
+                <Button
+                  className="rounded-full"
+                  type="submit"
+                  disabled={isSubmitting}
+                >
                   Publish
                 </Button>
               )}

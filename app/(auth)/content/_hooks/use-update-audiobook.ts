@@ -13,7 +13,7 @@ const useUpdateContent = ({
   onSuccess,
   onError,
 }: UseUpdateContentProps) => {
-  const { mutate } = useMutation({
+  const { mutate, mutateAsync } = useMutation({
     mutationKey: ['contents', contentId],
     mutationFn: (data: Partial<CreateAudioRequest>) =>
       updateAudio(contentId, data),
@@ -21,7 +21,7 @@ const useUpdateContent = ({
     onError,
   });
 
-  return { mutate };
+  return { mutate, mutateAsync };
 };
 
 export default useUpdateContent;

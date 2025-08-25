@@ -27,7 +27,7 @@ const Page = () => {
 
   const queryClient = useQueryClient();
 
-  const { mutate: editContent } = useUpdateContent({
+  const { mutateAsync: editContent } = useUpdateContent({
     contentId,
     onSuccess: () => {
       queryClient.invalidateQueries({
@@ -41,8 +41,8 @@ const Page = () => {
     },
   });
 
-  const onFormSubmit = (data: Partial<CreateAudioRequest>) => {
-    editContent(data);
+  const onFormSubmit = async (data: Partial<CreateAudioRequest>) => {
+    await editContent(data);
   };
 
   const { deleteContent } = useDeleteContent({

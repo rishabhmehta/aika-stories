@@ -54,7 +54,6 @@ export default function AudiobookModal() {
 
   return (
     <AudiobookForm
-      onFormSubmit={() => {}}
       // deleteContent={deleteContent}
       defaultValues={content}
       mode="view"

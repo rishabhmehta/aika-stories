@@ -16,7 +16,7 @@ export const CoverImageUploader = ({
   return (
     <ImagesUploader
       title="Audiobook Cover"
-      description="JPG and PNG format"
+      description="JPG and PNG format, Aspect ratio 1:1"
       items={coverImages as (File | string)[]}
       onValueChange={onValueChange}
       onBlur={onBlur}

@@ -17,7 +17,7 @@ import AudiobookInfoSection from './sections/audiobook-info-section';
 import ArtistCategorySection from './sections/artist-category-section';
 import MediaFilesSection from './sections/media-files-section';
 import PremiumSettingsSection from './sections/premium-settings-section';
-import MetadataSection from './sections/metadata-section';
+// import MetadataSection from './sections/metadata-section';
 import {
   ACTION_TYPE,
   FILE_TYPE,
@@ -25,6 +25,7 @@ import {
   type FileUploadResponse,
 } from '@/interfaces/files';
 import { useState } from 'react';
+import { getAudioDuration } from '@/utils/audio-utils';
 // import { Badge } from '@/components/ui/badge';
 
 type AddNewAudiobookProps = {
@@ -160,24 +161,24 @@ const AudiobookForm = ({
     required: false,
   });
 
-  const metaKeywords = register({
-    name: 'metaKeywords',
-    initialValue: defaultValues?.metaTags?.keywords || [],
-    required: false,
-  });
+  // const metaKeywords = register({
+  //   name: 'metaKeywords',
+  //   initialValue: defaultValues?.metaTags?.keywords || [],
+  //   required: false,
+  // });
 
-  const metaDescription = register({
-    name: 'metaDescription',
-    initialValue: defaultValues?.metaTags?.description || '',
-    required: false,
-    validate: () => undefined,
-  });
+  // const metaDescription = register({
+  //   name: 'metaDescription',
+  //   initialValue: defaultValues?.metaTags?.description || '',
+  //   required: false,
+  //   validate: () => undefined,
+  // });
 
-  const ogFilesField = register<AudioFile[] | File[]>({
-    name: 'ogFiles',
-    initialValue: (defaultValues?.ogFiles as AudioFile[]) || ([] as File[]),
-    required: false,
-  });
+  // const ogFilesField = register<AudioFile[] | File[]>({
+  //   name: 'ogFiles',
+  //   initialValue: (defaultValues?.ogFiles as AudioFile[]) || ([] as File[]),
+  //   required: false,
+  // });
 
   const { mutateAsync: uploadAudiobookFile } = useMutation<
     FileUploadResponse,
@@ -211,7 +212,7 @@ const AudiobookForm = ({
     try {
       let uploadAudioResponse = {
         id: defaultValues?.audioFile?._id || '',
-        // duration: Number(defaultValues?.audioFile?.duration) || 0, // Keep existing duration in seconds
+        duration: Number(defaultValues?.totalDuration) || 0, // Keep existing duration in seconds
       };
 
       // If a new audio file is uploaded
@@ -219,7 +220,7 @@ const AudiobookForm = ({
         const audioFile = audioFilesField.value[0] as File;
 
         // Get the actual audio duration in seconds
-        // const audioDuration = await getAudioDuration(audioFile);
+        const duration = await getAudioDuration(audioFile);
 
         // Upload the file using mutateAsync for a direct Promise
         const data = await uploadAudiobookFile({
@@ -230,7 +231,7 @@ const AudiobookForm = ({
 
         uploadAudioResponse = {
           id: data.data._id,
-          // duration: audioDuration, // Use calculated duration in seconds
+          duration,
         };
       }
 
@@ -248,26 +249,26 @@ const AudiobookForm = ({
       }
 
       // Upload OG images if any new ones were selected
-      let ogFileIds: string[] =
-        (defaultValues?.ogFiles?.map((f) => f._id) as string[] | undefined) ||
-        [];
-      if (ogFilesField.value && ogFilesField.value.length > 0) {
-        const newOgFiles = ogFilesField.value.filter(
-          (f) => f instanceof File,
-        ) as File[];
-        if (newOgFiles.length > 0) {
-          const uploaded = await Promise.all(
-            newOgFiles.map((file) =>
-              uploadAudiobookFile({
-                fileType: FILE_TYPE.PUBLIC,
-                file,
-                actionType: ACTION_TYPE.AUDIO_OG_FILES,
-              }),
-            ),
-          );
-          ogFileIds = [...ogFileIds, ...uploaded.map((res) => res.data._id)];
-        }
-      }
+      // let ogFileIds: string[] =
+      //   (defaultValues?.ogFiles?.map((f) => f._id) as string[] | undefined) ||
+      //   [];
+      // if (ogFilesField.value && ogFilesField.value.length > 0) {
+      //   const newOgFiles = ogFilesField.value.filter(
+      //     (f) => f instanceof File,
+      //   ) as File[];
+      //   if (newOgFiles.length > 0) {
+      //     const uploaded = await Promise.all(
+      //       newOgFiles.map((file) =>
+      //         uploadAudiobookFile({
+      //           fileType: FILE_TYPE.PUBLIC,
+      //           file,
+      //           actionType: ACTION_TYPE.AUDIO_OG_FILES,
+      //         }),
+      //       ),
+      //     );
+      //     ogFileIds = [...ogFileIds, ...uploaded.map((res) => res.data._id)];
+      //   }
+      // }
       if (onFormSubmit)
         await onFormSubmit({
           title: title.value,
@@ -280,18 +281,12 @@ const AudiobookForm = ({
           premium: premium.value,
           audioFileId: uploadAudioResponse.id,
           audioCoverImageId: uploadImageResponse.id,
-          totalDuration: 0, // TODO: Calculate total duration
-          ogFileIds,
-          metaTags: {
-            keywords: metaKeywords.value || [],
-            description: metaDescription.value || '',
-          },
-          // file_extension:
-          //   audioFilesField.value[0] instanceof File
-          //     ? audioFilesField.value[0].name.split('.').pop() || ''
-          //     : (defaultValues?.audioFile?.extension ?? ''),
-          // file_duration: uploadAudioResponse.duration, // Now correctly in seconds
-          // playlistId: playlist.value,
+          totalDuration: uploadAudioResponse.duration,
+          // ogFileIds,
+          // metaTags: {
+          //   keywords: metaKeywords.value || [],
+          //   description: metaDescription.value || '',
+          // },
         });
     } catch (error: unknown) {
       console.log(error);
@@ -360,12 +355,12 @@ const AudiobookForm = ({
             mode={mode}
           />
 
-          <MetadataSection
+          {/* <MetadataSection
             metaKeywords={metaKeywords}
             metaDescription={metaDescription}
             ogFilesField={ogFilesField}
             mode={mode}
-          />
+          /> */}
 
           <PremiumSettingsSection premium={premium} mode={mode} />
         </div>

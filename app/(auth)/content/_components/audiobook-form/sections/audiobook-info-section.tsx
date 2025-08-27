@@ -107,7 +107,7 @@ export function AudiobookInfoSection({
         <FormField label="ISBN" error={isbn.error}>
           <Input
             type="text"
-            placeholder=""
+            placeholder="International Standard Book Number"
             name="audiobook-isbn"
             value={isbn.value}
             onChange={(e) => isbn.onChange(formatISBN(e.target.value))}

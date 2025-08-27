@@ -33,7 +33,7 @@ export const useContentData = (
 
 export const useContentById = (id?: string, enabled: boolean = true) => {
   return useQuery({
-    queryKey: [audioQueries.audioById(id as string).Key, id],
+    queryKey: audioQueries.audioById(id as string).Key,
     queryFn: () => fetchAudioById(id as string),
     enabled: enabled && !!id,
     refetchOnWindowFocus: false,

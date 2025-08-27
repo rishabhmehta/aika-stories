@@ -30,8 +30,17 @@ interface ComboboxProps<T> {
 
   addNewCta?: ReactElement;
   loading?: boolean;
-  value?: string | number | null;
-  onSelect?: (value: string | number | null, option: T | null) => void;
+  // Single-select (backward compatible)
+  value?: string | number | null | Array<string | number>;
+  onSelect?: (
+    value: string | number | null | Array<string | number>,
+    option: T | T | T[] | null,
+  ) => void;
+
+  // Multi-select
+  multiple?: boolean;
+  values?: Array<string | number>;
+  onChange?: (values: Array<string | number>, options: T[]) => void;
   disabled?: boolean;
 }
 
@@ -47,13 +56,32 @@ export function Combobox<T>({
   addNewCta,
   loading = false,
   value,
+  multiple = false,
+  values,
+  onChange,
   disabled = false,
 }: ComboboxProps<T>) {
   const [open, setOpen] = useState(false);
+  // Internal state for uncontrolled modes
   const [internalValue, setInternalValue] = useState<string | number | null>(
     null,
   );
-  const selectedValue = value ?? internalValue;
+  const [internalValues, setInternalValues] = useState<string[]>([]);
+
+  // Helpers to normalize ids as strings for comparison with CommandItem props
+  const getId = (opt: T) => opt[valueKey] as unknown as string | number;
+  const getIdStr = (id: string | number | null | undefined) =>
+    id === null || id === undefined ? '' : String(id);
+  const getLabel = (opt: T) => (opt[labelKey] as unknown as string) ?? '';
+
+  // Determine if we are in multi mode (explicit prop or inferred via array props)
+  const isMulti = multiple || Array.isArray(value) || Array.isArray(values);
+
+  // Selected values depending on mode
+  const selectedValue = isMulti
+    ? ((values ?? (Array.isArray(value) ? value : undefined))?.map(getIdStr) ??
+      internalValues)
+    : (value ?? internalValue);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -68,11 +96,21 @@ export function Combobox<T>({
             className,
           )}
         >
-          {selectedValue
-            ? (options.find((opt) => opt[valueKey] === selectedValue)?.[
-                labelKey
-              ] as string)
-            : placeholder}
+          {isMulti
+            ? (() => {
+                const selectedIds = selectedValue as string[];
+                if (!selectedIds || selectedIds.length === 0)
+                  return placeholder;
+                const labels = options
+                  .filter((opt) => selectedIds.includes(getIdStr(getId(opt))))
+                  .map((opt) => getLabel(opt));
+                return labels.length > 0 ? labels.join(', ') : placeholder;
+              })()
+            : selectedValue
+              ? (options.find((opt) => getId(opt) === selectedValue)?.[
+                  labelKey
+                ] as string)
+              : placeholder}
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
@@ -99,27 +137,73 @@ export function Combobox<T>({
                     {addNewCta && !disabled && addNewCta}
                   </div>
                   {options.map((option) => {
-                    const value = option[valueKey] as string;
+                    const optionId = getId(option);
+                    const optionIdStr = getIdStr(optionId);
                     return (
                       <CommandItem
-                        key={value}
+                        key={optionIdStr}
                         className="cursor-pointer"
-                        value={value}
+                        value={optionIdStr}
                         onSelect={() => {
                           if (disabled) return;
-                          const newValue =
-                            value === selectedValue ? null : value;
-                          setInternalValue(newValue);
-                          setOpen(false);
-                          onSelect?.(newValue, option);
+                          if (isMulti) {
+                            // Toggle selection
+                            const current = (selectedValue as string[]) ?? [];
+                            const exists = current.includes(optionIdStr);
+                            const next = exists
+                              ? current.filter((id) => id !== optionIdStr)
+                              : [...current, optionIdStr];
+
+                            if (values === undefined && !Array.isArray(value)) {
+                              setInternalValues(next);
+                            }
+                            // Fire multi-select change with original id types
+                            const nextOriginal: Array<string | number> =
+                              next.map((id) => {
+                                const match = options.find(
+                                  (opt) => getIdStr(getId(opt)) === id,
+                                );
+                                return match
+                                  ? (getId(match) as string | number)
+                                  : id;
+                              });
+                            const nextOptions = options.filter((opt) =>
+                              next.includes(getIdStr(getId(opt))),
+                            );
+                            onChange?.(nextOriginal, nextOptions);
+                            // Back-compat: also call onSelect if provided (with array)
+                            onSelect?.(
+                              nextOriginal,
+                              nextOptions as unknown as T[],
+                            );
+                            // Keep popover open for multi-select
+                          } else {
+                            const currentlySelected = selectedValue as
+                              | string
+                              | number
+                              | null;
+                            const newValue =
+                              optionId === currentlySelected ? null : optionId;
+                            if (value === undefined) {
+                              setInternalValue(newValue);
+                            }
+                            setOpen(false);
+                            onSelect?.(newValue, newValue ? option : null);
+                          }
                         }}
                       >
                         <Check
                           className={cn(
                             'text-primary-500',
-                            selectedValue === value
-                              ? 'opacity-100'
-                              : 'opacity-0',
+                            isMulti
+                              ? ((selectedValue as string[]) ?? []).includes(
+                                  optionIdStr,
+                                )
+                                ? 'opacity-100'
+                                : 'opacity-0'
+                              : selectedValue === optionId
+                                ? 'opacity-100'
+                                : 'opacity-0',
                           )}
                         />
                         {option[labelKey] as string}

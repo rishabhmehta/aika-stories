@@ -1,7 +1,7 @@
 'use client';
 
 import FieldContainer from '@/components/common/field-container';
-import { FormField } from '../../form-field';
+import { FormField } from '../../../../../../components/common/form-field';
 import { AudioFileUploader } from './../file-uploaders/audio-file-uploader';
 import { CoverImageUploader } from './../file-uploaders/cover-image-uploader';
 import type { RegisteredField } from '@/contexts/form-context';

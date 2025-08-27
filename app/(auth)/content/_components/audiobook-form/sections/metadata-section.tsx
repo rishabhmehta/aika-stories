@@ -1,7 +1,7 @@
 'use client';
 
 import FieldContainer from '@/components/common/field-container';
-import { FormField } from '../../form-field';
+import { FormField } from '../../../../../../components/common/form-field';
 import { MultiSelect } from '@/components/multi-select';
 import { Textarea } from '@/components/ui/textarea';
 import type { RegisteredField } from '@/contexts/form-context';

@@ -118,6 +118,18 @@ const AudiobookForm = ({
     },
   });
 
+  const isbn = register({
+    name: 'isbn',
+    initialValue: defaultValues?.ISBN ?? '',
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'ISBN is required';
+      }
+      return undefined;
+    },
+  });
+
   const audioFilesField = register({
     name: 'audioFiles',
     initialValue: defaultValues?.audioFile
@@ -282,6 +294,7 @@ const AudiobookForm = ({
           audioFileId: uploadAudioResponse.id,
           audioCoverImageId: uploadImageResponse.id,
           totalDuration: uploadAudioResponse.duration,
+          ISBN: isbn.value,
           // ogFileIds,
           // metaTags: {
           //   keywords: metaKeywords.value || [],
@@ -338,6 +351,7 @@ const AudiobookForm = ({
             languageOptions={
               languageOptions as { _id: string; title: string }[]
             }
+            isbn={isbn}
             mode={mode}
           />
 

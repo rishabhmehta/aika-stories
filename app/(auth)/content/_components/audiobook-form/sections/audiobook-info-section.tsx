@@ -22,6 +22,7 @@ type AudiobookInfoSectionProps = {
   description: RegisteredField<string>;
   playlistOptions: Array<{ _id: string; name: string }>;
   languageOptions: Array<{ _id: string; title: string }>;
+  isbn: RegisteredField<string>;
   mode: Mode;
 };
 
@@ -42,6 +43,7 @@ export function AudiobookInfoSection({
   description,
   playlistOptions,
   languageOptions,
+  isbn,
   mode,
 }: AudiobookInfoSectionProps) {
   return (
@@ -80,27 +82,40 @@ export function AudiobookInfoSection({
           />
         </FormField>
       </GridTwoCols>
-
-      <FormField label="Language" error={language.error}>
-        <Combobox
-          options={languageOptions}
-          valueKey="_id"
-          labelKey="title"
-          value={language.value}
-          onSelect={(value) => {
-            if (!value) return;
-            language.onChange(value as string);
-          }}
-          placeholder="Select Language"
-          addNewCta={
-            <DrawerDialog text="Add New Language" title="Add New Language">
-              {({ onClose }) => <AddNewLanguage onClose={onClose} />}
-            </DrawerDialog>
-          }
-          className="w-full rounded-md text-sm"
-          disabled={mode === 'view'}
-        />
-      </FormField>
+      <GridTwoCols>
+        <FormField label="Language" error={language.error}>
+          <Combobox
+            options={languageOptions}
+            valueKey="_id"
+            labelKey="title"
+            value={language.value}
+            onSelect={(value) => {
+              if (!value) return;
+              language.onChange(value as string);
+            }}
+            placeholder="Select Language"
+            addNewCta={
+              <DrawerDialog text="Add New Language" title="Add New Language">
+                {({ onClose }) => <AddNewLanguage onClose={onClose} />}
+              </DrawerDialog>
+            }
+            className="w-full rounded-md text-sm"
+            disabled={mode === 'view'}
+          />
+        </FormField>
+        <FormField label="ISBN" error={isbn.error}>
+          <Input
+            type="text"
+            placeholder=""
+            name="audiobook-isbn"
+            value={isbn.value}
+            onChange={(e) => isbn.onChange(e.target.value)}
+            onBlur={isbn.onBlur}
+            className="text-xs"
+            disabled={mode === 'view'}
+          />
+        </FormField>
+      </GridTwoCols>
 
       <FormField label="Tags">
         <MultiSelect

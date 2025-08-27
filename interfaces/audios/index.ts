@@ -20,6 +20,7 @@ export interface AudioData {
   audioFile: AudioFile;
   audioCoverImage: AudioFile;
   ogFiles?: AudioFile[];
+  ISBN: string;
 }
 
 export interface AudioTags {
@@ -93,11 +94,12 @@ export interface CreateAudioRequest {
   playlistId: string;
   totalDuration: number;
   premium: boolean;
-  metaTags: {
-    keywords: string[];
-    description: string;
-  };
+  // metaTags: {
+  //   keywords: string[];
+  //   description: string;
+  // };
   audioFileId: string;
   audioCoverImageId: string;
-  ogFileIds: string[];
+  // ogFileIds: string[];
+  ISBN: string;
 }

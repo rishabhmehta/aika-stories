@@ -19,10 +19,22 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 
-interface ComboboxProps<T> {
+// Utility types to constrain keys
+type ValueKeyOf<T> = {
+  [K in keyof T]: T[K] extends string | number ? K : never;
+}[keyof T];
+type LabelKeyOf<T> = {
+  [K in keyof T]: T[K] extends string ? K : never;
+}[keyof T];
+
+interface ComboboxProps<
+  T,
+  VK extends ValueKeyOf<T> = ValueKeyOf<T>,
+  LK extends LabelKeyOf<T> = LabelKeyOf<T>,
+> {
   options: T[];
-  valueKey: keyof T;
-  labelKey: keyof T;
+  valueKey: VK;
+  labelKey: LK;
   placeholder?: string;
   searchPlaceholder?: string;
   noResultsText?: string;
@@ -31,20 +43,27 @@ interface ComboboxProps<T> {
   addNewCta?: ReactElement;
   loading?: boolean;
   // Single-select (backward compatible)
-  value?: string | number | null | Array<string | number>;
+  value?: (T[VK] & (string | number)) | null | Array<T[VK] & (string | number)>;
   onSelect?: (
-    value: string | number | null | Array<string | number>,
-    option: T | T | T[] | null,
+    value:
+      | (T[VK] & (string | number))
+      | null
+      | Array<T[VK] & (string | number)>,
+    option: T | T[] | null,
   ) => void;
 
   // Multi-select
   multiple?: boolean;
-  values?: Array<string | number>;
-  onChange?: (values: Array<string | number>, options: T[]) => void;
+  values?: Array<T[VK] & (string | number)>;
+  onChange?: (values: Array<T[VK] & (string | number)>, options: T[]) => void;
   disabled?: boolean;
 }
 
-export function Combobox<T>({
+export function Combobox<
+  T,
+  VK extends ValueKeyOf<T>,
+  LK extends LabelKeyOf<T>,
+>({
   options,
   valueKey,
   labelKey,
@@ -60,19 +79,21 @@ export function Combobox<T>({
   values,
   onChange,
   disabled = false,
-}: ComboboxProps<T>) {
+}: ComboboxProps<T, VK, LK>) {
   const [open, setOpen] = useState(false);
   // Internal state for uncontrolled modes
-  const [internalValue, setInternalValue] = useState<string | number | null>(
-    null,
-  );
+  const [internalValue, setInternalValue] = useState<
+    (T[VK] & (string | number)) | null
+  >(null);
   const [internalValues, setInternalValues] = useState<string[]>([]);
 
   // Helpers to normalize ids as strings for comparison with CommandItem props
-  const getId = (opt: T) => opt[valueKey] as unknown as string | number;
+  type Id = T[VK] & (string | number);
+  type Label = T[LK] & string;
+  const getId = (opt: T) => opt[valueKey] as Id;
   const getIdStr = (id: string | number | null | undefined) =>
     id === null || id === undefined ? '' : String(id);
-  const getLabel = (opt: T) => (opt[labelKey] as unknown as string) ?? '';
+  const getLabel = (opt: T) => (opt[labelKey] as Label) ?? '';
 
   // Determine if we are in multi mode (explicit prop or inferred via array props)
   const isMulti = multiple || Array.isArray(value) || Array.isArray(values);
@@ -158,30 +179,24 @@ export function Combobox<T>({
                               setInternalValues(next);
                             }
                             // Fire multi-select change with original id types
-                            const nextOriginal: Array<string | number> =
-                              next.map((id) => {
-                                const match = options.find(
-                                  (opt) => getIdStr(getId(opt)) === id,
-                                );
-                                return match
-                                  ? (getId(match) as string | number)
-                                  : id;
-                              });
+                            const nextOriginal: Array<Id> = next.map((id) => {
+                              const match = options.find(
+                                (opt) => getIdStr(getId(opt)) === id,
+                              );
+                              return match
+                                ? (getId(match) as Id)
+                                : (id as unknown as Id);
+                            });
                             const nextOptions = options.filter((opt) =>
                               next.includes(getIdStr(getId(opt))),
                             );
                             onChange?.(nextOriginal, nextOptions);
                             // Back-compat: also call onSelect if provided (with array)
-                            onSelect?.(
-                              nextOriginal,
-                              nextOptions as unknown as T[],
-                            );
+                            onSelect?.(nextOriginal, nextOptions);
                             // Keep popover open for multi-select
                           } else {
-                            const currentlySelected = selectedValue as
-                              | string
-                              | number
-                              | null;
+                            const currentlySelected =
+                              selectedValue as Id | null;
                             const newValue =
                               optionId === currentlySelected ? null : optionId;
                             if (value === undefined) {
@@ -201,7 +216,7 @@ export function Combobox<T>({
                                 )
                                 ? 'opacity-100'
                                 : 'opacity-0'
-                              : selectedValue === optionId
+                              : (selectedValue as Id | null) === optionId
                                 ? 'opacity-100'
                                 : 'opacity-0',
                           )}

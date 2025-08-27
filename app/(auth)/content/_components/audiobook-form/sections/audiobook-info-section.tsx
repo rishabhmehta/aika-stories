@@ -11,6 +11,7 @@ import { GridTwoCols } from '../../grid-two-cols';
 import { AddNewPlaylist } from '../sub-forms/add-new-playlist';
 import { AddNewLanguage } from '../sub-forms/add-new-language';
 import type { RegisteredField } from '@/contexts/form-context';
+import { formatISBN } from '@/utils/isbn-utils';
 
 type Mode = 'edit' | 'add' | 'view';
 
@@ -109,7 +110,7 @@ export function AudiobookInfoSection({
             placeholder=""
             name="audiobook-isbn"
             value={isbn.value}
-            onChange={(e) => isbn.onChange(e.target.value)}
+            onChange={(e) => isbn.onChange(formatISBN(e.target.value))}
             onBlur={isbn.onBlur}
             className="text-xs"
             disabled={mode === 'view'}

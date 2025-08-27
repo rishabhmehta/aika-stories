@@ -158,7 +158,6 @@ const AudiobookCard = ({ audiobook }: { audiobook: AudioData }) => {
           {audiobook.status ? 'Published' : 'Draft'}
         </Badge>
       </CardContent>
-      {/* TODO: add raleway font in css file */}
       <CardFooter className="text-grayscale-500 raleway self-end px-0 text-xs">
         {'Last updated:'}{' '}
         {new Date(audiobook.updatedAt).toLocaleDateString('en-IN')}

@@ -135,8 +135,6 @@ export function Combobox<
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      {/* TODO: Make the width of the popover content the same as the width of the trigger. This is the fundamental difference between the tailwind v4 and tailwind v4. Remember to document it later. Below are the two ways to do it, one part is commented out, because then tailwind theme was customized accordingly. */}
-      {/* <PopoverContent className="w-[var(--radix-popover-trigger-width)] bg-white p-0"> */}
       <PopoverContent className="w-radix-popover-trigger-width bg-white p-0">
         <Command>
           <CommandInput placeholder={searchPlaceholder} />

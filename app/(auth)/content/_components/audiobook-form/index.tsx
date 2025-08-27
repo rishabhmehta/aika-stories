@@ -82,13 +82,25 @@ const AudiobookForm = ({
     },
   });
 
-  const artistName = register({
-    name: 'artistName',
-    initialValue: defaultValues?.artist?._id ?? '',
+  const narratorArtists = register({
+    name: 'narratorArtists',
+    initialValue: defaultValues?.narratorArtists.map((a) => a._id) ?? [],
     required: true,
     validate: (value) => {
       if (!value) {
-        return 'Artist Name is required';
+        return 'Narrator is required';
+      }
+      return undefined;
+    },
+  });
+
+  const writerArtists = register({
+    name: 'writerArtists',
+    initialValue: defaultValues?.writerArtists.map((a) => a._id) ?? [],
+    required: true,
+    validate: (value) => {
+      if (!value) {
+        return 'Writer is required';
       }
       return undefined;
     },
@@ -209,7 +221,10 @@ const AudiobookForm = ({
     if (
       title.error ||
       description.error ||
-      !artistName.value ||
+      !narratorArtists.value ||
+      !narratorArtists.value.length ||
+      !writerArtists.value ||
+      !writerArtists.value.length ||
       !category.value ||
       !language.value ||
       audioFilesField.error ||
@@ -286,7 +301,6 @@ const AudiobookForm = ({
           title: title.value,
           description: description.value,
           tags: tags.value,
-          artistId: artistName.value,
           languageId: language.value,
           categoryId: category.value,
           playlistId: playlist.value,
@@ -295,6 +309,8 @@ const AudiobookForm = ({
           audioCoverImageId: uploadImageResponse.id,
           totalDuration: uploadAudioResponse.duration,
           ISBN: isbn.value,
+          narratorArtistIds: narratorArtists.value,
+          writerArtistIds: writerArtists.value,
           // ogFileIds,
           // metaTags: {
           //   keywords: metaKeywords.value || [],
@@ -356,9 +372,10 @@ const AudiobookForm = ({
           />
 
           <ArtistCategorySection
-            artistName={artistName}
+            narratorArtists={narratorArtists}
+            writerArtists={writerArtists}
             category={category}
-            artistOptions={artistOptions as { id: string; title: string }[]}
+            artistOptions={artistOptions}
             categoryOptions={categoryOptions as { id: string; title: string }[]}
             mode={mode}
           />

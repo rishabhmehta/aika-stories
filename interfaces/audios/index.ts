@@ -1,5 +1,6 @@
 import { PaginationResponse } from '..';
 import { FILE_TYPE } from '../files';
+import { NarratorArtist, WriterArtist } from '../artist';
 
 export interface AudioData {
   _id: string;
@@ -7,7 +8,6 @@ export interface AudioData {
   description: string;
   tags: AudioTags | string[];
   category: Category;
-  artist: Artist;
   language: Language;
   playlist: Playlist;
   totalDuration: number;
@@ -21,6 +21,8 @@ export interface AudioData {
   audioCoverImage: AudioFile;
   ogFiles?: AudioFile[];
   ISBN: string;
+  narratorArtists: NarratorArtist[];
+  writerArtists: WriterArtist[];
 }
 
 export interface AudioTags {
@@ -35,12 +37,6 @@ export interface Category {
   description: string;
   status: boolean;
   isDefault: boolean;
-}
-
-export interface Artist {
-  _id: string;
-  title: string;
-  status: boolean;
 }
 
 export interface Language {
@@ -89,7 +85,6 @@ export interface CreateAudioRequest {
   description: string;
   tags: string[];
   categoryId: string;
-  artistId: string;
   languageId: string;
   playlistId: string;
   totalDuration: number;
@@ -102,4 +97,6 @@ export interface CreateAudioRequest {
   audioCoverImageId: string;
   // ogFileIds: string[];
   ISBN: string;
+  writerArtistIds: string[];
+  narratorArtistIds: string[];
 }

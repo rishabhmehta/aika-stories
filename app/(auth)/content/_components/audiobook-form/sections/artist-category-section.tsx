@@ -8,36 +8,67 @@ import { GridTwoCols } from '../../grid-two-cols';
 import { AddNewArtist } from './../sub-forms/add-new-artist';
 import { AddNewCategory } from './../sub-forms/add-new-category';
 import type { RegisteredField } from '@/contexts/form-context';
+import { Artist } from '@/interfaces/artist';
 
 type Mode = 'edit' | 'add' | 'view';
 
 type ArtistCategorySectionProps = {
-  artistName: RegisteredField<string>;
+  narratorArtists: RegisteredField<string[]>;
+  writerArtists: RegisteredField<string[]>;
   category: RegisteredField<string>;
-  artistOptions: Array<{ id: string; title: string }>;
+  artistOptions: Artist[];
   categoryOptions: Array<{ id: string; title: string }>;
   mode: Mode;
 };
 
 export function ArtistCategorySection({
-  artistName,
+  narratorArtists,
+  writerArtists,
   category,
   artistOptions,
   categoryOptions,
   mode,
 }: ArtistCategorySectionProps) {
+  const narratorOptions = artistOptions.filter(
+    (artist) => artist.type === 'NARRATOR',
+  );
+
+  const writerOptions = artistOptions.filter(
+    (artist) => artist.type === 'WRITER',
+  );
+
   return (
     <FieldContainer title="Artist & Category">
       <GridTwoCols>
-        <FormField label="Artist Name" error={artistName.error}>
+        <FormField label="Narrator" error={narratorArtists.error}>
           <Combobox
-            options={artistOptions}
-            valueKey="id"
+            options={narratorOptions}
+            valueKey="_id"
             labelKey="title"
-            value={artistName.value}
-            onSelect={(value) => {
+            values={narratorArtists.value}
+            onChange={(value) => {
               if (!value) return;
-              artistName.onChange(value as string);
+              narratorArtists.onChange(value);
+            }}
+            placeholder="Select Artist"
+            addNewCta={
+              <DrawerDialog text="Add new artist" title="Add new artist">
+                {({ onClose }) => <AddNewArtist onClose={onClose} />}
+              </DrawerDialog>
+            }
+            className="w-full rounded-md text-sm"
+            disabled={mode === 'view'}
+          />
+        </FormField>
+        <FormField label="Narrator" error={writerArtists.error}>
+          <Combobox
+            options={writerOptions}
+            valueKey="_id"
+            labelKey="title"
+            values={writerArtists.value}
+            onChange={(value) => {
+              if (!value) return;
+              writerArtists.onChange(value);
             }}
             placeholder="Select Artist"
             addNewCta={

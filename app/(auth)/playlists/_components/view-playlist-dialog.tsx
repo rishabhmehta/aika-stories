@@ -184,6 +184,13 @@ export default function ViewPlaylistDialog({
                     const audioUrl =
                       presignedData?.data || audio?.audioFile?.url;
 
+                    const artistNames = [
+                      ...(audio?.narratorArtists ?? []).map((a) => a.title),
+                      ...(audio?.writerArtists ?? []).map((a) => a.title),
+                    ]
+                      .filter(Boolean)
+                      .join(', ');
+
                     return (
                       <div
                         key={audio._id}
@@ -203,9 +210,11 @@ export default function ViewPlaylistDialog({
                             <p className="text-grayscale-500 text-xs font-medium">
                               {audio?.description}
                             </p>
-                            <p className="text-grayscale-400 text-xs">
-                              {audio?.artist?.title}
-                            </p>
+                            {artistNames && (
+                              <p className="text-grayscale-400 text-xs">
+                                {artistNames}
+                              </p>
+                            )}
                           </div>
                         </div>
                         {audioUrl && (

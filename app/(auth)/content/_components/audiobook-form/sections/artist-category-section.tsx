@@ -62,7 +62,7 @@ export function ArtistCategorySection({
             disabled={mode === 'view'}
           />
         </FormField>
-        <FormField label="Narrator" error={writerArtists.error}>
+        <FormField label="Writer" error={writerArtists.error}>
           <Combobox
             options={writerOptions}
             valueKey="_id"

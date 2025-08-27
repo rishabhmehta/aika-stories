@@ -1,5 +1,6 @@
 import { axiosInstance } from '@/services/api/api-service';
 import {
+  ArtistCreateRequest,
   ArtistCreateResponse,
   ArtistResponse,
   ArtistUpdateResponse,
@@ -7,12 +8,12 @@ import {
 } from '@/interfaces/artist';
 import { artistQueries } from './artist';
 
-export const createArtist = async (artist: {
-  title: string;
-}): Promise<ArtistCreateResponse> => {
+export const createArtist = async (
+  payload: ArtistCreateRequest,
+): Promise<ArtistCreateResponse> => {
   const response = await axiosInstance.post<ArtistCreateResponse>(
     artistQueries.artist.endpoint,
-    artist,
+    payload,
   );
   return response.data;
 };

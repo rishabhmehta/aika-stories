@@ -14,13 +14,16 @@ import { cn } from '@/lib/utils';
 import { useCreateForm } from '@/contexts/form-context';
 import { useCreateArtist } from '@/hooks/mutations/use-artists';
 import { toast } from '@/components/ui/toast';
+import { ArtistType } from '@/interfaces/artist';
 
 export function AddNewArtist({
   className,
   onClose,
+  type,
 }: {
   className?: string;
   onClose: () => void;
+  type: ArtistType;
 }) {
   const { register } = useCreateForm();
 
@@ -65,6 +68,8 @@ export function AddNewArtist({
     }
     addArtist({
       title: artistName.value,
+      status: true,
+      type,
     });
   };
   return (

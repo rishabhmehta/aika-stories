@@ -5,7 +5,7 @@ export const ARTIST_TYPE = {
   WRITER: 'WRITER',
 } as const;
 
-type ArtistType = keyof typeof ARTIST_TYPE;
+export type ArtistType = keyof typeof ARTIST_TYPE;
 
 export interface Artist {
   _id: string;
@@ -23,6 +23,12 @@ export interface WriterArtist extends Artist {
 }
 
 export type ArtistResponse = ApiResponse<Artist>;
+
+export interface ArtistCreateRequest {
+  title: string;
+  status: boolean;
+  type: ArtistType;
+}
 
 export interface ArtistCreateResponse extends ArtistResponse {
   data: Artist;

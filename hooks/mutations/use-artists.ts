@@ -7,14 +7,15 @@ import {
 } from '@tanstack/react-query';
 import { createArtist, updateArtist, deleteArtistSoft } from '@/api/artists';
 import { artistQueries } from '@/api/artists/artist';
+import { ArtistCreateRequest } from '@/interfaces/artist';
 
 export function useCreateArtist(
-  options?: UseMutationOptions<unknown, Error, { title: string }, unknown>,
+  options?: UseMutationOptions<unknown, Error, ArtistCreateRequest, unknown>,
 ) {
   const qc = useQueryClient();
   const { onSuccess, ...rest } = options || {};
   return useMutation({
-    mutationFn: (payload: { title: string }) => createArtist(payload),
+    mutationFn: (payload: ArtistCreateRequest) => createArtist(payload),
     onSuccess: (data, variables, context) => {
       qc.invalidateQueries({ queryKey: artistQueries.artist.Key });
       onSuccess?.(data, variables, context);

@@ -53,7 +53,9 @@ export function ArtistCategorySection({
             placeholder="Select Artist"
             addNewCta={
               <DrawerDialog text="Add new artist" title="Add new artist">
-                {({ onClose }) => <AddNewArtist onClose={onClose} />}
+                {({ onClose }) => (
+                  <AddNewArtist type="NARRATOR" onClose={onClose} />
+                )}
               </DrawerDialog>
             }
             className="w-full rounded-md text-sm"
@@ -73,7 +75,9 @@ export function ArtistCategorySection({
             placeholder="Select Artist"
             addNewCta={
               <DrawerDialog text="Add new artist" title="Add new artist">
-                {({ onClose }) => <AddNewArtist onClose={onClose} />}
+                {({ onClose }) => (
+                  <AddNewArtist type="WRITER" onClose={onClose} />
+                )}
               </DrawerDialog>
             }
             className="w-full rounded-md text-sm"

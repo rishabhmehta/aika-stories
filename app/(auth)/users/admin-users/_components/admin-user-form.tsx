@@ -1,9 +1,8 @@
 'use client';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
-import { useEffect, useState } from 'react';
+import { useMemo } from 'react';
 import {
   Admin,
   AdminCreateRequest,
@@ -12,6 +11,8 @@ import {
 } from '@/interfaces/admin';
 import { USER_TYPE } from '@/interfaces/admin';
 import type { UserType } from '@/interfaces/admin';
+import { useCreateForm } from '@/contexts/form-context';
+import { FormField } from '@/components/common/form-field';
 
 type AdminUserFormProps =
   | {
@@ -34,116 +35,148 @@ type AdminUserFormProps =
 export function AdminUserForm(props: AdminUserFormProps) {
   const { mode, onCancel } = props;
   const user = 'user' in props && props.user ? props.user : undefined;
-  const [formData, setFormData] = useState<{
+  type FormValues = {
     name: string;
     email: string;
     phoneNumber: string;
     userType: UserType;
-  }>({
-    name: user?.name ?? '',
-    email: user?.email ?? '',
-    phoneNumber: user?.phone ?? '',
-    userType: user?.userType ?? USER_TYPE.ADMIN,
+    password: string;
+  };
+
+  const defaultValues: Partial<FormValues> = useMemo(
+    () => ({
+      name: user?.name ?? '',
+      email: user?.email ?? '',
+      phoneNumber: user?.phone ?? '',
+      userType: user?.userType ?? USER_TYPE.ADMIN,
+      password: '',
+    }),
+    [user],
+  );
+
+  const form = useCreateForm<FormValues>(defaultValues);
+  const { register, handleSubmit, touched, values } = form;
+
+  const nameField = register<string>({
+    name: 'name',
+    initialValue: defaultValues.name ?? '',
+    required: true,
   });
-
-  useEffect(() => {
-    if ((mode === 'view' || mode === 'edit') && user) {
-      setFormData({
-        name: user.name,
-        email: user.email,
-        phoneNumber: user.phone,
-        userType: user.userType,
-      });
-    }
-  }, [mode, user]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const emailField = register<string>({
+    name: 'email',
+    initialValue: defaultValues.email ?? '',
+    required: true,
+  });
+  const phoneField = register<string>({
+    name: 'phoneNumber',
+    initialValue: defaultValues.phoneNumber ?? '',
+    required: true,
+  });
+  const userTypeField = register<UserType>({
+    name: 'userType',
+    initialValue: (defaultValues.userType ?? USER_TYPE.ADMIN) as UserType,
+    required: true,
+  });
+  const passwordField = register<string>({
+    name: 'password',
+    initialValue: '',
+    required: mode === 'add',
+  });
+  const onSubmit = handleSubmit(() => {
     if (mode === 'view') return;
     if (mode === 'add') {
-      props.onFormSubmit?.({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phoneNumber,
-        password: '12345678', // TODO: Add password field
-        userType: formData.userType,
-      });
+      const payload: AdminCreateRequest = {
+        name: values.name,
+        email: values.email,
+        phone: values.phoneNumber,
+        password: values.password,
+        userType: values.userType,
+      };
+      props.onFormSubmit?.(payload);
+      return;
     }
     if (mode === 'edit') {
-      props.onFormSubmit?.({
-        name: formData.name,
-        email: formData.email,
-        phone: formData.phoneNumber,
-        userType: formData.userType,
-        // TODO: Add password field
-      });
+      const payload: AdminUpdateRequest = {
+        name: values.name,
+        email: values.email,
+        phone: values.phoneNumber,
+        userType: values.userType,
+      };
+      if (touched.password && values.password.trim()) {
+        payload.password = values.password;
+      }
+      props.onFormSubmit?.(payload);
     }
-  };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-  };
+  });
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-md space-y-6">
-      <div className="space-y-2">
-        <Label htmlFor="name">Name</Label>
+    <form onSubmit={onSubmit} className="w-full max-w-md space-y-6">
+      <FormField label="Name" error={nameField.error}>
         <Input
           id="name"
           name="name"
-          value={formData.name}
-          onChange={handleChange}
+          value={nameField.value}
+          onChange={(e) => nameField.onChange(e.target.value)}
+          onBlur={nameField.onBlur}
           placeholder="Enter name"
-          required
           disabled={mode === 'view'}
         />
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="email">Email address</Label>
+      <FormField label="Email address" error={emailField.error}>
         <Input
           id="email"
           name="email"
           type="email"
-          value={formData.email}
-          onChange={handleChange}
+          value={emailField.value}
+          onChange={(e) => emailField.onChange(e.target.value)}
+          onBlur={emailField.onBlur}
           placeholder="name@example.com"
-          required
           disabled={mode === 'view'}
         />
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="phoneNumber">Phone number</Label>
+      <FormField label="Phone number" error={phoneField.error}>
         <Input
           id="phoneNumber"
           name="phoneNumber"
           type="tel"
-          value={formData.phoneNumber}
-          onChange={handleChange}
+          value={phoneField.value}
+          onChange={(e) => phoneField.onChange(e.target.value)}
+          onBlur={phoneField.onBlur}
           placeholder="Enter phone number"
-          required
           disabled={mode === 'view'}
           maxLength={13}
         />
-      </div>
+      </FormField>
 
-      <div className="space-y-2">
-        <Label htmlFor="userType">User type</Label>
+      {mode !== 'view' && (
+        <FormField label="Password" error={passwordField.error}>
+          <Input
+            id="password"
+            name="password"
+            type="password"
+            value={passwordField.value}
+            onChange={(e) => passwordField.onChange(e.target.value)}
+            onBlur={passwordField.onBlur}
+            placeholder={
+              mode === 'edit'
+                ? 'Leave blank to keep current password'
+                : 'Enter password'
+            }
+          />
+        </FormField>
+      )}
+
+      <FormField label="User type" error={userTypeField.error}>
         <Select
           options={uniqueRoles.map((role) => ({ label: role, value: role }))}
-          value={formData.userType}
-          onChange={(v) =>
-            setFormData((prev) => ({ ...prev, userType: v as UserType }))
-          }
+          value={userTypeField.value}
+          onChange={(v) => userTypeField.onChange(v as UserType)}
           placeholder="Select user type"
           disabled={mode === 'view'}
         />
-      </div>
+      </FormField>
 
       {mode !== 'view' && (
         <div className="flex justify-end gap-4">
